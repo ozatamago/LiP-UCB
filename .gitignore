@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+lipucb/
+.venv/
+venv/
+env/
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Results
+results/raw/
+results/aggregated/
+results/figures/
+results/tables/
+
+# OS
+.DS_Store
