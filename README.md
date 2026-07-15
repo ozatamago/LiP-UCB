@@ -297,8 +297,6 @@ dependency versions, hardware, selected YAML file, and generated file manifest.
   Store an environment lock file or package inventory for archival
   reproducibility.
 - Full raw results are not tracked in Git because of their size.
-- The repository does not yet declare a software license. A license should be
-  selected before a non-review public release.
 
 ## Anonymous-review checklist
 
@@ -313,6 +311,15 @@ Before creating an anonymous mirror or supplementary ZIP:
    review, and operating-system metadata.
 6. Pin the anonymous artifact to the exact commit evaluated in the paper.
 7. Keep the identifiable repository URL out of the anonymous README and paper.
+
+## License
+
+The original software in this repository is released under the MIT License.
+See `LICENSE` for the full license text.
+
+Third-party packages and their licenses remain governed by their respective
+terms. In particular, PyXAB is distributed under the MIT License. The license
+for this repository does not replace or modify third-party license terms.
 
 ## Citation
 
