@@ -1,0 +1,3 @@
+name: grid_ucb
+grid_size: 101
+exploration: 2.0

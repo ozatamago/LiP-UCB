@@ -1,0 +1,26 @@
+horizon: 100000
+seeds:
+  - 0
+noise_sigma: 0.1
+random_initialization: true
+output_dir: results/raw/paper/lip_ucb_all_benchmarks_t100000_seed0_gaussian_sigma_0_10
+
+algorithms:
+  - lip_ucb
+
+benchmarks:
+  - triangle_1d
+  - sine_1d
+  - single_peak_2d
+  - multi_peak_2d
+
+noises:
+  - gaussian
+
+lipschitz_constant: null
+delta: 0.05
+max_depth: null
+split_threshold: 1.0
+min_samples_split: 2
+lazy_tolerance: 1.0e-10
+split_margin: 1.0

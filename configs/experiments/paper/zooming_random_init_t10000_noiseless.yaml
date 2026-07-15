@@ -1,0 +1,20 @@
+horizon: 10000
+seeds: 20
+noise_sigma: 0.1
+random_initialization: true
+output_dir: results/raw/paper/zooming_random_init_t10000_noiseless
+
+algorithms:
+  - zooming
+
+benchmarks:
+  - triangle_1d
+  - sine_1d
+  - single_peak_2d
+  - multi_peak_2d
+
+noises:
+  - none
+
+nu: 1.0
+rho: 0.9

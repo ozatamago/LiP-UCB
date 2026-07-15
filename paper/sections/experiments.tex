@@ -1,0 +1,172 @@
+% Experiments section draft for the TMLR submission.
+% Required packages in the main preamble:
+% \usepackage{booktabs}
+% \usepackage{graphicx}
+% \usepackage{subcaption}
+% \usepackage{tabularx}
+% \usepackage{amsmath,amssymb}
+
+\section{Experiments}
+\label{sec:experiments}
+
+We evaluate LiP-UCB on a controlled collection of Lipschitz bandit problems for which the domain, the maximizer, and the optimal value are known. This allows us to compute regret using the underlying noiseless reward function even when the observed rewards are corrupted by noise. Our experiments are designed to answer three questions: (i) whether LiP-UCB attains competitive cumulative and simple regret against standard Lipschitz and optimistic optimization baselines, (ii) how robust the method is under stochastic observations, and (iii) what computational overhead is induced by maintaining the sparse multiscale tree and Lipschitz upper envelope.
+
+\subsection{Experimental Setup}
+\label{subsec:experimental-setup}
+
+At round $t$, an algorithm selects $x_t \in \mathcal{X}$ and observes
+\[
+    y_t = f(x_t) + \epsilon_t,
+\]
+where $f$ is the benchmark reward function and $\epsilon_t$ is the observation noise. In the noiseless experiments, $\epsilon_t=0$. In the Gaussian noise experiments, $\epsilon_t \sim \mathcal{N}(0,\sigma^2)$ with $\sigma=0.1$. Unless otherwise stated, we use horizon $T=10{,}000$ and seeds $0,\ldots,19$.
+
+We report three metrics. The cumulative regret is
+\[
+    R_T = \sum_{t=1}^{T} \left(f(x^\star)-f(x_t)\right),
+\]
+where $x^\star \in \arg\max_{x\in\mathcal{X}} f(x)$. The simple regret is
+\[
+    r_T = f(x^\star)-\max_{1\leq t\leq T} f(x_t).
+\]
+Both regret metrics are computed with the noiseless function $f$, not the noisy observations $y_t$. Runtime is measured as wall-clock time in seconds for a single run. Curves show the mean over seeds, and shaded regions show the seed-wise standard deviation.
+
+All algorithms are run with identical benchmark, noise, horizon, and seed settings. For algorithms that use random initialization, the seed controls both the noise process and the initial sampled points. For the main Gaussian and noiseless comparisons, we enable random initialization for all supported methods. GridUCB uses a grid size of $101$ per dimension and exploration parameter $2.0$. LiP-UCB uses confidence parameter $\delta=0.05$, split threshold $1.0$, minimum split samples $2$, and lazy heap tolerance $10^{-10}$. For LiP-UCB, the Lipschitz constant is set to the known benchmark constant.
+
+\begin{table}[t]
+    \centering
+    \caption{Experiment configurations used in the main comparisons. The core comparison uses the five primary baselines. The extended comparison additionally includes PyXAB optimistic optimization baselines.}
+    \label{tab:experiment-configurations}
+    \small
+    \begin{tabularx}{\linewidth}{llllX}
+        \toprule
+        Setting & Noise & Horizon & Seeds & Algorithms \\
+        \midrule
+        Core Gaussian & Gaussian, $\sigma=0.1$ & $10{,}000$ & $0,\ldots,19$ & Random, GridUCB, LiP-UCB, HOO, Zooming \\
+        Extended Gaussian & Gaussian, $\sigma=0.1$ & $10{,}000$ & $0,\ldots,19$ & SOO, DOO, StoSOO, HCT, PCT, POO, HOO, Zooming, LiP-UCB \\
+        Core noiseless & None & $10{,}000$ & $0,\ldots,19$ & Random, GridUCB, LiP-UCB, HOO, Zooming \\
+        Extended noiseless & None & $10{,}000$ & $0$ & SOO, DOO, StoSOO, HCT, PCT, POO, HOO, Zooming, LiP-UCB \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Benchmarks}
+\label{subsec:benchmarks}
+
+We use four synthetic Lipschitz benchmark functions, summarized in Table~\ref{tab:benchmark-definitions}. The first two are one-dimensional tasks on $[0,1]$: a nonsmooth triangular function and a smooth multimodal sine function. The last two are two-dimensional cone-type functions on $[0,1]^2$: a single-peak function and a multi-peak function. These benchmarks isolate different sources of difficulty: nonsmoothness, multimodality, dimension, and multiple competing optima.
+
+\begin{table}[t]
+    \centering
+    \caption{Benchmark reward functions. For \textsc{MultiPeak2D}, the centers are $c_1=(0.25,0.25)$, $c_2=(0.75,0.7)$, and $c_3=(0.4,0.85)$.}
+    \label{tab:benchmark-definitions}
+    \small
+    \begin{tabularx}{\linewidth}{llXll}
+        \toprule
+        Benchmark & Domain & Reward function $f(x)$ & Maximizer $x^\star$ & $L$ \\
+        \midrule
+        \textsc{Triangle1D}
+        & $[0,1]$
+        & $1-|x-0.3|$
+        & $0.3$
+        & $1$ \\
+        \textsc{Sine1D}
+        & $[0,1]$
+        & $0.5+0.5\sin(4\pi x)$
+        & $0.125$
+        & $2\pi$ \\
+        \textsc{SinglePeak2D}
+        & $[0,1]^2$
+        & $\max\{0,1-\|x-(0.3,0.7)\|_2\}$
+        & $(0.3,0.7)$
+        & $1$ \\
+        \textsc{MultiPeak2D}
+        & $[0,1]^2$
+        & $\max\{0,1-\min_j\|x-c_j\|_2\}$
+        & one of $\{c_j\}_{j=1}^{3}$
+        & $1$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/benchmark_landscapes.pdf}
+    \caption{Benchmark landscapes used in the experiments. The one-dimensional panels show \textsc{Triangle1D} and \textsc{Sine1D}; the two-dimensional panels show \textsc{SinglePeak2D} and \textsc{MultiPeak2D}.}
+    \label{fig:benchmark-landscapes}
+\end{figure}
+
+\subsection{Compared Methods}
+\label{subsec:compared-methods}
+
+We compare LiP-UCB with two simple baselines, two classical Lipschitz or optimistic tree-based bandit methods, and a broader set of optimistic optimization baselines from PyXAB. Random search samples uniformly from the domain. GridUCB discretizes the domain and runs UCB over the grid. HOO and Zooming are tree- or metric-based optimistic bandit algorithms. The extended comparison additionally includes SOO, DOO, StoSOO, HCT, PCT, and POO. These methods cover deterministic optimistic optimization, stochastic optimistic optimization, and hierarchical tree-based strategies. Table~\ref{tab:method-summary} summarizes the comparison set.
+
+\begin{table}[t]
+    \centering
+    \caption{Summary of compared algorithms. The extended baselines are included to evaluate LiP-UCB against a broader class of optimistic optimization methods.}
+    \label{tab:method-summary}
+    \small
+    \begin{tabularx}{\linewidth}{lXll}
+        \toprule
+        Method & Category & Handles stochastic rewards & Implementation \\
+        \midrule
+        Random & Uniform exploration & No explicit noise model & Ours \\
+        GridUCB & Discretized UCB & Yes & Ours \\
+        HOO & Hierarchical optimistic bandit & Yes & PyXAB wrapper \\
+        Zooming & Metric-space optimistic bandit & Yes & PyXAB wrapper \\
+        SOO & Deterministic optimistic optimization & No & PyXAB wrapper \\
+        DOO & Deterministic optimistic optimization & No & PyXAB wrapper \\
+        StoSOO & Stochastic optimistic optimization & Yes & PyXAB wrapper \\
+        HCT & Hierarchical stochastic optimization & Yes & PyXAB wrapper \\
+        PCT & Parallel optimistic tree search & Yes & PyXAB wrapper \\
+        POO & Parameter-free optimistic optimization & Yes & PyXAB wrapper \\
+        LiP-UCB & Sparse Lipschitz-envelope UCB & Yes & Ours \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+For the PyXAB baselines in the extended experiments, we use $\rho=0.5$, $h_{\max}=100$, $c=0.1$ for HCT, $\nu_{\max}=1.0$, and $\rho_{\max}=0.9$. These hyperparameters are kept fixed across benchmarks.
+
+\subsection{Main Results Under Gaussian Noise}
+\label{subsec:gaussian-results}
+
+We first evaluate all methods under Gaussian observation noise with $\sigma=0.1$. Figure~\ref{fig:core-gaussian} compares LiP-UCB against the core baselines. Across all four benchmarks, LiP-UCB attains substantially lower cumulative regret than Random and GridUCB. Compared with HOO and Zooming, LiP-UCB is consistently competitive and is particularly strong on the two-dimensional benchmarks, where the Lipschitz envelope helps focus exploration near high-value regions while maintaining global optimism.
+
+The simple regret curves show that several methods can identify near-optimal points, but their cumulative regret can differ substantially. This distinction is important: a method may eventually sample a high-value point but still spend many rounds exploring low-value regions. LiP-UCB is designed to reduce this exploration cost by propagating observations through a Lipschitz upper envelope. The runtime plots show the expected computational trade-off: LiP-UCB is slower than Random, GridUCB, and Zooming, but remains tractable at $T=10{,}000$.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/core_gaussian_sigma_0_10_t10000_seeds0_19.pdf}
+    \caption{Core comparison under Gaussian noise with $\sigma=0.1$, horizon $T=10{,}000$, and seeds $0,\ldots,19$. Rows correspond to benchmarks and columns correspond to cumulative regret, simple regret, and runtime. Curves show seed means and shaded regions show standard deviation.}
+    \label{fig:core-gaussian}
+\end{figure}
+
+Figure~\ref{fig:extended-gaussian} expands the comparison to include the PyXAB optimistic optimization baselines. This comparison highlights the effect of stochastic observations. Deterministic optimistic optimization methods such as SOO and DOO can perform well in noiseless settings, but they are not designed for noisy rewards and can accumulate large regret under Gaussian noise. Stochastic variants such as StoSOO, HCT, PCT, and POO are more robust, but their performance varies across benchmark geometry. LiP-UCB remains competitive across all four tasks while retaining an explicit Lipschitz-envelope interpretation.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/extended_pyxab_gaussian_sigma_0_10_t10000_seeds0_19.pdf}
+    \caption{Extended comparison under Gaussian noise with $\sigma=0.1$, horizon $T=10{,}000$, and seeds $0,\ldots,19$. The comparison includes SOO, DOO, StoSOO, HCT, PCT, POO, HOO, Zooming, and LiP-UCB.}
+    \label{fig:extended-gaussian}
+\end{figure}
+
+\subsection{Noiseless Results}
+\label{subsec:noiseless-results}
+
+We next repeat the comparison in the noiseless setting. Figure~\ref{fig:core-noiseless} shows the primary five-method comparison with seeds $0,\ldots,19$. This setting removes the uncertainty caused by reward noise and isolates the optimization behavior of each method. As expected, all methods improve relative to the noisy setting, but their cumulative regret profiles remain distinct. LiP-UCB continues to achieve low regret, while Random and GridUCB retain the predictable cost of uninformed or discretized exploration.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/core_noiseless_t10000_seeds0_19.pdf}
+    \caption{Core comparison in the noiseless setting with horizon $T=10{,}000$ and seeds $0,\ldots,19$. Rows correspond to benchmarks and columns correspond to cumulative regret, simple regret, and runtime.}
+    \label{fig:core-noiseless}
+\end{figure}
+
+Figure~\ref{fig:extended-noiseless} reports the extended optimistic optimization comparison in the noiseless setting. Since some of these methods are deterministic optimistic optimizers, this setting is closer to their intended use case. The comparison is therefore useful for distinguishing two effects: optimization efficiency in a deterministic landscape and robustness to stochastic observations. In our current experiments, the extended noiseless comparison is run as a single-seed diagnostic with seed $0$; the corresponding Gaussian extended comparison in Figure~\ref{fig:extended-gaussian} is averaged over $20$ seeds.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/extended_pyxab_noiseless_t10000_seed0.pdf}
+    \caption{Extended comparison in the noiseless setting with horizon $T=10{,}000$ and seed $0$. This diagnostic evaluates SOO, DOO, StoSOO, HCT, PCT, POO, HOO, Zooming, and LiP-UCB in the regime most favorable to deterministic optimistic optimization baselines.}
+    \label{fig:extended-noiseless}
+\end{figure}
+
+Together, the Gaussian and noiseless results show that LiP-UCB is not merely exploiting noise-specific behavior. It remains competitive in deterministic optimization while providing a principled confidence mechanism for noisy observations. The contrast between Figures~\ref{fig:extended-gaussian} and~\ref{fig:extended-noiseless} also illustrates why both settings are necessary: deterministic optimistic methods can be strong in noiseless landscapes but become less reliable once observations are stochastic.

@@ -1,0 +1,33 @@
+horizon: 10000
+seeds: 20
+noise_sigma: 0.2
+random_initialization: true
+output_dir: results/raw/paper/noise_robustness_gaussian_sigma_0_20
+
+algorithms:
+  - random
+  - grid_ucb
+  - lip_ucb
+  - hoo
+  - zooming
+
+benchmarks:
+  - triangle_1d
+  - sine_1d
+  - single_peak_2d
+  - multi_peak_2d
+
+noises:
+  - gaussian
+
+grid_size: 101
+exploration: 2.0
+nu: 1.0
+rho: null
+lipschitz_constant: null
+delta: 0.05
+max_depth: null
+split_threshold: 1.0
+min_samples_split: 2
+lazy_tolerance: 1.0e-10
+split_margin: 1.0

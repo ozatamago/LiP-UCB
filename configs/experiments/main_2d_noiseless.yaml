@@ -1,0 +1,18 @@
+horizon: 10000
+seeds: 20
+noise_sigma: 0.1
+output_dir: results/raw
+
+algorithms:
+  - random
+  - grid_ucb
+  - lip_ucb
+  - hoo
+  - zooming
+
+benchmarks:
+  - single_peak_2d
+  - multi_peak_2d
+
+noises:
+  - none

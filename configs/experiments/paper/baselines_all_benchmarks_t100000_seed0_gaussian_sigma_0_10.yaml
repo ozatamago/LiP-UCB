@@ -1,0 +1,26 @@
+horizon: 100000
+seeds:
+  - 0
+noise_sigma: 0.1
+random_initialization: true
+output_dir: results/raw/paper/baselines_all_benchmarks_t100000_seed0_gaussian_sigma_0_10
+
+algorithms:
+  - random
+  - grid_ucb
+  - hoo
+  - zooming
+
+benchmarks:
+  - triangle_1d
+  - sine_1d
+  - single_peak_2d
+  - multi_peak_2d
+
+noises:
+  - gaussian
+
+grid_size: 101
+exploration: 2.0
+nu: 1.0
+rho: null
