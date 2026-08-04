@@ -83,6 +83,16 @@ def build_run_configs(config: dict[str, Any]) -> list[SingleRunConfig]:
                 hct_c=float(config.get("hct_c", 0.1)),
                 numax=float(config.get("numax", 1.0)),
                 rhomax=float(config.get("rhomax", 0.9)),
+                algo_sigma=(
+                    None
+                    if config.get("algo_sigma") is None
+                    else float(config["algo_sigma"])
+                ),
+                partition=config.get("partition"),
+                seed_global_rng=as_bool(config.get("seed_global_rng", True)),
+                gg_repeats=(
+                    None if config.get("gg_repeats") is None else int(config["gg_repeats"])
+                ),
                 output_dir=config.get("output_dir", "results/raw"),
             )
         )

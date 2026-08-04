@@ -15,6 +15,8 @@ class PyXABHOO(BanditAlgorithm):
         horizon: int,
         nu: float = 1.0,
         rho: float = 0.5,
+        partition: type | None = None,
+        fast: bool = False,
     ) -> None:
         try:
             from PyXAB.algos.HOO import T_HOO
@@ -23,7 +25,13 @@ class PyXABHOO(BanditAlgorithm):
 
         super().__init__(name="hoo", bounds=bounds, rng=rng)
         domain = [[low, high] for low, high in bounds]
-        self._algo = T_HOO(nu=nu, rho=rho, rounds=horizon, domain=domain)
+        extra = {} if partition is None else {"partition": partition}
+        if fast:
+            from lipucb.algorithms.pyxab_fast_hoo import FastTHOO
+
+            self._algo = FastTHOO(nu=nu, rho=rho, rounds=horizon, domain=domain, **extra)
+        else:
+            self._algo = T_HOO(nu=nu, rho=rho, rounds=horizon, domain=domain, **extra)
 
     def ask(self) -> np.ndarray:
         t = len(self.observations) + 1

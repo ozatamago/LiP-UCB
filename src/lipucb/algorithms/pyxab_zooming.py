@@ -15,6 +15,7 @@ class PyXABZooming(BanditAlgorithm):
         nu: float = 1.0,
         rho: float = 0.9,
         random_initialization: bool = False,
+        partition: type | None = None,
     ) -> None:
         try:
             from PyXAB.algos.Zooming import Zooming, point
@@ -23,7 +24,8 @@ class PyXABZooming(BanditAlgorithm):
 
         super().__init__(name="zooming", bounds=bounds, rng=rng)
         domain = [[low, high] for low, high in bounds]
-        self._algo = Zooming(nu=nu, rho=rho, domain=domain)
+        extra = {} if partition is None else {"partition": partition}
+        self._algo = Zooming(nu=nu, rho=rho, domain=domain, **extra)
         if random_initialization:
             self._randomize_initial_active_points(point)
 

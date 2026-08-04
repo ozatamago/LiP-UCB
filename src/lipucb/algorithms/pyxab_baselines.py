@@ -34,6 +34,7 @@ class PyXABSOO(_PyXABAlgorithm):
         rng: np.random.Generator,
         horizon: int,
         h_max: int = 100,
+        partition: type | None = None,
     ) -> None:
         try:
             from PyXAB.algos.SOO import SOO
@@ -42,7 +43,8 @@ class PyXABSOO(_PyXABAlgorithm):
 
         super().__init__(name="soo", bounds=bounds, rng=rng)
         domain = [[low, high] for low, high in bounds]
-        self._set_algo(SOO(n=horizon, h_max=h_max, domain=domain))
+        extra = {} if partition is None else {"partition": partition}
+        self._set_algo(SOO(n=horizon, h_max=h_max, domain=domain, **extra))
 
 
 class PyXABDOO(_PyXABAlgorithm):
@@ -53,6 +55,7 @@ class PyXABDOO(_PyXABAlgorithm):
         bounds: tuple[tuple[float, float], ...],
         rng: np.random.Generator,
         horizon: int,
+        partition: type | None = None,
     ) -> None:
         try:
             from PyXAB.algos.DOO import DOO
@@ -61,7 +64,8 @@ class PyXABDOO(_PyXABAlgorithm):
 
         super().__init__(name="doo", bounds=bounds, rng=rng)
         domain = [[low, high] for low, high in bounds]
-        self._set_algo(DOO(n=horizon, domain=domain))
+        extra = {} if partition is None else {"partition": partition}
+        self._set_algo(DOO(n=horizon, domain=domain, **extra))
 
 
 class PyXABStoSOO(_PyXABAlgorithm):
@@ -75,6 +79,7 @@ class PyXABStoSOO(_PyXABAlgorithm):
         k: int | None = None,
         h_max: int = 100,
         delta: float | None = None,
+        partition: type | None = None,
     ) -> None:
         try:
             from PyXAB.algos.StoSOO import StoSOO
@@ -83,7 +88,10 @@ class PyXABStoSOO(_PyXABAlgorithm):
 
         super().__init__(name="stosoo", bounds=bounds, rng=rng)
         domain = [[low, high] for low, high in bounds]
-        self._set_algo(StoSOO(n=horizon, k=k, h_max=h_max, delta=delta, domain=domain))
+        extra = {} if partition is None else {"partition": partition}
+        self._set_algo(
+            StoSOO(n=horizon, k=k, h_max=h_max, delta=delta, domain=domain, **extra)
+        )
 
 
 class PyXABHCT(_PyXABAlgorithm):
@@ -97,6 +105,7 @@ class PyXABHCT(_PyXABAlgorithm):
         rho: float = 0.5,
         c: float = 0.1,
         delta: float = 0.01,
+        partition: type | None = None,
     ) -> None:
         try:
             from PyXAB.algos.HCT import HCT
@@ -105,7 +114,8 @@ class PyXABHCT(_PyXABAlgorithm):
 
         super().__init__(name="hct", bounds=bounds, rng=rng)
         domain = [[low, high] for low, high in bounds]
-        self._set_algo(HCT(nu=nu, rho=rho, c=c, delta=delta, domain=domain))
+        extra = {} if partition is None else {"partition": partition}
+        self._set_algo(HCT(nu=nu, rho=rho, c=c, delta=delta, domain=domain, **extra))
 
 
 class PyXABPCT(_PyXABAlgorithm):
@@ -118,6 +128,7 @@ class PyXABPCT(_PyXABAlgorithm):
         horizon: int,
         numax: float = 1.0,
         rhomax: float = 0.9,
+        partition: type | None = None,
     ) -> None:
         try:
             from PyXAB.algos.PCT import PCT
@@ -126,7 +137,10 @@ class PyXABPCT(_PyXABAlgorithm):
 
         super().__init__(name="pct", bounds=bounds, rng=rng)
         domain = [[low, high] for low, high in bounds]
-        self._set_algo(PCT(numax=numax, rhomax=rhomax, rounds=horizon, domain=domain))
+        extra = {} if partition is None else {"partition": partition}
+        self._set_algo(
+            PCT(numax=numax, rhomax=rhomax, rounds=horizon, domain=domain, **extra)
+        )
 
 
 class PyXABPOO(_PyXABAlgorithm):
@@ -139,6 +153,7 @@ class PyXABPOO(_PyXABAlgorithm):
         horizon: int,
         numax: float = 1.0,
         rhomax: float = 0.9,
+        partition: type | None = None,
     ) -> None:
         try:
             from PyXAB.algos.HCT import HCT
@@ -149,5 +164,12 @@ class PyXABPOO(_PyXABAlgorithm):
         super().__init__(name="poo", bounds=bounds, rng=rng)
         domain = [[low, high] for low, high in bounds]
         self._set_algo(
-            POO(numax=numax, rhomax=rhomax, rounds=horizon, domain=domain, algo=HCT)
+            POO(
+                numax=numax,
+                rhomax=rhomax,
+                rounds=horizon,
+                domain=domain,
+                algo=HCT,
+                **({} if partition is None else {"partition": partition}),
+            )
         )
