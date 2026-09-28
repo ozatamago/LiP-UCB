@@ -1,0 +1,4383 @@
+\documentclass[10pt]{article}
+\usepackage{tmlr}
+
+% English language setting
+\usepackage[american]{babel}
+
+% Algorithms and pseudocode
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Figures and tables
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{placeins}
+\usepackage{rotating}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Mathematics
+\usepackage{amsmath,amssymb,amsfonts,amsthm,bm}
+\usepackage{mathtools}
+\usepackage{bbm}
+
+% Other utilities
+\usepackage{microtype}
+\usepackage{enumerate}
+\usepackage{color}
+
+\usepackage[colorlinks,citecolor=blue,urlcolor=blue,linkcolor=blue,linktocpage=true]{hyperref}
+\hypersetup{
+  pdftitle={Cumulative Regret Analysis of Lipschitz Bandits with Lipschitz Propagation},
+  pdfauthor={Anonymous},
+  pdfsubject={Anonymous manuscript for double-blind review}
+}
+
+% Citations
+\usepackage{natbib}
+\bibliographystyle{plainnat}
+\renewcommand{\bibsection}{\subsubsection*{References}}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{example}[theorem]{Example}
+
+% Operators
+\newcommand{\argmin}{\mathop{\mathrm{argmin}}}
+\newcommand{\argmax}{\mathop{\mathrm{argmax}}}
+\newcommand{\minimize}{\mathop{\mathrm{minimize}}}
+\newcommand{\st}{\mathop{\mathrm{subject\,\,to}}}
+
+% Footnote symbols
+\makeatletter
+\newcommand{\printfnsymbol}[1]{%
+  \textsuperscript{\@fnsymbol{#1}}%
+}
+\makeatother
+
+% Blackboard symbols
+\def\R{\mathbb{R}}
+\def\E{\mathbb{E}}
+\def\P{\mathbb{P}}
+\def\1{\mathbbm{1}}
+
+% Statistical and linear-algebra notation
+\def\Dis{\mathrm{Dis}}
+\def\kl{\mathrm{KL}}
+\def\Cov{\mathrm{Cov}}
+\def\Var{\mathrm{Var}}
+\def\half{\frac{1}{2}}
+\def\th{\mathrm{th}}
+\def\tr{\mathrm{tr}}
+\def\df{\mathrm{df}}
+\def\dim{\mathrm{dim}}
+\def\col{\mathrm{col}}
+\def\row{\mathrm{row}}
+\def\nul{\mathrm{null}}
+\def\rank{\mathrm{rank}}
+\def\nuli{\mathrm{nullity}}
+\def\spa{\mathrm{span}}
+\def\sign{\mathrm{sign}}
+\def\supp{\mathrm{supp}}
+\def\diag{\mathrm{diag}}
+\def\aff{\mathrm{aff}}
+\def\conv{\mathrm{conv}}
+
+% Hat and tilde notation
+\def\hy{\hat{y}}
+\def\ty{\tilde{y}}
+\def\hbeta{\hat{\beta}}
+\def\tbeta{\tilde{\beta}}
+\def\htheta{\hat{\Theta}}
+\def\halpha{\hat{\alpha}}
+\def\btheta{\boldsymbol{\theta}}
+\def\hf{\hat{f}}
+\def\hmu{\hat{\mu}}
+\def\hlambda{{\hat{\lambda}}}
+\def\heta{{\hat{\eta}}}
+\def\hR{{\widehat{R}}}
+
+% Calligraphic notation
+\def\cA{\mathcal{A}}
+\def\cB{\mathcal{B}}
+\def\cC{\mathcal{C}}
+\def\cD{\mathcal{D}}
+\def\cE{\mathcal{E}}
+\def\cF{\mathcal{F}}
+\def\cG{\mathcal{G}}
+\def\cH{\mathcal{H}}
+\def\cI{\mathcal{I}}
+\def\cJ{\mathcal{J}}
+\def\cK{\mathcal{K}}
+\def\cL{\mathcal{L}}
+\def\cM{\mathcal{M}}
+\def\cN{\mathcal{N}}
+\def\cO{\mathcal{O}}
+\def\cP{\mathcal{P}}
+\def\cQ{\mathcal{Q}}
+\def\cR{\mathcal{R}}
+\def\cS{\mathcal{S}}
+\def\cT{\mathcal{T}}
+\def\cU{\mathcal{U}}
+\def\cV{\mathcal{V}}
+\def\cW{\mathcal{W}}
+\def\cX{\mathcal{X}}
+\def\cY{\mathcal{Y}}
+\def\cZ{\mathcal{Z}}
+
+% Additional macros
+\newcommand{\swap}[3][-]{#3#1#2}
+
+\title{Cumulative Regret Analysis of Lipschitz Bandits\\
+with Lipschitz Propagation}
+
+\author{Anonymous authors}
+
+\begin{document}
+\raggedbottom
+\maketitle
+
+\begin{abstract}
+Lipschitz bandits sequentially optimize an unknown reward function over a continuous action space.
+Under Lipschitz continuity, each observation yields a conical upper bound on the function value at unobserved points.
+Piyavskii--Shubert (PS)-type methods are optimistic optimization methods naturally induced by Lipschitz continuity: they sequentially evaluate maximizers of the lower envelope of these upper bounds.
+We develop a PS-type framework that combines cumulative-regret analysis in the original input space with confidence bounds that use nearby observations to reduce uncertainty.
+Let \(R_T\) denote cumulative regret over \(T\) rounds, \(L\) the Lipschitz constant, and \(d\) the input dimension.
+In the noiseless setting, we combine a nearest-neighbor bound on instantaneous regret with a unified geometric calculation based on the layer-cake representation and \(d\)-dimensional packing numbers.
+This single calculation gives cumulative regret bounds of \(O(L\log T)\) for \(d=1\) and \(O_d\!\left(LT^{(d-1)/d}\right)\) for \(d\ge2\).
+In the noisy setting, let \(\sigma\) denote the conditional sub-Gaussian noise parameter. We introduce Lipschitz Propagation Upper Confidence Bound (LiP-UCB).
+LiP-UCB propagates cell-level confidence intervals across the input space through Lipschitz continuity and monotonically tightens the resulting upper envelope over time.
+It can therefore reduce uncertainty at a point using observations from nearby cells, without repeatedly observing the same point.
+Using a time-uniform confidence event and a local near--far decomposition of the envelope width, we show that, for every \(\delta\in(0,1)\), \(R_T=\widetilde O_d\!\left(LT^{(d-1)/d}+(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right)\) with probability at least \(1-\delta\).
+Here, \(\widetilde O_d\) suppresses logarithmic dependence on \(T\), \(1/\delta\), the size of the finite scale family, and \(1/L\), together with constants that depend only on \(d\) and fixed cover-regularity constants.
+For fixed \(d\), \(L\), and \(\sigma>0\), the statistical term dominates asymptotically, and its horizon exponent matches the known minimax exponent \((d+1)/(d+2)\) up to logarithmic factors.
+This work instantiates, within a PS-type structure, the connection between statistics and geometry established in metric bandits: confidence intervals obtained from observations are propagated over the input space as Lipschitz cones, and their lower envelope is maximized directly.
+It thereby provides a direct analytical connection between PS-type Lipschitz global optimization and stochastic continuous-armed bandits while preserving the geometry of the original input space.
+\end{abstract}
+
+\long\def\RegretComparisonTable{%
+\begin{table*}[t]
+\centering
+\caption{
+Comparison of regret upper and lower bounds across problem settings.
+Here, \(d\) denotes the input dimension.
+In the last column, \(d'\) denotes the intrinsic-dimension parameter used in
+the cited metric-space results; its definition varies across papers.
+For the bounds of \citet{gokcesu2024ps_aaai},
+\(\alpha\) denotes the H\"older regularity exponent,
+with \(0<\alpha\leq 1\).
+The \(d>1\) noisy rate attributed to \citet{gokcesu2024ps_aaai} is obtained by
+applying their Theorem~7 to the noise-free exponent \(\alpha/d\) in their
+Theorem~6; it is not stated as a standalone multidimensional noisy theorem.
+Their noisy bounds assume repeated averaging under i.i.d.\ Gaussian noise and,
+like the metric-bandit bounds in the \(d'\) column, are expected-regret bounds.
+The lower bounds of \citet{pmlr-v130-singh21a} also concern expected regret,
+whereas the noisy upper bound in this work holds with probability at least
+\(1-\delta\).
+The noiseless lower bounds in that work follow from their Theorem~4 and
+Remark~6. In particular, the \(d=1\) lower bound \(\Omega(\log T)\) is obtained
+by summing the \(t^{-1}\) simple-regret lower bound of their Theorem~4 using
+the relation in their Remark~6. The noisy lower bounds follow from their
+Theorem~9.
+For the noisy entries of this work, the table reports the leading dependence
+on \(T\) in the fixed positive-noise regime.
+The general high-probability bound additionally contains the geometric term
+\(\tilde O_d\!\left(LT^{(d-1)/d}\right)\).
+}
+\label{tab:regret_comparison_combined}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{5pt}
+\small
+
+\newcommand{\RegCellUpper}[1]{%
+  \parbox[c][24mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\RegCellLower}[1]{%
+  \parbox[c][14mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\RegCellLowerTall}[1]{%
+  \parbox[c][18mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\OneLineAuthor}[1]{%
+  \mbox{\scriptsize ##1}%
+}
+
+\begin{tabularx}{\textwidth}{
+>{\centering\arraybackslash}m{1.6cm}
+>{\centering\arraybackslash}m{2.2cm}
+>{\centering\arraybackslash}X
+>{\centering\arraybackslash}X
+>{\centering\arraybackslash}X
+}
+\toprule
+\textbf{Bound} & \textbf{Noise setting} & \boldmath\(d=1\) & \boldmath\(d>1\) & \boldmath\(d'\) \\
+\midrule
+
+\multirow{2}{*}{Upper}
+& Noiseless
+&
+\RegCellUpper{
+\(O(\log T)\)\\
+% \citep{gokcesu2024ps_aaai}
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(O(L\log T)\)\\
+{\footnotesize (This work)}
+}
+&
+\RegCellUpper{
+\(O\!\left(T^{1-\alpha/d}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(\tilde O\!\left(T^{(d-1)/d}\right)\)\\
+{\footnotesize (This work)}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+& Noisy
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{1+\alpha}{1+2\alpha}}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(\tilde O\!\left(T^{2/3}\right)\)\\
+{\footnotesize (This work)}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d+\alpha}{d+2\alpha}}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(\tilde O\!\left(T^{\frac{d+1}{d+2}}\right)\)\\
+{\footnotesize (This work)}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+\addlinespace[1.5mm]
+\midrule
+\addlinespace[1.0mm]
+
+\multirow{2}{*}{Lower}
+& Noiseless
+&
+\RegCellLower{
+\(\Omega(\log T)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
+}
+&
+\RegCellLower{
+\(\Omega\!\left(T^{(d-1)/d}\right)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
+}
+&
+\RegCellLower{
+---
+}
+\\
+
+& Noisy
+&
+\RegCellLower{
+\(\Omega\!\left(T^{2/3}\right)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
+}
+&
+\RegCellLower{
+\(\Omega\!\left(T^{\frac{d+1}{d+2}}\right)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
+}
+&
+\RegCellLowerTall{
+\(\Omega\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+}
+
+\RegretComparisonTable
+
+
+\section{Introduction}
+\label{sec:intro}
+
+Lipschitz bandits sequentially optimize an unknown mean reward function over a continuous action space. At each round \(t=1,\ldots,T\), the learner selects an action \(x_t\in\mathcal X\) and observes a noisy reward \(Y_t=f(x_t)+\eta_t\). Here, \(\mathcal X\) is the action space, \(f\) is the mean reward function, and \(\eta_t\) is the observation noise. The mean reward is \(L\)-Lipschitz with respect to the Euclidean norm: \(|f(x)-f(x')|\le L\|x-x'\|\). Let \(x^\star\) be a maximizer of \(f\) over \(\mathcal X\). Performance is measured by the cumulative regret
+\[
+R_T=\sum_{t=1}^T\{f(x^\star)-f(x_t)\}.
+\]
+Related applications include continuous hyperparameter optimization~\citep{wang2020practical_lipschitz,feng-arxiv23-blie}, planning and control in continuous spaces~\citep{weinstein2012bandit_planning,mao-neurips20-polyhoot}, and pricing~\citep{kleinberg2003demand_curve}.
+
+Piyavskii--Shubert (PS)-type optimization is a canonical way to use the Lipschitz condition directly. In the noiseless setting, an observation \(f(x_i)\) gives the conical upper bound \(f(x)\le f(x_i)+L\|x-x_i\|\), and PS-type methods sequentially evaluate maximizers of the lower envelope of these bounds. Under noise, however, a single observation need not give a valid upper bound on the mean reward. The challenge is to keep PS-type conical-envelope maximization, use nearby observations to reduce statistical uncertainty, and still guarantee cumulative regret in the original \(d\)-dimensional input space. A solution would share observations spatially without repeated evaluation of the same point. It would also place deterministic PS-type global optimization and stochastic continuous-armed bandits within one geometric structure.
+
+Two subproblems must be solved to make this connection. First, the cumulative regret of PS-type envelope maximization must be counted directly in the original \(d\)-dimensional space, without reducing the problem to a one-dimensional path. Second, confidence intervals obtained under noise must be propagated to nearby points through the Lipschitz condition while the upper envelope stays valid with high probability. Metric and X-armed bandits combine statistical uncertainty with metric geometry, but they select actions mainly through covers or tree structures~\citep{kleinberg2008metric,bubeck2011xarmed,kleinberg2019metric}. For PS-type methods, \citet{bouttier2020ps} analyze evaluation complexity in multivariate settings. \citet{gokcesu2024ps_aaai} study cumulative regret, but they reduce the multidimensional analysis to a one-dimensional path and, under noise, average a fixed number of repeated observations at each query point. Thus, no single PS-type framework has yet treated the two subproblems together.
+
+We address both with Lipschitz Propagation Upper Confidence Bound (LiP-UCB), which keeps PS-type conical-envelope maximization. LiP-UCB builds time-uniform confidence intervals from observations accumulated in local regions and propagates their upper endpoints across the input space as Lipschitz cones. It tightens the lower envelope of these cones over time and queries a maximizer of that envelope. Observations collected later near a point can therefore tighten its upper bound even if the point itself is never observed again. Our analysis assumes a known \(L\), a known sub-Gaussian parameter \(\sigma\) in the noisy setting, and exact global maximization of the envelope. Section~\ref{sec:noisy_algorithm} states the complete multiscale assumptions.
+
+\noindent\textbf{Approach and contributions.} In the noiseless setting, we connect a nearest-neighbor bound on instantaneous regret to the layer-cake representation and \(d\)-dimensional packing numbers. In the noisy setting, we decompose the propagated interval width into near and far terms on a time-uniform confidence event. Our contributions are threefold.
+\begin{itemize}
+\item \textbf{A new PS-type algorithm for noisy observations (LiP-UCB).}
+LiP-UCB aggregates observations in multiscale cells, builds time-uniform
+confidence intervals at the cell level, propagates their upper endpoints
+across the input space as Lipschitz cones, and recursively tightens the
+lower envelope of these cones; it queries a maximizer of that envelope at
+every round.
+Unlike noisy PS-type methods that repeatedly evaluate each query point,
+LiP-UCB shares nearby observations spatially.
+Unlike hierarchical partition methods, it selects queries by maximizing a
+single conical envelope defined directly on the original
+\(d\)-dimensional space.
+\item \textbf{Noiseless analysis in the original \(d\)-dimensional space.} A single geometric calculation gives \(R_T=O(L\log T)\) for \(d=1\) and \(R_T=O_d\!\left(LT^{(d-1)/d}\right)\) for \(d\ge2\).
+\item \textbf{High-probability regret guarantee for LiP-UCB.} For every \(\delta\in(0,1)\), with probability at least \(1-\delta\),
+\[
+R_T=\widetilde O_d\!\left(LT^{(d-1)/d}+(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right).
+\]
+For fixed \(d\), \(L\), and \(\sigma>0\), the horizon exponent of the statistical term matches the known minimax exponent \((d+1)/(d+2)\) up to logarithmic factors.
+\end{itemize}
+
+\noindent\textbf{Technical novelty of the proofs.}
+The noiseless analysis starts from a known nearest-neighbor one-step bound for PS-type methods but accumulates it differently. Existing multidimensional cumulative-regret analyses reduce the input space to a one-dimensional path. We instead bound the instantaneous regret at each round by the nearest-neighbor distance and count the rounds on which this distance exceeds a threshold \(r\) with a packing number in the original \(d\)-dimensional space. Integrating this tail count through the layer-cake representation gives both the logarithmic rate for \(d=1\) and the polynomial rate for \(d\ge2\) from one geometric calculation. The noisy analysis does not repeat every query a horizon-dependent fixed number of times to reduce the problem to the noiseless case. Instead, on a time-uniform good event, the width of the recursively tightened propagated envelope controls the instantaneous regret. At each dyadic width scale, far rounds are charged to a packing number, and near rounds to the number of visits needed for the local confidence radius to shrink to that scale. This width-based near--far decomposition combines the original \(d\)-dimensional geometry and statistical uncertainty in one counting argument. The resulting count yields a high-probability cumulative-regret bound with explicit dependence on \(L\), \(d\), and \(\sigma\).
+
+\section{Related Work}
+\label{sec:related_work}
+
+\noindent\textbf{Continuous-armed and Lipschitz bandits.}
+Continuous-armed, or metric, bandits optimize over infinitely many arms by
+exploiting metric structure, and their regret analyses use geometric
+complexity measures such as covering and packing growth
+\citep{kleinberg2004continuum,auer2007continuous,kleinberg2008metric,kleinberg2019metric}.
+The X-armed/HOO framework implements optimism through hierarchical partitions
+and covering arguments
+\citep{bubeck2011xarmed}.
+These methods combine local confidence widths with the geometry of a cover or hierarchical partition to choose a region to explore.
+Related hierarchical optimistic optimization methods include SOO, DOO,
+StoSOO, HCT, POO, and PCT
+\citep{munos2011optimistic,valko2013stoso,azar2014hct,grill2015poo,shang2019general_parallel_optimization}.
+Recent extensions cover quantum acceleration, geometry-aware arm-space design, and non-stationary Lipschitz rewards with dynamic regret guarantees
+\citep{yi2025quantum_lipschitz,zhu2025optimal_space,nguyen2025nonstationary_lipschitz}.
+
+\noindent\textbf{PS and Lipschitz global optimization.}
+Piyavskii--Shubert (PS) is a classical envelope-based method for Lipschitz global optimization
+\citep{piyavskii1972absolute_extremum,shubert1972sequential}.
+It has multivariate and branch-and-bound-type extensions
+(e.g., \citep{vanderbei1999}) and an extensive literature on convergence and evaluation complexity
+\citep{torn1989global,jones1993direct}.
+\citet{bouttier2020ps} count packing numbers of suboptimal layers in the original multidimensional input space and bound the number of evaluations needed to reach or certify a prescribed optimization accuracy. They also study robustness to deterministic observation perturbations and approximate maximization of a surrogate. Their objective, however, is evaluation complexity for simple regret or certified accuracy, not cumulative regret under stochastic sequential observations.
+\citet{gokcesu2024ps_aaai} analyze cumulative regret for PS-type methods and their variants. Their multidimensional analysis \citep[Theorem~6]{gokcesu2024ps_aaai} reduces the problem to a one-dimensional path through the centers of hypercubes. Under noise, they repeat each query a horizon-dependent fixed number of times, use the empirical mean in place of a noiseless evaluation, and bound the expected cumulative regret under i.i.d.\ Gaussian noise. They therefore address neither direct cumulative-regret counting in the original multidimensional input space nor a high-probability analysis that shares nearby observations spatially.
+Appendix~\ref{app:comparison_repeated_sampling_ps} compares their expected-regret guarantee with our high-probability guarantee and examines the stability of empirical-mean-based candidate updates; Figure~\ref{fig:gg_plugin_fixation_four_frames} illustrates the corresponding finite-sample update process.
+
+\noindent\textbf{Bayesian optimization and Lipschitz-based optimism.}
+Bayesian optimization (BO) \citep{frazier2018tutorial} typically models the
+objective with a probabilistic surrogate
+(e.g., a Gaussian process \citep{williams2006gaussian}).
+Its regret analyses use smoothness and complexity measures determined by the
+kernel rather than a known global Lipschitz constant
+(e.g., GP-UCB analyses \citep{srinivas2010gpucb}).
+Lipschitz optimization and Lipschitz bandits instead assume a metric on the
+input space and Lipschitz continuity of the objective or mean reward;
+they need no kernel or posterior model.
+We use the Lipschitz-bandit formulation.
+Our setting also relates to hybrid methods that combine BO with Lipschitz
+constraints to tighten optimistic upper bounds
+\citep{srinivas2010gpucb,ahmed2020lbo}.
+
+\noindent\textbf{Positioning of this work.}
+We study PS-type Lipschitz global optimization under the cumulative-regret
+criterion of continuous-armed and metric bandits.
+Like continuous-armed bandits, we combine confidence widths with metric geometry; this general principle is not our novelty. Whereas methods such as HOO select cells in a tree partition, we keep a PS-type structure that directly maximizes the lower envelope of Lipschitz cones in the original input space.
+In the noiseless analysis, we obtain cumulative regret by combining a known nearest-neighbor one-step bound with tail counting, a packing bound, and the layer-cake representation in the original \(d\)-dimensional space. This connects the multidimensional packing-number viewpoint of \citet{bouttier2020ps} with the cumulative-regret objective of \citet{gokcesu2024ps_aaai}, without a reduction to a one-dimensional path.
+In the noisy analysis, we propagate time-uniform confidence intervals as Lipschitz cones and count the width of the recursively tightened envelope with a dyadic near--far decomposition. This turns width shrinkage from nearby observations into a high-probability cumulative-regret bound without prescribing the same number of repeated observations for every query. Our analysis thus connects PS-type global optimization to the statistical and geometric counting perspective of continuous-armed and X-armed bandits
+\citep{kleinberg2004continuum,auer2007continuous,bubeck2011xarmed}.
+Table~\ref{tab:regret_comparison_combined} compares upper and lower regret bounds from related work and this paper across problem settings.
+\section{Preliminaries}
+\label{sec:preliminaries}
+
+\subsection{Problem Setting}
+\label{sec:problem_setting}
+
+For an integer \(n\ge1\), write \([n]\triangleq\{1,\dots,n\}\).
+The decision domain is the hypercube \(\mathcal X \triangleq [0,1]^d \subset \mathbb R^d\),
+where the dimension \(d\ge 1\) is an integer.
+For \(x\in\mathbb R^d\), let \(\|x\|\equiv\|x\|_2\triangleq\bigl(\sum_{j=1}^d x_j^2\bigr)^{1/2}\).
+We use \(\log\) for the natural logarithm and \(\log_2\) for the base-two logarithm.
+We seek the global maximum
+\(f^\star\triangleq\max_{x\in\mathcal X} f(x)\) of a black-box objective
+\(f:\mathcal X\to[0,1]\), which may be nonlinear and nonconvex and whose
+gradients need not be available.
+Let \(x^\star\in\arg\max_{x\in\mathcal X}f(x)\) denote a
+maximizer, so that \(f(x^\star)=f^\star\); a maximizer exists because \(f\)
+is continuous on the compact set \(\mathcal X\) under
+Assumption~\ref{asm:lipschitz} below.
+The choices \(\mathcal X=[0,1]^d\) and \(f(\mathcal X)\subseteq[0,1]\)
+normalize the side length and reward range; rescaling handles other bounded
+boxes and reward intervals.
+After such rescaling, the Lipschitz constant \(L\) may be smaller than one;
+the multiscale analysis of the noisy setting accounts for the resulting
+coarse scales
+(Assumption~\ref{ass:scale_depth} and
+Lemma~\ref{lem:near_term_bound_local_threshold} in
+Appendix~\ref{app:near_term_bound}).
+
+\begin{assumption}[Lipschitz continuity]
+\label{asm:lipschitz}
+There exists a known constant \(L>0\) such that \(f\) is
+\(L\)-Lipschitz continuous on \(\mathcal X\) with respect to
+\(\|\cdot\|\):
+\[
+|f(x)-f(y)| \le L\|x-y\|, \qquad \forall x,y\in\mathcal X.
+\]
+\end{assumption}
+
+We consider \(T\) adaptive rounds.
+At each round \(t\in[T]\), the algorithm selects a query point
+\(x_t\in\mathcal X\), which may depend measurably on all previous queries and
+observations, and then receives an observation \(Y_t\).
+We write the dataset as
+\(\mathcal D_t\triangleq\{(x_i,Y_i)\}_{i=1}^t\).
+For \(x\in\mathcal X\), the optimality gap is \(\Delta(x)\triangleq f^\star-f(x)\).
+We write \(\Delta_t\triangleq\Delta(x_t)\) and define the cumulative regret as
+\[
+R_T\triangleq\sum_{t=1}^T \Delta_t.
+\]
+
+
+\noindent\textbf{Observation model.}
+Let $\{\mathcal F_t\}_{t\geq 0}$ be the filtration generated by the
+interaction between the learner and the environment, where
+$\mathcal F_{t-1}$ contains all information available to the learner
+immediately before the observation at round $t$, including any internal
+randomization of the algorithm.
+At each round $t\in[T]$, the learner selects an
+$\mathcal F_{t-1}$-measurable query point
+$x_t\in\mathcal X$ and observes $Y_t=f(x_t)+\eta_t$, where the observation
+noise $\eta_t$ and $Y_t$ are $\mathcal F_t$-measurable.
+We assume conditionally sub-Gaussian noise for adaptively selected query
+points, as is standard in high-probability analyses of stochastic linear
+bandits \citep{abbasi2011improved} and of continuum-armed bandits under noisy
+observations \citep{pmlr-v130-singh21a}.
+
+
+\begin{assumption}[Conditionally sub-Gaussian noise]
+\label{ass:conditional_subgaussian_noise}
+There exists a known constant $\sigma\geq 0$ such that, for every
+$t\in[T]$ and $\lambda\in\mathbb R$,
+$\mathbb E[\eta_t\mid\mathcal F_{t-1}]=0$ and
+\[
+\mathbb E
+\left[
+  \exp(\lambda\eta_t)
+  \,\middle|\,
+  \mathcal F_{t-1}
+\right]
+\leq
+\exp\left(
+  \frac{\lambda^2\sigma^2}{2}
+\right)
+\]
+hold almost surely.
+\end{assumption}
+
+
+The noiseless setting is the special case $\eta_t=0$, in which $Y_t=f(x_t)$.
+
+\noindent\textbf{Additional notation.}
+For \(z\in\mathbb R^d\) and \(r>0\), let
+\(B(z,r)\triangleq\{x\in\mathbb R^d:\ \|x-z\|\le r\}\) denote the closed ball.
+Let \(\mathcal X_t\triangleq\{x_1,\dots,x_t\}\) denote the set of points queried up to round \(t\).
+For \(t\ge 1\) and \(x\in\mathcal X\), let
+\[
+d_t(x)\triangleq \min_{i\in[t]}\|x-x_i\|
+\]
+denote the distance to
+\(\mathcal X_t\); thus \(d_t(x_{t+1})\) is the nearest-neighbor distance from
+the next query point to \(\mathcal X_t\).
+The subscripted symbol \(d_t(\cdot)\) always denotes this nearest-neighbor
+distance and is unrelated to the input dimension \(d\).
+Let
+\[
+v_d\triangleq \frac{\pi^{d/2}}{\Gamma\!\left(\frac d2+1\right)}
+\]
+denote the volume of the \(d\)-dimensional Euclidean unit ball, where \(\Gamma\) is the gamma function.
+
+\begin{algorithm}[!t]
+\caption{Noiseless PS-Type Surrogate Maximization}
+\label{alg:ps_proxy_noiseless}
+\begin{algorithmic}[1]
+\Require Domain \(\mathcal X=[0,1]^d\), Lipschitz constant \(L\), horizon \(T\ge1\)
+\Ensure Query sequence \((x_t)_{t=1}^T\) and evaluated dataset \(\mathcal D_T=\{(x_t,f_t)\}_{t=1}^T\)
+\State Choose an initial point \(x_1\in\mathcal X\) and observe \(f_1=f(x_1)\)
+\State Initialize \(\mathcal D_1\gets\{(x_1,f_1)\}\)
+\For{\(t=1,2,\dots,T-1\)}
+    \State Define the surrogate function
+    \[
+    \hat f_t(x)=\min_{1\le i\le t}\bigl(f_i+L\|x-x_i\|\bigr),\qquad x\in\mathcal X
+    \]
+    \State Select the next point
+    \[
+    x_{t+1}\in\arg\max_{x\in\mathcal X}\hat f_t(x)
+    \]
+    \State Observe \(f_{t+1}=f(x_{t+1})\)
+    \State Update \(\mathcal D_{t+1}\gets \mathcal D_t\cup\{(x_{t+1},f_{t+1})\}\)
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+
+\begin{figure}[!t]
+    % \vspace{-4pt}
+    \centering
+    \includegraphics[
+        width=0.6\linewidth
+    ]{figures/PS_figure_python_corrected_wide.pdf}
+    \caption{
+    Four evaluations of the Piyavskii--Shubert (PS) algorithm and its next
+    query in a one-dimensional noiseless setting.  The blue curve is the true
+    objective \(f\), and the black curve is the Lipschitz upper envelope
+    \(\hat f_4(x)=\min_{1\le i\le4}\{f_i+L|x-x_i|\}\) constructed from the
+    four points \(\{(x_i,f_i)\}_{i=1}^4\).  Filled black circles mark the
+    evaluated values \(f_i=f(x_i)\), gray dotted curves show the preceding
+    upper envelopes, and open circles mark their maximizers.  The final open
+    circle is the next query
+    \(x_5\in\operatorname*{arg\,max}_{x\in\mathcal X}\hat f_4(x)\); the labels
+    \(0\) and \(1\) are the endpoints of the search domain
+    \(\mathcal X=[0,1]\).
+    }
+    \label{fig:ps_1d}
+\end{figure}
+
+\subsection{The Piyavskii--Shubert Algorithm}
+\label{sec:ps_algorithm}
+
+In the noiseless setting, querying \(x_t\in\mathcal X\) reveals the exact
+value \(f_t\triangleq f(x_t)\).
+Given the dataset
+\(\mathcal D_t=\{(x_i,f_i)\}_{i=1}^{t}\),
+the Piyavskii--Shubert (PS) surrogate-maximization rule builds the
+Lipschitz upper envelope
+\begin{equation}
+\label{eq:ps_proxy_noiseless}
+\hat f_t(x)
+\triangleq
+\min_{1\leq i\leq t}
+\left\{
+f_i+L\|x-x_i\|
+\right\},
+\qquad
+x\in\mathcal X.
+\end{equation}
+By Assumption~\ref{asm:lipschitz},
+\(f(x)\leq\hat f_t(x)\) for every \(x\in\mathcal X\), so \(\hat f_t\) is an
+optimistic upper envelope.
+The rule queries a maximizer of this envelope:
+\begin{equation}
+\label{eq:ps_proxy_argmax_noiseless}
+x_{t+1}
+\in
+\operatorname*{arg\,max}_{x\in\mathcal X}
+\hat f_t(x).
+\end{equation}
+This multivariate formulation extends the classical one-dimensional PS method
+\citep{piyavskii1972absolute_extremum,shubert1972sequential}
+and is used in recent multivariate analyses
+\citep{bouttier2020ps}.
+Algorithm~\ref{alg:ps_proxy_noiseless} summarizes the rule, and
+Figure~\ref{fig:ps_1d} shows a one-dimensional example.
+
+
+\section{Noiseless PS-Type Optimistic Policies}
+\label{sec:noiseless_ps_policy}
+
+This section analyzes PS-type optimistic algorithms in the noiseless setting
+for any input dimension \(d\).
+A layer-cake argument extends the one-dimensional cumulative-regret analysis
+of \citet{gokcesu2024ps_aaai} to arbitrary \(d\).
+The resulting dimension-explicit bounds match the known minimax rates for
+\(d\)-dimensional Lipschitz bandits~\citep{pmlr-v130-singh21a}.
+
+\subsection{Regret Analysis}
+\label{sec:noiseless_regret_analysis}
+
+Theorem~\ref{thm:regret_bound_d_geometric} bounds the cumulative regret of the
+PS surrogate-maximization rule of Section~\ref{sec:ps_algorithm}.
+
+\begin{theorem}[Cumulative regret upper bound for noiseless PS-type optimistic policies]
+\label{thm:regret_bound_d_geometric}
+Let \(d\ge1\), \(\mathcal X=[0,1]^d\), \(T\ge2\), and
+\(f:\mathcal X\to[0,1]\). Suppose that
+Assumption~\ref{asm:lipschitz} holds, observations are noiseless, and
+\(x_{t+1}\) is selected by \eqref{eq:ps_proxy_argmax_noiseless} for every
+\(t\in\{1,\dots,T-1\}\).
+Then
+\[
+R_T =
+\begin{cases}
+O\!\bigl(L\log T\bigr), & d=1,\\[1mm]
+O_d\!\bigl(L\,T^{(d-1)/d}\bigr), & d\ge 2.
+\end{cases}
+\]
+\end{theorem}
+
+The proof combines the one-step bound of
+Lemma~\ref{lem:inst_regret_2L_d} with the distance-sum bound of
+Lemma~\ref{lem:geom_sum_dt_layercake}.
+
+
+\begin{remark}[Interpretation of the noiseless rate]
+The exponent \((d-1)/d\) comes from the Euclidean scaling of nearest-neighbor
+distances: \(n\) well-separated points in \([0,1]^d\) are of order
+\(n^{-1/d}\) apart, and summing this scale over time gives growth of order
+\(n^{(d-1)/d}\); for \(d=1\) the sum grows only logarithmically.
+\citet[Lem.~17, Thm.~8]{kim2025inexactacq} report results closely related to
+this type of \(\ell_2\) fill-distance estimate.
+\end{remark}
+
+
+The basic one-step control of the noiseless analysis bounds the instantaneous
+regret of the PS surrogate maximizer by the nearest-neighbor distance to the
+queried set; \citet[Lemma~2]{gokcesu2024ps_aaai} state this bound explicitly.
+
+\begin{lemma}[Instantaneous regret upper bound via nearest-neighbor distance]
+\label{lem:inst_regret_2L_d}
+Under Assumption~\ref{asm:lipschitz}, fix \(t\ge1\), suppose that the
+observations \(\{f(x_i)\}_{i=1}^t\) are noiseless, and let \(x_{t+1}\) be
+selected by the PS surrogate-maximization rule
+\eqref{eq:ps_proxy_argmax_noiseless}. Then
+\begin{equation}
+\label{eq:inst_regret_d}
+f(x^\star)-f(x_{t+1})
+\;\le\;
+2L\, d_t(x_{t+1}).
+\end{equation}
+\end{lemma}
+
+\noindent
+Appendix~\ref{app:proof_inst_regret_2L_d} gives the proof.
+
+Since
+\[
+R_T=\Delta(x_1)+\sum_{t=1}^{T-1}\bigl(f(x^\star)-f(x_{t+1})\bigr)
+\quad\text{and}\quad
+\Delta(x_1)\le L\|x^\star-x_1\|\le L\sqrt d,
+\]
+summing
+\eqref{eq:inst_regret_d} over \(t=1,\dots,T-1\) gives the additive
+decomposition
+\begin{equation}
+\label{eq:cum_regret_additive_decomp_noiseless}
+R_T \;\le\; L\sqrt d+2L\sum_{t=1}^{T-1} d_t(x_{t+1}).
+\end{equation}
+It remains to bound the distance sum
+\(\sum_{t=1}^{T-1} d_t(x_{t+1})\).
+This bound is purely geometric and holds for any sequence in the unit cube.
+
+\begin{lemma}[Geometric sum upper bound for nearest-neighbor distances]
+\label{lem:geom_sum_dt_layercake}
+Let \(d\ge1\), \(T\ge2\), and \(x_1,\dots,x_T\in[0,1]^d\), and define
+\(d_t(x)\triangleq\min_{1\le i\le t}\|x-x_i\|\).
+There exists a constant \(C_d^{(\mathrm{geom})}>0\), depending only on \(d\),
+such that
+\begin{equation}
+\label{eq:geom_sum_dt_bound}
+\sum_{t=1}^{T-1} d_t(x_{t+1})
+\;\le\;
+C_d^{(\mathrm{geom})}
+\begin{cases}
+1+\log(T-1), & d=1,\\[1mm]
+(T-1)^{(d-1)/d}, & d\ge 2.
+\end{cases}
+\end{equation}
+\end{lemma}
+
+\noindent\textit{Proof idea.}
+Let
+\[
+N_r(T)\triangleq \#\{t\in\{1,\dots,T-1\}: d_t(x_{t+1})\ge r\}.
+\]
+Since \(0\le d_t(x_{t+1})\le\sqrt d\), the layer-cake representation gives
+\[
+\sum_{t=1}^{T-1} d_t(x_{t+1})=\int_0^{\sqrt d}N_r(T)\,dr.
+\]
+The trivial bound and the packing bound of
+Lemma~\ref{lem:packing_dt_r_far} give
+\[
+\begin{aligned}
+N_r(T)&\le T-1 && \text{(trivially)},\\
+N_r(T)&\le C_d^0 r^{-d} && \text{for }0<r\le1,\\
+N_r(T)&\le C_d^0 && \text{for }r\ge1,
+\end{aligned}
+\qquad\text{where } C_d^0\triangleq \frac{2^{2d}}{v_d}.
+\]
+Splitting the integral at the balancing radius
+\(r_0\triangleq\min\{1,(C_d^0/(T-1))^{1/d}\}\), where the two bounds
+coincide, and at \(1\) gives
+\[
+(T-1)r_0+C_d^0\int_{r_0}^1 r^{-d}\,dr+O_d(1),
+\]
+which is of order
+\(1+\log(T-1)\) for \(d=1\) and \((T-1)^{(d-1)/d}\) for \(d\ge2\).
+Appendix~\ref{app:proof_geom_sum_dt_layercake_short} gives the full proof.
+
+\begin{proof}[Proof of Theorem~\ref{thm:regret_bound_d_geometric}]
+Substituting the distance-sum bound~\eqref{eq:geom_sum_dt_bound} into the
+additive decomposition~\eqref{eq:cum_regret_additive_decomp_noiseless} gives
+the stated rates.
+\end{proof}
+
+
+\section{Noisy PS-UCB with Interval Tightening}
+\label{sec:noisy_ps_ucb_interval_tightening}
+
+This section introduces LiP-UCB, which extends PS-type envelope maximization
+to conditionally sub-Gaussian observation noise.
+LiP-UCB propagates confidence bounds over the input space through Lipschitz
+continuity, maintains globally tightened upper and lower envelopes, and
+queries a maximizer of the tightened upper envelope.
+Under this noise model, LiP-UCB satisfies a high-probability interpolation
+bound with a geometric term and a statistical term.
+For fixed \(d\), \(L\), and \(\sigma>0\), the statistical term dominates
+asymptotically and matches the known minimax horizon dependence for
+\(d\)-dimensional Lipschitz bandits up to logarithmic factors
+\citep{pmlr-v130-singh21a}.
+
+
+\subsection{Lipschitz Propagation Upper Confidence Bound}
+\label{sec:noisy_algorithm}
+
+Fix a finite depth \(M\ge0\), positive radii
+\(\{r_m\}_{m=0}^M\), and finite center sets
+\(\{\mathcal Z_m\}_{m=0}^M\).
+For \(z\in\mathcal Z_m\), let
+\(C_m(z)\triangleq\mathcal X\cap B(z,r_m)\); the cells
+\(\{C_m(z):z\in\mathcal Z_m\}\) must cover \(\mathcal X\) at each
+scale \(m\).
+The regret theorem below specifies \(M\), \(r_m\),
+and \(\mathcal Z_m\).
+Fix a target failure probability \(\delta\in(0,1)\), and define
+\[
+S_M\triangleq\sum_{m=0}^{M}|\mathcal Z_m|,
+\qquad
+\delta_{t,m,z}\triangleq\frac{6\delta}{\pi^2t^2S_M}.
+\]
+For every predefined cell, define the visit count
+\[
+N_t(z,m)\triangleq\sum_{s=1}^t\mathbf 1\{x_s\in C_m(z)\}.
+\]
+Whenever \(N_t(z,m)\ge1\), define
+\[
+\hat\mu_t(z,m)
+\triangleq
+\frac{\sum_{s=1}^tY_s\mathbf 1\{x_s\in C_m(z)\}}{N_t(z,m)},
+\qquad
+\gamma_t(z,m)
+\triangleq
+\sigma\sqrt{\frac{2\log(2/\delta_{t,m,z})}{N_t(z,m)}}.
+\]
+Let
+\(\mathcal A_t\triangleq\{(z,m):N_t(z,m)\ge1\}\)
+denote the active-cell set.
+
+\begin{algorithm}[!t]
+\caption{LiP-UCB}
+\label{alg:noisy_ps_ucb_interval_tightening}
+\begin{algorithmic}[1]
+\Require Domain \(\mathcal X=[0,1]^d\), known reward range \([0,1]\), Lipschitz constant \(L\), conditional sub-Gaussian parameter \(\sigma\), horizon \(T\ge2\), target failure probability \(\delta\), depth \(M\), radii \(\{r_m\}_{m=0}^M\), and center sets \(\{\mathcal Z_m\}_{m=0}^M\) defining the covering cells above
+\Ensure Query--observation history \(\{(x_t,Y_t)\}_{t=1}^T\) and final envelopes \((\underline f_T,\overline f_T)\)
+\State Initialize \(\underline f_0(x)\gets 0\) and \(\overline f_0(x)\gets 1\) for all \(x\in\mathcal X\)
+\State Initialize \(N_0(z,m)\gets0\) for every predefined cell; define \(\hat\mu_t(z,m)\) and \(\gamma_t(z,m)\) after its first visit
+
+\For{\(t=1,2,\dots,T\)}
+    \If{\(t=1\)}
+        \State Select an arbitrary \(x_t\in\mathcal X\)
+    \Else
+        \State \(x_t\in\arg\max_{x\in\mathcal X}\overline f_{t-1}(x)\)
+    \EndIf
+
+    \State Query \(x_t\) and observe \(Y_t=f(x_t)+\eta_t\)
+    \State Update \(N_t(z,m)\) and \(\hat\mu_t(z,m)\) for every predefined cell satisfying \(x_t\in C_m(z)\); carry all other cell statistics forward
+    \State Set \(\mathcal A_t\gets\{(z,m):N_t(z,m)\ge 1\}\)
+    \State Compute \(\gamma_t(z,m)\) for every \((z,m)\in\mathcal A_t\)
+
+    \State For each \((z,m)\in\mathcal A_t\), construct the propagated interval
+    \begin{align*}
+    L_{t,z,m}(x)
+    &\gets
+    \hat\mu_t(z,m)-\gamma_t(z,m)-Lr_m-L\|x-z\|,\\
+    U_{t,z,m}(x)
+    &\gets
+\hat\mu_t(z,m)+\gamma_t(z,m)+Lr_m+L\|x-z\|
+    \end{align*}
+
+    \State Aggregate the current-round envelopes
+    \[
+    \begin{aligned}
+    \underline g_t(x)
+    &\gets
+    \max_{(z,m)\in\mathcal A_t} L_{t,z,m}(x),
+    \quad
+    \overline g_t(x)
+    &\gets
+    \min_{(z,m)\in\mathcal A_t} U_{t,z,m}(x)
+    \end{aligned}
+    \]
+
+    \State Recursively tighten the global envelopes
+    \[
+    \begin{aligned}
+    \underline f_t(x)
+    &\gets
+    \max\{0,\underline f_{t-1}(x),\underline g_t(x)\},
+    \quad
+    \overline f_t(x)
+    &\gets
+    \min\{1,\overline f_{t-1}(x),\overline g_t(x)\}    \end{aligned}
+    \]
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+
+\paragraph{Theorem-calibrated multiscale family.}
+Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening} takes a finite family of
+covering cells as input.
+For the main theorem, we first choose the scale depth and cell radii from the
+horizon and the problem parameters.
+
+\begin{assumption}[Scale depth]
+\label{ass:scale_depth}
+Let \(d\ge1\), \(L>0\), \(\sigma\ge0\), and \(T\ge2\), and define
+\[
+\varepsilon_T^\star
+\triangleq
+\max\left\{
+L T^{-1/d},
+\left(\frac{L^d\sigma^2}{T}\right)^{1/(d+2)}
+\right\}.
+\]
+The algorithm uses the smallest scale depth
+\[
+M
+\triangleq
+\left\lceil
+\log_2\left(
+\frac{2}{\min\{1,\varepsilon_T^\star\}}
+\right)
+\right\rceil.
+\]
+For each \(m\in\{0,\dots,M\}\), define the dyadic width and the cell radius by
+\[
+\varepsilon_m\triangleq2^{-m},
+\qquad
+r_m\triangleq\frac{\varepsilon_m}{8L}.
+\]
+\end{assumption}
+
+The retained dyadic family thus contains the geometric and statistical scales
+that the main theorem balances.
+We use packing numbers to bound the number of cells at each scale.
+
+\begin{definition}[Packing number]
+\label{def:packing_number}
+Let \((\mathcal X,\|\cdot\|)\) be a metric space, and let \(r>0\).
+Define \(\mathrm{Pack}(\mathcal X,r)\) as the maximum cardinality of a subset
+\(S\subseteq\mathcal X\) such that \(\|x-y\|>r\) for all distinct
+\(x,y\in S\).
+\end{definition}
+
+\begin{assumption}[Multiscale covers]
+\label{ass:multiscale_cover}
+Assume that there exist constants \(C_{\mathcal Z}>0\) and \(c\in(0,1]\),
+independent of the scale index and horizon, such that at every retained
+scale the finite center set \(\mathcal Z_m\subseteq\mathcal X\) defines cells
+\(C_m(z)\triangleq\mathcal X\cap B(z,r_m)\) for
+\(z\in\mathcal Z_m\), and satisfies
+\begin{equation}
+\label{eq:center_set_size_condition}
+\mathcal X\subseteq\bigcup_{z\in\mathcal Z_m}C_m(z),
+\qquad
+|\mathcal Z_m|
+\le C_{\mathcal Z}\,\mathrm{Pack}(\mathcal X,c r_m).
+\end{equation}
+\end{assumption}
+
+The covering condition ensures that every query lies in at least one cell,
+and the cardinality condition controls the number of cells updated and
+counted at each scale.
+For example, a maximal \(r_m\)-separated set of centers covers \(\mathcal X\)
+with its \(r_m\)-balls, and its size is bounded by a packing number at a
+radius that differs only by a constant factor.
+With \(a_T\triangleq\min\{1,\varepsilon_T^\star\}\),
+Assumption~\ref{ass:multiscale_cover} and Lemma~\ref{lem:cube_packing_bound}
+give (Appendix~\ref{app:noisy_setup})
+\[
+S_M\le C_{\mathcal Z}(M+1)\left[1+C_d^{\mathrm{pack}}\left(\frac{32L}{c\,a_T}\right)^d\right];
+\]
+where \(C_d^{\mathrm{pack}}\) depends only on \(d\). Hence \(\log S_M=O(\log T)\) for fixed
+\(d\), \(L\), \(\sigma\), \(c\), and \(C_{\mathcal Z}\).
+
+
+\paragraph{High-level idea and comparison with noisy PS-type methods.}
+Without exact function values, a direct response to noise is to estimate each
+queried value by evaluating the same point repeatedly.
+This pointwise strategy ignores the spatial information in Lipschitz
+continuity.
+In the repeated-sampling method of \citet{gokcesu2024ps_aaai}, the estimate at a query point is formed from observations at that same point. Updating this pointwise average therefore requires further observations there.
+LiP-UCB instead propagates each confidence interval through Lipschitz
+continuity: each noisy observation constrains the function at neighboring
+locations as well, and these constraints are aggregated across scales and
+tightened over time.
+Nearby observations can therefore correct apparent optimism in a suboptimal
+region.
+Figure~\ref{fig:lip_ucb_mechanism_four_frames} shows this spatial
+self-correction in a representative run.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/lip_ucb_mechanism_aligned_grid.pdf}
+    \caption{
+    Self-correction of a noise-induced overestimate by LiP-UCB.
+    The two-peak function \(f(x)=0.25+0.5\max\{1-2|x-0.28|,\;0.82-2|x-0.72|\}\)
+    has maximizer \(x^\star=0.28\), optimum \(f^\star=0.75\), and suboptimal
+    peak \(f(0.72)=0.66\).
+    We set \(L=1\), Gaussian noise \(\sigma=0.1\), and horizon \(T=400\), and
+    provide the true \(L\) and \(\sigma\) to the algorithm.
+    The black curve is the true function, the orange curve is the propagated
+    confidence upper bound, and gray points are noisy observations.
+    The red point is the observation obtained at \(x=0.701\) at \(t=12\),
+    where the true value \(0.641\) was overestimated as \(0.976\).
+    \textbf{(a) \(t=12\):} Two observations already lie near the red point,
+    but their confidence intervals remain wide. In fact, even the smallest
+    upper candidate among all active cells at \(x=0.701\) is
+    \(U_{12,z,m}(x)=\hat\mu+\gamma+Lr_m+L|x-z|\approx0.593+0.401+0.0156+0.0293=1.039>1\).
+    The clipped upper bound therefore remains 1, so nearby observations have
+    not yet corrected the overestimate.
+    \textbf{(b) \(t=44\):} The five nearby observations other than the red
+    point propagate through Lipschitz continuity and reduce the upper bound at
+    the same location to \(0.964\), below the overestimated observation
+    \(0.976\). The algorithm never queries \(x=0.701\) again; nearby
+    observations alone correct the overestimate.
+    \textbf{(c) \(t=150\):} Observations begin to concentrate around the two
+    peaks.
+    \textbf{(d) \(t=400\):} The red point remains \(0.165\) above the upper
+    bound. After \(t=150\), only one additional point is queried within
+    \(\pm0.03\) of the red point, whereas the number of observations within
+    \(x^\star\pm0.03\) increases from 22 to 92. Thus, the algorithm does not
+    continue to overexplore the neighborhood of the overestimated point;
+    observations instead concentrate around the true peak.
+    All queries are generated by the argmax rule in
+    Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening}; no forced query
+    schedule is used. We selected a random seed for which a large overestimate
+    arose naturally, so that the self-correction mechanism would be clearly
+    visible.
+    }
+    \label{fig:lip_ucb_mechanism_four_frames}
+\end{figure*}
+
+
+\paragraph{Envelopes and action selection.}
+Let \(L_{t,z,m}\), \(U_{t,z,m}\), \(\underline g_t\), \(\overline g_t\),
+\(\underline f_t\), and \(\overline f_t\) be as in
+Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening}, and define the
+half-width
+\[
+w_t(x)\triangleq\frac{\overline f_t(x)-\underline f_t(x)}{2},
+\]
+the uncertainty remaining at \(x\) after global interval tightening.
+LiP-UCB queries
+\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\).
+It thus keeps the PS-type principle of maximizing an optimistic envelope, but
+replaces the exact noiseless envelope with globally tightened confidence
+bounds propagated through Lipschitz continuity.
+
+\begin{remark}[Theoretical maximization and experimental discretization]
+The regret theorem below assumes that the algorithm selects an exact global
+maximizer of \(\overline f_t\) over \(\mathcal X\) at each round.
+The experiments in Section~\ref{sec:experiments} instead maximize
+\(\overline f_t\) over the finite grid of
+Appendix~\ref{app:experimental_implementation_details}, a computational
+approximation to exact maximization over the continuous domain.
+Corollary~\ref{cor:finite_grid_maximization} below bounds the additional
+regret of finite-grid maximization and shows that this grid preserves the
+regret order of the continuous-domain theorem; Appendix~\ref{app:grid}
+examines the effect of the grid on the experiments.
+\end{remark}
+
+For the formal statements below, let \(\mathcal E_T\) denote the
+time-uniform cell-confidence event of
+Appendix~\ref{app:noisy_setup}:
+\[
+\begin{aligned}
+\mathcal E_T
+&\triangleq
+\left\{
+\left|\hat\mu_s(z,m)-\bar f_s(z,m)\right|
+\le\gamma_s(z,m)
+\ \text{for every }s\in[T]\text{ and }(z,m)\in\mathcal A_s
+\right\},\\
+\text{where}\quad
+\bar f_s(z,m)
+&\triangleq
+N_s(z,m)^{-1}\sum_{i\le s:\,x_i\in C_m(z)}f(x_i).
+\end{aligned}
+\]
+Lemma~\ref{lem:clean_event_probability} shows that
+\(\mathbb P(\mathcal E_T)\ge1-\delta\).
+On \(\mathcal E_T\), validity and clipping imply \(0\le w_t(x)\le 1/2\) for
+every \(t\le T\) and \(x\in\mathcal X\).
+
+
+\subsection{Theoretical Analysis}
+\label{sec:noisy_regret_analysis}
+
+Theorem~\ref{thm:regret_bound_local_threshold_maintext} uses the packing number
+of Definition~\ref{def:packing_number} and a local threshold
+\(n_m^{\mathrm{loc}}\) at each dyadic scale \(m\).
+The packing number controls both the far-round count and the number of
+retained cells. The local threshold is the number of cell visits needed to
+reduce the statistical part of the propagated width below a constant multiple
+of the dyadic level \(\varepsilon_m=2^{-m}\).
+
+
+\begin{definition}[Local threshold at a dyadic scale]
+\label{def:local_threshold_nmloc}
+With \(S_M\) as in Section~\ref{sec:noisy_algorithm}, define
+\[
+\Lambda_T
+\triangleq
+\log\!\left(\frac{\pi^2T^2S_M}{3\delta}\right),
+\qquad
+\bar\gamma_T(n)
+\triangleq
+\sigma\sqrt{\frac{2\Lambda_T}{n}},
+\]
+and, for each \(m\in\{0,\dots,M\}\), set
+\[
+n_m^{\mathrm{loc}}
+\triangleq
+\min\left\{
+n\in\mathbb N:\ n\ge 1,
+\bar\gamma_T(n)\le \frac{\varepsilon_m}{8}
+\right\}.
+\]
+\end{definition}
+
+For \(u>0\), write \(\log_+(u)\triangleq\max\{0,\log u\}\), and define
+\[
+\ell_T\triangleq1+\Lambda_T+\log_+(T/L).
+\]
+Appendix~\ref{app:noisy_proofs} contains all proofs for the following results.
+
+
+\begin{theorem}[Cumulative regret upper bound for LiP-UCB]
+\label{thm:regret_bound_local_threshold_maintext}
+Let \(\mathcal X=[0,1]^d\), where \(d\ge1\), and let
+\(f:\mathcal X\to[0,1]\) be \(L\)-Lipschitz for a known constant \(L>0\).
+Let \(T\ge2\) and \(\delta\in(0,1)\), and suppose that the observation noise
+satisfies Assumption~\ref{ass:conditional_subgaussian_noise} for a known
+\(\sigma\ge0\).
+Choose \(M\), \(r_m\), and \(\mathcal Z_m\) according to
+Assumptions~\ref{ass:scale_depth} and~\ref{ass:multiscale_cover}.
+Run Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening}, selecting
+an exact global maximizer
+\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\) at every
+\(t\in\{1,\dots,T-1\}\).
+Then there exists a constant \(C_{d,c,C_{\mathcal Z}}>0\), depending only
+on \(d\), \(c\), and \(C_{\mathcal Z}\), such that, with probability at least
+\(1-\delta\),
+\[
+R_T
+\le
+C_{d,c,C_{\mathcal Z}}\,\ell_T
+\left[
+L T^{(d-1)/d}
++
+(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}
+\right].
+\]
+Equivalently, when \(c\) and \(C_{\mathcal Z}\) are fixed,
+\[
+R_T=\tilde O_d\!\left(LT^{(d-1)/d}+
+(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right),
+\]
+where \(\tilde O_d\) hides exactly the logarithmic factor
+\(\ell_T=1+\Lambda_T+\log_+(T/L)\) and the fixed-cover constants.
+\end{theorem}
+
+Under an additional local covering condition,
+Appendix~\ref{app:near_optimality_dimension} refines this bound by replacing
+the input dimension \(d\) with the near-optimality dimension of the problem
+instance.
+
+\begin{corollary}[Finite-grid envelope maximization]
+\label{cor:finite_grid_maximization}
+Let all assumptions of
+Theorem~\ref{thm:regret_bound_local_threshold_maintext} hold, except that the
+upper envelope is maximized over a finite candidate set
+\(\mathcal G\subset\mathcal X\):
+\(x_{t+1}\in\argmax_{x\in\mathcal G}\overline f_t(x)\) for
+\(t\in\{1,\dots,T-1\}\).
+Assume that the Euclidean covering radius
+\[
+\rho(\mathcal G)\triangleq\sup_{x\in\mathcal X}\min_{g\in\mathcal G}\|x-g\|
+\]
+is compatible with the finest retained dyadic width
+\(\varepsilon_M=2^{-M}\) of Assumption~\ref{ass:scale_depth}:
+\begin{equation}
+\label{eq:grid_compatibility}
+\rho(\mathcal G)\le\frac{\varepsilon_M}{4L}.
+\end{equation}
+Then the conclusion of
+Theorem~\ref{thm:regret_bound_local_threshold_maintext} continues to hold with
+the constant \(C_{d,c,C_{\mathcal Z}}\) replaced by
+\(\kappa_d\,C_{d,c,C_{\mathcal Z}}\), where \(\kappa_d\ge1\) depends only on
+\(d\).
+If \(\mathcal G\) is a regular tensor grid on \([0,1]^d\) with per-axis
+spacing \(h\) that includes the endpoints, then
+\(\rho(\mathcal G)=h\sqrt d/2\), and
+condition~\eqref{eq:grid_compatibility} reads
+\(Lh\sqrt d\le\varepsilon_M/2\).
+\end{corollary}
+
+Appendix~\ref{app:finite_grid_maximization} proves the corollary.
+Approximate maximization weakens the width-based bound of
+Lemma~\ref{lem:inst_regret_by_width} to
+\begin{equation}
+\label{eq:inst_regret_grid}
+f(x^\star)-f(x_{t+1})
+\le
+2\,w_t(x_{t+1})+L\rho(\mathcal G).
+\end{equation}
+Condition~\eqref{eq:grid_compatibility} is needed: it bounds this per-round
+surplus by one eighth of the gap threshold, and without a bound relating
+\(L\rho(\mathcal G)\) to \(\varepsilon_M\) the scale restriction in the proof of
+Theorem~\ref{thm:regret_bound_local_threshold_maintext} fails.
+Under~\eqref{eq:grid_compatibility}, this per-round surplus shifts the
+admissible range of dyadic scales by at most one level and is absorbed into
+the \(\varepsilon T\) term of
+Proposition~\ref{prop:noisy_regret_epsilon_form}.
+The finite-grid guarantee is therefore not obtained by adding
+\(L(T-1)\rho(\mathcal G)\) to the bound of
+Theorem~\ref{thm:regret_bound_local_threshold_maintext}; that quantity only
+bounds the cumulative optimization surplus in~\eqref{eq:inst_regret_grid} and
+is not a measured regret difference between grid-based and exact
+maximization.
+The experimental grid satisfies~\eqref{eq:grid_compatibility} with a
+factor-of-two margin (Remark~\ref{rem:grid_instantiation}), so the
+implementation evaluated in Section~\ref{sec:experiments} is an instance of the
+analyzed algorithm; Appendix~\ref{app:grid} compares it with exact
+maximization and with coarser grids.
+
+\begin{corollary}[Fixed positive-noise regime]
+\label{cor:fixed_positive_noise_rate}
+Fix \(\delta\in(0,1)\).
+Under the conditions of Theorem~\ref{thm:regret_bound_local_threshold_maintext},
+suppose that \(d\) and \(L\) are fixed and that \(\sigma>0\) is fixed
+independently of \(T\).
+Then, with probability at least \(1-\delta\),
+\[
+R_T=O_{d,c,C_{\mathcal Z}}\!\left(
+\ell_T(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right).
+\]
+\end{corollary}
+
+The corollary follows by comparing the geometric and statistical terms of
+Theorem~\ref{thm:regret_bound_local_threshold_maintext};
+Appendix~\ref{app:proof_thm_regret_bound_local_threshold} gives the comparison
+after the proof of the theorem.
+
+
+\noindent\textbf{Proof sketch.}
+On \(\mathcal E_T\), which has probability at least \(1-\delta\), Lemma~\ref{lem:validity_interval_tightening} shows that
+the propagated and recursively tightened envelopes bracket \(f\) and that the
+width \(w_t(x)\) is nonincreasing in \(t\).
+Lemma~\ref{lem:inst_regret_by_width} bounds the instantaneous regret by the
+width \(w_t(x_{t+1})\) at the selected point, and summing this bound
+(Lemma~\ref{lem:cum_regret_by_width}) reduces cumulative regret to the
+cumulative width along the queries.
+We split the rounds with a large gap by dyadic width scale
+\(\varepsilon_m\) into far and near rounds.
+Far rounds are geometric: the selected points are well separated, so a
+packing argument bounds their number, as in the noiseless setting
+(Lemmas~\ref{lem:cube_packing_bound} and~\ref{lem:far_term_bound_covering}).
+Near rounds also depend on statistical uncertainty: proximity alone does not
+shrink the width, and the confidence radius of an active cell containing the
+selected point must shrink as well (Lemma~\ref{lem:width_to_neighbor}).
+At scale \(m\), each near round contributes at most order \(\varepsilon_m\),
+a cell needs \(n_m^{\mathrm{loc}}\) visits, and
+\(\mathrm{Pack}(\mathcal X,c r_m)\) bounds the number of relevant cells
+(Lemma~\ref{lem:pre_near_counting} and
+Lemma~\ref{lem:near_term_bound_local_threshold} in
+Appendix~\ref{app:near_term_bound}).
+At coarse scales with \(c r_m>\sqrt d=\operatorname{diam}(\mathcal X)\),
+which arise only when \(L<c/(8\sqrt d)\), the packing number is one and the
+regret of each round is instead capped by \(L\operatorname{diam}(\mathcal X)\).
+Proposition~\ref{prop:noisy_regret_epsilon_form} combines the far and near
+bounds with the small-gap term \(\varepsilon T\) into a regret bound in
+\(\varepsilon\)-form, and optimizing over \(\varepsilon\) gives
+Theorem~\ref{thm:regret_bound_local_threshold_maintext}.
+For fixed \(\sigma>0\), the statistical term dominates asymptotically, which
+gives Corollary~\ref{cor:fixed_positive_noise_rate}.
+
+
+\section{Experiments}
+\label{sec:experiments}
+
+\paragraph{Setup.}
+We evaluated LiP-UCB on seven synthetic problems with \(d\in\{1,2\}\) under
+five observation models (Gaussian, Rademacher, uniform, Bernoulli, and
+asymmetric bounded noise), with horizon \(T=10{,}000\) and 40 runs per method
+and condition (seeds \(0,\ldots,39\)). The noise parameter in every confidence
+radius was set to the sub-Gaussian parameter of the observation model. We
+compared LiP-UCB with eight baselines: GridUCB with a coarse grid and with a
+matched number of arms, HOO~\citep{bubeck2011xarmed},
+Zooming~\citep{kleinberg2008metric,kleinberg2019metric},
+HCT~\citep{azar2014hct}, PCT~\citep{shang2019general_parallel_optimization},
+POO~\citep{grill2015poo}, and StoSOO~\citep{valko2013stoso}; the
+implementations of HOO, HCT, PCT, POO, and StoSOO build on
+PyXAB~\citep{li2023pyxab}. Every method used the constants prescribed by its
+own analysis, and LiP-UCB maximized its upper envelope \(\overline f_t\) over a
+finite grid. Appendix~\ref{app:experimental_implementation_details} gives the
+problem definitions, implementation details, statistics, and results for all
+35 problem--observation combinations.
+
+\paragraph{Main results.}
+Figure~\ref{fig:gaussian-comparison} shows cumulative regret under Gaussian
+noise with \(\sigma=0.1\) on two one-dimensional problems
+(\texttt{triangle\_peak08}, \texttt{sine\_peak08}) and two two-dimensional
+problems (\texttt{single\_peak\_2d\_mid}, \texttt{ridge\_2d}). The ordering of
+the methods depended on the problem. LiP-UCB had a smaller mean regret than
+GridUCB with a matched number of arms, Zooming, HCT, POO, and StoSOO on all
+four problems. It had a larger mean regret than HOO on the two
+one-dimensional problems, and than GridUCB with a coarse grid on
+\texttt{sine\_peak08} and \texttt{single\_peak\_2d\_mid}. Across the 35
+combinations, LiP-UCB was not uniformly superior
+(Appendix~\ref{app:detailed_results}). Because its union bound covers all
+scales, cell centers, and visit counts, these comparisons reflect both the
+algorithm and the constants prescribed by each analysis.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/experiments_v16/gaussian_main_core.pdf}
+  \caption{Main comparison.}
+  \label{fig:gaussian-core}
+\end{subfigure}
+\begin{subfigure}[t]{\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/experiments_v16/gaussian_main_extended.pdf}
+  \caption{Extended comparison.}
+  \label{fig:gaussian-additional}
+\end{subfigure}
+\caption{Cumulative regret under Gaussian noise (\(\sigma=0.1\),
+\(T=10{,}000\), 40 runs). Columns, from left to right:
+\texttt{triangle\_peak08}, \texttt{sine\_peak08},
+\texttt{single\_peak\_2d\_mid}, and \texttt{ridge\_2d}. Curves are means and
+shaded regions are one sample standard deviation across runs, not confidence
+intervals. Vertical scales vary across plots.}
+\label{fig:gaussian-comparison}
+\end{figure}
+
+\paragraph{Auxiliary experiments.}
+With the same logarithmic exploration schedule and a coefficient tuned for
+each method (Appendix~\ref{app:matched}), LiP-UCB's median regret was smaller
+than GridUCB's on \texttt{sine\_1d} (ratio \(0.26\)) but larger on
+\texttt{triangle\_1d} (\(1.56\)), and larger than HOO's on all three tested
+problems; this comparison does not test the theorems, whose constants differ.
+Among the components of LiP-UCB (Appendix~\ref{app:components}), Lipschitz
+propagation reduced median regret detectably only at low noise, and recursive
+tightening reduced it slightly on \texttt{sine\_peak08}; the multiscale envelope
+did not outperform a fixed scale selected on tuning runs, but protected against
+committing to a poor fixed scale. For the finite grid
+(Appendix~\ref{app:grid}), the premise of
+Corollary~\ref{cor:finite_grid_maximization} held at every audited round, and
+at the default grid neither a randomly shifted grid nor a tolerance oracle
+differed detectably from exact maximization in median regret.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this paper, we analyzed cumulative regret directly in the original
+\(d\)-dimensional input space while preserving Piyavskii--Shubert (PS)-type
+maximization of a conical envelope. In the noiseless setting, a single geometric
+calculation yields
+\[
+R_T=
+\begin{cases}
+O(L\log T), & d=1,\\
+O_d\!\left(LT^{(d-1)/d}\right), & d\ge2.
+\end{cases}
+\]
+In the noisy setting,
+we proposed Lipschitz Propagation Upper Confidence Bound (LiP-UCB) and proved,
+under conditionally sub-Gaussian noise, a high-probability cumulative regret
+bound with geometric and statistical terms. For fixed \(d\), \(L\), and
+\(\sigma>0\), the statistical term dominates asymptotically, and its horizon
+exponent matches the known minimax exponent \((d+1)/(d+2)\) up to logarithmic
+factors. Thus, this paper gives cumulative regret guarantees in the original
+input space for noiseless and noisy policies that preserve the PS-type
+structure.
+
+Experiments combining seven synthetic problems with five observation models
+showed that LiP-UCB is not uniformly superior when each method uses the
+constants prescribed by its own analysis. However, the multiscale envelope
+allowed LiP-UCB to avoid the large regret incurred by committing to a poor
+fixed scale (median ratios of \(0.22\)--\(0.62\) against the worst fixed
+scale). Moreover, the components of LiP-UCB allow it to adapt flexibly to
+diverse problem settings. The central contribution of this paper is the
+cumulative regret guarantee; the experiments supplement it by describing the
+finite-horizon behavior of LiP-UCB.
+
+The analysis answers the two subproblems posed in the introduction. In the
+noiseless setting, we connect a known nearest-neighbor one-step bound to the
+packing number of the original \(d\)-dimensional space and a layer-cake
+representation, thereby converting it into cumulative regret without reducing
+the multivariate problem to a one-dimensional path. In the noisy setting, we
+propagate time-uniform confidence intervals as Lipschitz cones and control
+instantaneous regret through the propagated envelope width. We then count near and far rounds at each dyadic width scale to obtain a
+high-probability cumulative-regret guarantee. These
+results relate the multivariate packing-number evaluation-complexity analysis
+of \citet{bouttier2020ps} and the cumulative regret analysis of
+\citet{gokcesu2024ps_aaai}, while treating the original multivariate input
+space, high-probability guarantees, and the sharing of nearby observations in
+a single PS-type analysis. Important directions include computationally efficient
+approximate envelope maximization, adaptive estimation of \(L\) and
+\(\sigma\), and extensions to high-dimensional problems.
+
+Finally, we consider the broader implications for Lipschitz bandits. These are
+geometric sequential decision problems that exploit the metric structure of
+the action space. In methods such as HOO and Zooming, algorithmic geometry is
+represented mainly by hierarchical cells or adaptive covering balls, whereas
+covering and packing numbers control exploration complexity in the analysis.
+By contrast, our construction converts cell-level statistics into a global
+confidence envelope of Lipschitz cones and relates its spatial contraction to
+cumulative regret through the packing geometry of the original
+\(d\)-dimensional space. This connection allows the same multiscale geometry to
+describe both how many unresolved regions may coexist at each spatial
+resolution and how far an observation in one region can reduce uncertainty in
+its neighborhood through Lipschitz propagation. It also suggests that
+covering--packing geometry may be incorporated into acquisition rules for
+selecting the next query, rather than serving only as a complexity measure for
+evaluating a completed exploration sequence. More broadly, this viewpoint may
+provide a starting point for extending geometry in Lipschitz bandits from an
+analytic quantity that describes problem difficulty after the fact to an
+algorithm-design principle that actively guides the allocation of
+observations.
+
+
+% The acknowledgment is omitted from the double-blind review version.
+
+
+% References
+\bibliography{bib}
+
+\newpage
+
+\appendix
+
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+
+\section{Comparison with the Repeated-Averaging Piyavskii--Shubert Method under Noise}
+\label{app:comparison_repeated_sampling_ps}
+
+\subsection{Scope of the Comparison}
+\label{app:repeated_sampling_scope}
+
+\citet[Theorem~7]{gokcesu2024ps_aaai} give an expected cumulative regret
+bound for a construction that samples each candidate repeatedly and passes
+its empirical mean to the Piyavskii--Shubert method as if it were a noiseless
+function value.
+This appendix contrasts their expected-regret guarantee with our
+high-probability guarantee, and examines how estimation error can propagate
+irreversibly through the candidate set when empirical means enter candidate
+scores directly.
+
+Their analysis controls the range of the noise remaining in each empirical
+mean and adds its effect to the noiseless regret.
+The noiseless regret bound, however, applies to a query sequence generated
+from true function values, whereas the candidates, scores and rejection
+decisions of the noisy procedure depend on empirical means.
+Controlling the residual noise therefore does not by itself show that the
+noisy query sequence is stable relative to the noiseless one.
+We do not claim that the theorem is false; we claim that its proof needs an
+additional argument for this stability, or a regret analysis that does not
+require it.
+
+We reverse signs throughout, so that the original minimization method is
+written for the maximization problem studied here; the two formulations are
+equivalent.
+
+\subsection{Expected-Regret and High-Probability Guarantees}
+\label{app:expected_vs_high_probability}
+
+\citet[Theorem~7]{gokcesu2024ps_aaai} assume a noiseless regret of
+\(\widetilde O(T^{1-\alpha})\), \(0\le\alpha\le1\), and i.i.d.\ Gaussian
+noise with unknown mean and variance.
+Sampling each candidate \(K\) times then gives
+\[
+\mathbb E[R_T]\le\widetilde O\bigl(T^{(1+\alpha)/(1+2\alpha)}\bigr)
+\qquad\text{for}\qquad
+K=\bigl\lceil T^{2\alpha/(1+2\alpha)}\bigr\rceil.
+\]
+For a one-dimensional Lipschitz problem, \(\alpha=1\), so
+\(K=\lceil T^{2/3}\rceil\) and \(\mathbb E[R_T]=\widetilde O(T^{2/3})\).
+
+Let \(B_T(\delta)\) denote the right-hand side of
+Theorem~\ref{thm:regret_bound_local_threshold_maintext}, so that
+\(\Pr(R_T\le B_T(\delta))\ge1-\delta\) for every \(\delta\in(0,1)\); for
+\(d=1\), \(B_T(\delta)=\widetilde O(L+(L\sigma^2)^{1/3}T^{2/3})\).
+Since \(0\le R_T\le T\), setting \(\delta=T^{-2}\) gives
+\[
+\mathbb E[R_T]
+\le B_T(T^{-2})+T^{-1}
+=\widetilde O(T^{2/3}),
+\]
+because \(\delta\) enters \(B_T(\delta)\) only logarithmically.
+
+The two results thus share the one-dimensional horizon exponent but differ
+in guarantee and assumptions: theirs bounds the expected regret under
+i.i.d.\ Gaussian noise, whereas ours bounds the regret with high probability
+under conditionally sub-Gaussian noise with a known upper bound \(\sigma\) on
+the sub-Gaussian parameter.
+In this setting our theorem gives stronger tail control; we do not claim
+unconditional superiority across settings with different assumptions.
+
+\subsection{Irreversibility of Direct Empirical-Mean Substitution}
+\label{app:irreversibility_empirical_mean_ps}
+
+The repeated-averaging method computes the empirical mean
+\[
+\widehat\mu_i\triangleq\frac1K\sum_{j=1}^K Y_{i,j}
+\]
+of the \(K\) observations at an evaluated point \(x_i\).
+For diagnosis, the empirical means define the global envelope
+\[
+U_{\mathrm{all}}(x)
+\triangleq
+\min_i\{\widehat\mu_i+L|x-x_i|\}.
+\]
+With the true values \(f(x_i)\) in place of \(\widehat\mu_i\), this envelope
+would satisfy \(U_{\mathrm{all}}\ge f\).
+Empirical means do not preserve this coverage: the cone of an underestimated
+\(\widehat\mu_i\) can push \(U_{\mathrm{all}}\) below \(f\).
+
+Algorithm~1 of \citet{gokcesu2024ps_aaai} does not maintain this envelope
+explicitly.
+Instead, adjacent evaluated points \(x_l<x_r\) define the interval-local
+candidate and score
+\[
+x_c
+=
+\frac12\left(
+x_l+x_r+\frac{\widehat\mu_r-\widehat\mu_l}{L}
+\right),
+\qquad
+s_c
+=
+\frac12\left(
+\widehat\mu_l+\widehat\mu_r+L(x_r-x_l)
+\right).
+\]
+For noiseless, Lipschitz-consistent values, this candidate is the
+corresponding peak of the global envelope.
+Empirical means, however, can violate
+\(|\widehat\mu_i-\widehat\mu_j|\le L|x_i-x_j|\), so a stored candidate
+\((x_c,s_c)\) need not lie on the envelope \(U_{\mathrm{all}}\) rebuilt later
+from all empirical means.
+
+Combined with the update rule of Algorithm~1, this loss of coverage allows
+the following sequence:
+\begin{enumerate}
+    \item empirical-mean errors make the evaluated values Lipschitz-inconsistent;
+    \item the diagnostic envelope \(U_{\mathrm{all}}\) may stop covering \(f\);
+    \item only the interval split by a new evaluation receives new candidates
+    (at most two), and unevaluated candidates stay unchanged;
+    \item a candidate is not added when its score cannot improve on an
+    overestimated best empirical mean; and
+    \item once the candidate set is empty, Algorithm~1 terminates without
+    rebuilding candidates for previously rejected intervals.
+\end{enumerate}
+
+LiP-UCB instead propagates the confidence upper bound
+\[
+\widehat\mu_t(z,m)
++\gamma_t(z,m)
++Lr_m
++L\|x-z\|,
+\]
+not the empirical mean alone.
+On the good event \(\mathcal E_T\), every propagated bound covers \(f\), so
+the running minimum preserves coverage.
+Observations from nearby cells also enter the envelope, so LiP-UCB can
+correct an old overestimate without resampling the same point.
+
+\subsection{Visualizing Irreversible Candidate Rejection}
+\label{app:visualizing_irreversible_pruning}
+
+Figure~\ref{fig:gg_plugin_fixation_four_frames} shows this sequence in one
+run on
+\[
+f(x)
+=
+\max\{1-|x-0.3|,\ 0.85-|x-0.7|\},
+\qquad x\in[0,1],
+\]
+with \(L=1\), \(x^\star=0.3\) and \(f^\star=1\).
+The noise is i.i.d.\ \(\mathcal N(0,1)\), and \(T=10{,}000\) gives
+\(K=\lceil T^{2/3}\rceil=465\).
+
+\begin{figure*}[p]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/gg_faithful_mechanism_aligned_grid.pdf}
+    \caption{
+    One run (seed~0) of \citet[Algorithm~1, Remarks~2 and~4, and
+    Theorem~7]{gokcesu2024ps_aaai} for reward maximization, in the setting of
+    Appendix~\ref{app:visualizing_irreversible_pruning}.
+    After \(q\) query locations are evaluated, \(n=qK\) noisy observations
+    have been used; blue points are the empirical means (individual
+    observations omitted).
+    Algorithm~1 keeps a candidate set \(X\) of pairs \((x,s)\) and an
+    evaluated set \(Y\).
+    For each \((x,s)\in X\) built from the boundary evaluations of
+    \(I=[x_\ell,x_r]\), the orange curve is
+    \(U_I(u)=\min\{\widehat\mu_\ell+L(u-x_\ell),
+    \widehat\mu_r+L(x_r-u)\}\), \(u\in I\) (our notation, for this figure
+    only).
+    The orange curves are therefore not a global envelope.
+    A pair selected in Step~6 leaves \(X\) and loses its curve; Steps~7--8
+    form candidates for the two child intervals, and a pair enters \(X\) (with
+    its curve) only if its score exceeds the largest value in \(Y\).
+    Gray crosses mark candidates not added.
+    Unevaluated candidates, and their curves, stay unchanged (Remark~2).
+    We do not use the optional acceleration of Remark~4 and add no
+    resampling after termination.
+    \textbf{(a) \(q=2\), \(n=930\):}
+    the two endpoint evaluations add the first pair to \(X\).
+    \textbf{(b) \(q=4\), \(n=1{,}860\):}
+    the empirical mean \(0.99995\) at \(x=0.23550\) exceeds the true value
+    \(0.93550\); three candidates remain in \(X\).
+    \textbf{(c) \(q=6\), \(n=2{,}790\):}
+    one candidate, at \(x=0.24510\), remains; its curve covers only
+    \(I=[0.23550,0.36596]\).
+    \textbf{(d) \(q=7\), \(n=3{,}255\):}
+    Step~6 removes this last pair, neither child interval yields a candidate
+    that enters \(X\), and \(X\) becomes empty.
+    Algorithm~1 terminates and returns \(x=0.23550\), the point with the
+    largest value in \(Y\).
+    }
+    \label{fig:gg_plugin_fixation_four_frames}
+\end{figure*}
+
+\subsection{Theoretical Interpretation and Scope of the Claims}
+\label{app:interpretation_repeated_sampling_ps}
+
+Figure~\ref{fig:gg_plugin_fixation_four_frames} shows that, even with the
+Theorem~7 calibration \(K=465\), the candidate set can become empty after
+seven evaluated locations in a single finite-sample realization.
+One run cannot refute an expected cumulative regret bound.
+A formal refutation would need to quantify the probability of this early
+termination, the suboptimality gap of the returned point, and how rounds
+after termination count in cumulative regret, and then combine these into an
+expected-regret lower bound.
+We neither refute Theorem~7, claim such a lower bound, nor establish empirical superiority in cumulative regret.
+
+Both methods attain the one-dimensional \(T^{2/3}\) exponent, so we do not
+claim a better horizon exponent than \citet{gokcesu2024ps_aaai}.
+The distinction lies in tail control and in how estimation errors are
+corrected.
+LiP-UCB guarantees envelope coverage and its regret bound with probability at
+least \(1-\delta\), whereas the repeated-averaging method guarantees expected
+regret.
+The repeated-averaging method substitutes empirical means into candidate
+scores and stops once the candidate set is empty; LiP-UCB propagates valid
+confidence upper bounds through Lipschitz continuity, so nearby observations
+can correct an isolated error.
+
+
+\section{Proofs for the Noiseless Analysis}
+\label{app:noiseless_proofs}
+
+\subsection{Proof of Lemma~\ref{lem:inst_regret_2L_d}}
+\label{app:proof_inst_regret_2L_d}
+
+\begin{proof}
+Fix \(t\ge1\) and let
+\[
+i^\star\in\arg\min_{1\le i\le t}\|x_{t+1}-x_i\|,
+\]
+so that \(d_t(x_{t+1})=\|x_{t+1}-x_{i^\star}\|\).
+By Assumption~\ref{asm:lipschitz}, \(f\le\hat f_t\) on \(\mathcal X\).
+Since \(x_{t+1}\) maximizes \(\hat f_t\), the definition of \(\hat f_t\) and
+Lipschitz continuity at the same index \(i^\star\) give
+\[
+f(x^\star)
+\le \hat f_t(x^\star)
+\le \hat f_t(x_{t+1})
+\le f(x_{i^\star})+L\,d_t(x_{t+1})
+\le f(x_{t+1})+2L\,d_t(x_{t+1}),
+\]
+which is \eqref{eq:inst_regret_d}.
+\end{proof}
+
+
+\subsection{Proof of Lemma~\ref{lem:packing_dt_r_far}}
+\label{app:proof_packing_dt_r_far}
+
+\begin{lemma}[Packing bound for rounds with large nearest-neighbor distance]
+\label{lem:packing_dt_r_far}
+Let \(d\ge1\), \(T\ge2\), and \(x_1,\dots,x_T\in[0,1]^d\), and let
+\(d_t\) and \(v_d\) be as in Section~\ref{sec:preliminaries}.
+For \(r>0\), let
+\[
+N_r(T)\triangleq \#\bigl\{t\in\{1,\dots,T-1\}: d_{t}(x_{t+1}) \ge r\bigr\}.
+\]
+Then, for every \(r>0\),
+\begin{equation}
+\label{eq:packing_dt_r_far}
+N_r(T)\le \frac{(1+r)^d}{v_d(r/2)^d}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let \(t_1<\cdots<t_m\), \(m=N_r(T)\), be the rounds with
+\(d_{t_k}(x_{t_k+1})\ge r\), and let \(z^{(k)}\triangleq x_{t_k+1}\).
+For \(a<b\), the point \(z^{(a)}\) lies in \(\{x_1,\dots,x_{t_b}\}\), so
+\[
+\|z^{(b)}-z^{(a)}\|
+\ge d_{t_b}(x_{t_b+1})
+\ge r.
+\]
+Hence the open balls of radius \(r/2\) around the \(z^{(k)}\) are pairwise
+disjoint, and they lie in \([-r/2,\,1+r/2]^d\), a box of volume \((1+r)^d\).
+Comparing volumes gives \(m\,v_d(r/2)^d\le(1+r)^d\), which is
+\eqref{eq:packing_dt_r_far}.
+\end{proof}
+
+
+\subsection{Proof of Lemma~\ref{lem:geom_sum_dt_layercake}}
+\label{app:proof_geom_sum_dt_layercake_short}
+
+\begin{proof}
+Let \(N_r(T)\) be as in Lemma~\ref{lem:packing_dt_r_far}.
+Since \(d_t(x_{t+1})=\int_0^\infty\mathbf 1\{d_t(x_{t+1})\ge r\}\,dr\) and
+\(d_t(x_{t+1})\le\mathrm{diam}([0,1]^d)=\sqrt d\), summing over
+\(t=1,\dots,T-1\) gives the layer-cake identity
+\[
+\sum_{t=1}^{T-1} d_t(x_{t+1})
+=
+\int_0^{\sqrt d} N_r(T)\,dr.
+\]
+Let \(C_d^0\triangleq 2^{2d}/v_d\).
+The first bound below is trivial; for \(0<r\le1\), \((1+r)^d\le2^d\), so
+\eqref{eq:packing_dt_r_far} gives the second; and for \(r\ge1\),
+\eqref{eq:packing_dt_r_far} gives the third:
+\begin{align*}
+N_r(T)&\le T-1, && r>0,\\
+N_r(T)&\le C_d^0r^{-d}, && 0<r\le1,\\
+N_r(T)&\le\frac{2^d}{v_d}\Bigl(1+\frac1r\Bigr)^d\le C_d^0, && r\ge1.
+\end{align*}
+Let
+\[
+r_0\triangleq\min\Bigl\{1,\Bigl(\frac{C_d^0}{T-1}\Bigr)^{1/d}\Bigr\};
+\]
+when \(r_0<1\), \(C_d^0r_0^{-d}=T-1\), so \(r_0\) is the radius at which the
+first two bounds coincide.
+Applying the three bounds on \([0,r_0]\), \([r_0,1]\) and \([1,\sqrt d]\),
+respectively, gives
+\[
+\sum_{t=1}^{T-1} d_t(x_{t+1})
+\le
+(T-1)r_0
++C_d^0\int_{r_0}^{1}r^{-d}\,dr
++C_d^0(\sqrt d-1).
+\]
+For \(d=1\),
+\[
+(T-1)r_0\le C_1^0,
+\qquad
+\int_{r_0}^1r^{-1}\,dr=\log(1/r_0)\le\log(T-1)+O(1),
+\]
+which gives the bound \(C_1^{(\mathrm{geom})}(1+\log(T-1))\).
+For \(d\ge2\), \(\int_{r_0}^1r^{-d}\,dr\le r_0^{1-d}/(d-1)\), and the choice
+of \(r_0\) gives
+\[
+(T-1)r_0=O_d\bigl((T-1)^{(d-1)/d}\bigr),
+\qquad
+r_0^{1-d}=O_d\bigl((T-1)^{(d-1)/d}\bigr).
+\]
+Absorbing the \(O_d(1)\) terms into the constant proves
+\eqref{eq:geom_sum_dt_bound}.
+\end{proof}
+\section{Proofs for the Noisy Analysis}
+\label{app:noisy_proofs}
+
+This appendix proves the results of
+Section~\ref{sec:noisy_ps_ucb_interval_tightening} for LiP-UCB under
+conditionally sub-Gaussian noise.
+Throughout, Assumptions~\ref{asm:lipschitz}
+and~\ref{ass:conditional_subgaussian_noise} hold;
+Assumptions~\ref{ass:scale_depth} and~\ref{ass:multiscale_cover} are invoked
+explicitly where the finite multiscale bounds need them.
+We first fix notation and prove, by a martingale argument that handles
+adaptively selected queries, that the cell confidence intervals hold
+uniformly in time.
+We then prove the width-based regret reduction, the near- and far-term
+bounds, and the cumulative regret theorem.
+
+
+\subsection{Setup and Notation}
+\label{app:noisy_setup}
+
+We use the notation of Section~\ref{sec:noisy_algorithm} and
+Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening}: the cells
+\(C_m(z)=\mathcal X\cap B(z,r_m)\), visit counts \(N_t(z,m)\), empirical means
+\(\hat\mu_t(z,m)\), confidence radii \(\gamma_t(z,m)\) with allocation
+\(\delta_{t,m,z}=6\delta/(\pi^2t^2S_M)\), active-cell sets \(\mathcal A_t\),
+propagated intervals \(L_{t,z,m}\) and \(U_{t,z,m}\), envelopes
+\(\underline g_t,\overline g_t\) and \(\underline f_t,\overline f_t\)
+(with \(\underline f_0\equiv0\) and \(\overline f_0\equiv1\)), the half-width
+\(w_t(x)=(\overline f_t(x)-\underline f_t(x))/2\), and the rule
+\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\).
+We also use \(\varepsilon_m=2^{-m}\) and \(r_m=\varepsilon_m/(8L)\) from
+Assumption~\ref{ass:scale_depth}, with \(\varepsilon_m\) extended to
+\(m=M+1\); \(\Lambda_T\), \(\bar\gamma_T\), and \(n_m^{\mathrm{loc}}\) from
+Definition~\ref{def:local_threshold_nmloc}; the nearest-neighbor distance
+\(d_t(x)=\min_{1\le i\le t}\|x-x_i\|\); and the gap
+\(\Delta(x)=f(x^\star)-f(x)\).
+
+When \(N_t(z,m)\ge1\), let
+\[
+\bar f_t(z,m)
+\triangleq
+\frac{1}{N_t(z,m)}\sum_{s=1}^{t}f(x_s)\,\mathbf 1\{x_s\in C_m(z)\}
+\]
+be the average noiseless value of the cell, so that
+\[
+\hat\mu_t(z,m)-\bar f_t(z,m)
+=
+\frac{1}{N_t(z,m)}
+\sum_{s=1}^{t}
+\eta_s\,\mathbf 1\{x_s\in C_m(z)\}.
+\]
+The good event up to round \(t\) is
+\[
+\mathcal E_t
+\triangleq
+\left\{
+\left|\hat\mu_s(z,m)-\bar f_s(z,m)\right|\le\gamma_s(z,m)
+\ \text{for every } s\in\{1,\dots,t\}\text{ and }(z,m)\in\mathcal A_s
+\right\},
+\]
+with \(\mathcal E_0\) the whole probability space.
+
+\paragraph{Number of cells.}
+Under Assumptions~\ref{ass:scale_depth} and~\ref{ass:multiscale_cover}, let
+\(a_T\triangleq\min\{1,\varepsilon_T^\star\}\).
+The minimal-depth choice of \(M\) gives \(2^{-M}>a_T/4\).
+Since \(r_m=\varepsilon_m/(8L)\) decreases in \(m\), every retained scale
+satisfies
+\[
+c r_m\ge c r_M>\frac{c\,a_T}{32L}.
+\]
+If \(c r_m>\sqrt d\), then \(\mathrm{Pack}(\mathcal X,c r_m)=1\), because no
+two points of \([0,1]^d\) are more than \(\sqrt d\) apart.
+Otherwise \(c r_m\in(0,\sqrt d]\), and
+Lemma~\ref{lem:cube_packing_bound} gives
+\[
+\mathrm{Pack}(\mathcal X,c r_m)
+\le C_d^{\mathrm{pack}}(c r_m)^{-d}
+\le C_d^{\mathrm{pack}}\left(\frac{32L}{c\,a_T}\right)^{d}.
+\]
+Summing~\eqref{eq:center_set_size_condition} over \(m\) gives
+\[
+S_M
+\le
+C_{\mathcal Z}(M+1)
+\left[
+1+
+C_d^{\mathrm{pack}}
+\left(\frac{32L}{c\,a_T}\right)^d
+\right],
+\]
+so \(\log S_M=O(\log T)\) for fixed \(d\), \(L\), \(\sigma\), \(c\), and
+\(C_{\mathcal Z}\).
+
+\paragraph{Dyadic sets.}
+For \(m\in\{0,\dots,M\}\) and \(\varepsilon\in(2^{-M},1)\), define the dyadic
+width slice, its high-gap part, and the near and far rounds by
+\begin{align*}
+\mathcal T_m
+&\triangleq
+\left\{
+t\in\{1,\dots,T-1\}:
+\varepsilon_{m+1}<w_t(x_{t+1})\le\varepsilon_m
+\right\},
+\qquad
+\mathcal T_{m,\ge\varepsilon}
+\triangleq
+\left\{
+t\in\mathcal T_m:\Delta(x_{t+1})\ge\varepsilon
+\right\},
+\\
+\mathcal T_{m,\ge\varepsilon}^{\mathrm{near}}
+&\triangleq
+\left\{
+t\in\mathcal T_{m,\ge\varepsilon}:d_t(x_{t+1})\le r_m
+\right\},
+\qquad
+\mathcal T_{m,\ge\varepsilon}^{\mathrm{far}}
+\triangleq
+\left\{
+t\in\mathcal T_{m,\ge\varepsilon}:d_t(x_{t+1})>r_m
+\right\}.
+\end{align*}
+Thus \(\mathcal T_{m,\ge\varepsilon}\) is the disjoint union of its near and
+far parts.
+
+
+\subsection{The Good Event and Validity of the Propagated Envelopes}
+\label{app:proof_clean_event_and_validity}
+
+\begin{lemma}[Probability of the good event]
+\label{lem:clean_event_probability}
+Under Assumption~\ref{ass:conditional_subgaussian_noise}, for every
+\(\delta\in(0,1)\), horizon \(T\ge2\), and finite multiscale cell family with
+allocation \(\delta_{t,m,z}=6\delta/(\pi^2t^2S_M)\),
+\[
+\mathbb P(\mathcal E_T)\ge 1-\delta.
+\]
+\end{lemma}
+
+\begin{proof}
+The idea is to bound, for each cell and each visit count \(n\), the noise
+summed over the first \(n\) visits by a stopped exponential supermartingale,
+and then to take a union bound over cells and visit counts.
+
+\emph{Supermartingale.}
+Fix a cell \((z,m)\).
+Because \(x_t\) is \(\mathcal F_{t-1}\)-measurable, the indicator
+\(\mathbf 1\{x_t\in C_m(z)\}\in\{0,1\}\) is \(\mathcal F_{t-1}\)-measurable,
+that is, predictable.
+Hence, for every \(\lambda\in\mathbb R\),
+Assumption~\ref{ass:conditional_subgaussian_noise} gives, almost surely,
+\begin{align}
+&\mathbb E\!\left[
+\exp\!\left(
+\lambda\mathbf 1\{x_t\in C_m(z)\}\eta_t
+-\tfrac{\lambda^2\sigma^2}{2}\mathbf 1\{x_t\in C_m(z)\}
+\right)
+\,\middle|\,\mathcal F_{t-1}
+\right]
+\notag\\
+&\quad=
+1-\mathbf 1\{x_t\in C_m(z)\}
++\mathbf 1\{x_t\in C_m(z)\}\,
+e^{-\lambda^2\sigma^2/2}\,
+\mathbb E\!\left[e^{\lambda\eta_t}\,\middle|\,\mathcal F_{t-1}\right]
+\le1.
+\label{eq:predictable_subgaussian_increment}
+\end{align}
+Let
+\[
+M_t(\lambda)
+\triangleq
+\exp\left(
+\lambda\sum_{s=1}^{t}\eta_s\mathbf 1\{x_s\in C_m(z)\}
+-\frac{\lambda^2\sigma^2}{2}N_t(z,m)
+\right),
+\qquad
+M_0(\lambda)\triangleq1.
+\]
+Since \(N_t(z,m)=N_{t-1}(z,m)+\mathbf 1\{x_t\in C_m(z)\}\), the process
+\(M_t(\lambda)\) equals \(M_{t-1}(\lambda)\) times the exponential in
+\eqref{eq:predictable_subgaussian_increment}.
+As \(M_{t-1}(\lambda)\) is \(\mathcal F_{t-1}\)-measurable,
+\(\mathbb E[M_t(\lambda)\mid\mathcal F_{t-1}]\le M_{t-1}(\lambda)\), so
+\(\{M_t(\lambda)\}_{t\ge0}\) is a nonnegative supermartingale.
+
+\emph{Visit times.}
+Let \(\tau_j(z,m)\triangleq\inf\{t\ge1:N_t(z,m)=j\}\), with
+\(\inf\emptyset=\infty\).
+For \(t\ge1\),
+\[
+\{\tau_j(z,m)=t\}
+=\{N_{t-1}(z,m)=j-1\}\cap\{x_t\in C_m(z)\}
+\in\mathcal F_{t-1},
+\]
+so \(\tau_j(z,m)\) is a stopping time.
+Let \(\xi_j^{z,m}\triangleq\eta_{\tau_j(z,m)}\) if \(\tau_j(z,m)<\infty\) and
+\(\xi_j^{z,m}\triangleq0\) otherwise.
+On \(\{\tau_n(z,m)\le T\}\), we have \(N_{\tau_n(z,m)}(z,m)=n\) and
+\begin{equation}
+\sum_{s=1}^{\tau_n(z,m)}\eta_s\mathbf 1\{x_s\in C_m(z)\}
+=
+\sum_{j=1}^{n}\xi_j^{z,m},
+\label{eq:stopped_noise_sum}
+\end{equation}
+so \(M_{\tau_n(z,m)}(\lambda)
+=\exp(\lambda\sum_{j=1}^{n}\xi_j^{z,m}-\lambda^2\sigma^2n/2)\).
+
+\emph{Deviation at a fixed visit count.}
+Fix \(n\ge1\) and suppose \(\sigma>0\).
+Since \(\tau_n(z,m)\wedge T\) is a bounded stopping time, optional stopping
+gives
+\[
+\mathbb E\bigl[M_{\tau_n(z,m)\wedge T}(\lambda)\bigr]\le M_0(\lambda)=1.
+\]
+Fix \(a,\lambda>0\).
+On the event
+\(\{\tau_n(z,m)\le T,\ \sum_{j=1}^{n}\xi_j^{z,m}\ge a\}\), we have
+\(\tau_n(z,m)\wedge T=\tau_n(z,m)\), and hence
+\(M_{\tau_n(z,m)\wedge T}(\lambda)\ge\exp(\lambda a-\lambda^2\sigma^2n/2)\).
+Markov's inequality then bounds the probability of this event, and the
+choice \(\lambda=a/(n\sigma^2)\) gives
+\[
+\mathbb P\left(\tau_n(z,m)\le T,\ \sum_{j=1}^{n}\xi_j^{z,m}\ge a\right)
+\le\exp\left(-\lambda a+\frac{\lambda^2\sigma^2n}{2}\right)
+=\exp\left(-\frac{a^2}{2n\sigma^2}\right).
+\]
+The noise \(-\eta_t\) satisfies
+Assumption~\ref{ass:conditional_subgaussian_noise} with the same \(\sigma\), so
+the same argument bounds the lower tail.
+Let
+\[
+\delta_{n,m,z}^{\mathrm{vis}}\triangleq\frac{6\delta}{\pi^2n^2S_M}
+\qquad\text{and choose}\qquad
+a=\sigma\sqrt{2n\log\bigl(2/\delta_{n,m,z}^{\mathrm{vis}}\bigr)}.
+\]
+Then \(2\exp(-a^2/(2n\sigma^2))=\delta_{n,m,z}^{\mathrm{vis}}\), and
+\begin{equation}
+\mathbb P\left(
+\tau_n(z,m)\le T,\
+\left|\sum_{j=1}^{n}\xi_j^{z,m}\right|
+>\sigma\sqrt{2n\log\bigl(2/\delta_{n,m,z}^{\mathrm{vis}}\bigr)}
+\right)
+\le
+\delta_{n,m,z}^{\mathrm{vis}}.
+\label{eq:stopped_two_sided_subgaussian_tail}
+\end{equation}
+If \(\sigma=0\), conditional Jensen's inequality gives, for every
+\(\lambda\in\mathbb R\),
+\[
+1=\exp\bigl(\lambda\mathbb E[\eta_t\mid\mathcal F_{t-1}]\bigr)
+\le\mathbb E\bigl[e^{\lambda\eta_t}\mid\mathcal F_{t-1}\bigr]\le1;
+\]
+by strict convexity of the exponential,
+\(\eta_t=0\) almost surely.
+Then every \(\xi_j^{z,m}=0\), and the probability
+in~\eqref{eq:stopped_two_sided_subgaussian_tail} is zero.
+
+\emph{From visit counts to rounds.}
+Fix \(t\le T\) with \(N_t(z,m)=n\ge1\).
+Then \(\tau_n(z,m)\le t\le T\), no visit occurs in
+\((\tau_n(z,m),t]\), and~\eqref{eq:stopped_noise_sum} gives
+\[
+\hat\mu_t(z,m)-\bar f_t(z,m)=\frac1n\sum_{j=1}^{n}\xi_j^{z,m}.
+\]
+Moreover, \(n=N_t(z,m)\le t\), so
+\[
+\delta_{t,m,z}=\frac{6\delta}{\pi^2t^2S_M}\le\delta_{n,m,z}^{\mathrm{vis}},
+\]
+and therefore
+\(\sigma\sqrt{2\log(2/\delta_{n,m,z}^{\mathrm{vis}})/n}\le\gamma_t(z,m)\).
+Consequently, if the complementary event
+in~\eqref{eq:stopped_two_sided_subgaussian_tail} holds for every
+\(n\in\{1,\dots,T\}\), then
+\(|\hat\mu_t(z,m)-\bar f_t(z,m)|\le\gamma_t(z,m)\) for every \(t\le T\) with
+\((z,m)\in\mathcal A_t\).
+
+\emph{Union bound.}
+Applying~\eqref{eq:stopped_two_sided_subgaussian_tail} to every cell and every
+\(n\le T\), and using \(\sum_{m=0}^{M}|\mathcal Z_m|=S_M\) and
+\(\sum_{n\ge1}n^{-2}=\pi^2/6\), we obtain
+\[
+\mathbb P(\mathcal E_T^c)
+\le
+\sum_{m=0}^{M}\sum_{z\in\mathcal Z_m}\sum_{n=1}^{\infty}
+\frac{6\delta}{\pi^2n^2S_M}
+=
+\delta.
+\qedhere
+\]
+\end{proof}
+
+
+\begin{lemma}[Validity and monotonicity of the tightened envelopes]
+\label{lem:validity_interval_tightening}
+Let \(f:\mathcal X\to[0,1]\) satisfy Assumption~\ref{asm:lipschitz}, and
+consider the clipped recursive updates of
+Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening}.
+For every \(t\in\{1,\dots,T\}\), on the good event \(\mathcal E_t\),
+\[
+\underline g_t(x)\le f(x)\le \overline g_t(x)
+\quad\text{and}\quad
+\underline f_t(x)\le f(x)\le \overline f_t(x),
+\qquad \forall x\in\mathcal X,
+\]
+and hence \(w_t(x)\ge0\).
+Moreover, independently of the good event, for every \(x\in\mathcal X\) and
+\(t\ge0\), \(w_t(x)\le1/2\),
+\[
+\overline f_{t+1}(x)\le \overline f_t(x),
+\qquad
+\underline f_{t+1}(x)\ge \underline f_t(x),
+\]
+and therefore \(w_t(x)\) is nonincreasing in \(t\).
+\end{lemma}
+
+\begin{proof}
+\emph{Current-round envelopes.}
+Fix \(t\in\{1,\dots,T\}\), suppose that \(\mathcal E_t\) holds, and fix
+\(x\in\mathcal X\) and \((z,m)\in\mathcal A_t\).
+Every \(x_s\in C_m(z)\) satisfies \(\|x_s-z\|\le r_m\), so averaging
+\(|f(x_s)-f(z)|\le Lr_m\) over these \(s\le t\) gives
+\(|\bar f_t(z,m)-f(z)|\le Lr_m\).
+With \(\mathcal E_t\) and Lipschitz continuity between \(z\) and \(x\),
+\begin{align*}
+|f(x)-\hat\mu_t(z,m)|
+&\le
+|f(x)-f(z)|+|f(z)-\bar f_t(z,m)|+|\bar f_t(z,m)-\hat\mu_t(z,m)|
+\\
+&\le
+L\|x-z\|+Lr_m+\gamma_t(z,m),
+\end{align*}
+that is, \(L_{t,z,m}(x)\le f(x)\le U_{t,z,m}(x)\).
+Taking the maximum and minimum over \((z,m)\in\mathcal A_t\) gives
+\(\underline g_t(x)\le f(x)\le\overline g_t(x)\).
+
+\emph{Tightened envelopes.}
+We use induction on \(t\).
+The case \(t=0\) holds because \(f\) takes values in \([0,1]\).
+Suppose that \(\underline f_{t-1}\le f\le\overline f_{t-1}\) on
+\(\mathcal E_{t-1}\).
+Since \(\mathcal E_t\subseteq\mathcal E_{t-1}\), on \(\mathcal E_t\) both
+this hypothesis and the current-round bounds hold; together with
+\(0\le f\le1\) they give
+\[
+\max\{0,\underline f_{t-1},\underline g_t\}\le f
+\le\min\{1,\overline f_{t-1},\overline g_t\},
+\]
+which is
+\(\underline f_t\le f\le\overline f_t\).
+In particular, \(w_t(x)\ge0\) on \(\mathcal E_t\).
+
+\emph{Deterministic claims.}
+Clipping gives \(\underline f_t\ge0\) and \(\overline f_t\le1\), so
+\(w_t(x)\le1/2\) for every \(t\) and \(x\).
+The recursive updates give
+\begin{align*}
+\overline f_{t+1}&=\min\{1,\overline f_t,\overline g_{t+1}\}\le\overline f_t,\\
+\underline f_{t+1}&=\max\{0,\underline f_t,\underline g_{t+1}\}\ge\underline f_t,
+\end{align*}
+so \(w_{t+1}(x)\le w_t(x)\).
+Neither argument uses the good event.
+\end{proof}
+
+\subsection{Width-Based Regret Reduction}
+\label{app:noisy_width_reduction}
+
+\begin{lemma}[Width controls instantaneous regret]
+\label{lem:inst_regret_by_width}
+Under the problem setting of Section~\ref{sec:problem_setting} and the
+recursively tightened envelopes of
+Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening}, fix
+\(t\in\{1,\dots,T-1\}\), and let
+\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\) and
+\(x^\star\in\arg\max_{x\in\mathcal X} f(x)\).
+On the good event \(\mathcal E_t\),
+\[
+f(x^\star)-f(x_{t+1})
+\le
+2\,w_t(x_{t+1}).
+\]
+\end{lemma}
+
+\begin{proof}
+On \(\mathcal E_t\), the envelopes are valid by
+Lemma~\ref{lem:validity_interval_tightening}, and \(x_{t+1}\) maximizes
+\(\overline f_t\). Hence
+\[
+f(x^\star)-f(x_{t+1})
+\le
+\overline f_t(x^\star)-\underline f_t(x_{t+1})
+\le
+\overline f_t(x_{t+1})-\underline f_t(x_{t+1})
+=
+2w_t(x_{t+1}).
+\]
+\end{proof}
+
+\begin{lemma}[Cumulative regret upper bound via cumulative width]
+\label{lem:cum_regret_by_width}
+Under the setting of Lemma~\ref{lem:inst_regret_by_width}, suppose that
+\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\) for
+\(t=1,\dots,T-1\), and let \(\Delta_t\) and \(R_T\) be as in
+Section~\ref{sec:problem_setting}.
+If the good event \(\mathcal E_T\) holds, then
+\[
+\begin{aligned}
+0&\le\Delta_1\le\min\{1,L\sqrt d\},\\
+R_T
+&\le
+\Delta_1
++
+2\sum_{t=1}^{T-1} w_t(x_{t+1})
+\le
+\min\{1,L\sqrt d\}
++
+2\sum_{t=1}^{T-1} w_t(x_{t+1}).
+\end{aligned}
+\]
+\end{lemma}
+
+\begin{proof}
+Write \(R_T=\Delta_1+\sum_{t=1}^{T-1}\Delta_{t+1}\).
+Since \(\mathcal E_T\subseteq\mathcal E_t\) for every \(t\le T\),
+Lemma~\ref{lem:inst_regret_by_width} gives
+\(\Delta_{t+1}\le2w_t(x_{t+1})\) for \(t=1,\dots,T-1\); summing gives the
+first inequality.
+Since \(f\) takes values in \([0,1]\) and is \(L\)-Lipschitz, and
+\(\operatorname{diam}(\mathcal X)=\sqrt d\),
+\[
+0
+\le
+\Delta_1
+\le
+\min\{1,L\|x^\star-x_1\|\}
+\le
+\min\{1,L\sqrt d\}.
+\qedhere
+\]
+\end{proof}
+
+
+\subsection{Packing Upper Bound for the Unit Cube}
+\label{app:cube_packing}
+
+\begin{lemma}[Packing upper bound on \(\lbrack 0,1\rbrack^d\)]
+\label{lem:cube_packing_bound}
+Let \(d\ge1\), \(\mathcal X=[0,1]^d\), and let
+\(\mathrm{Pack}(\mathcal X,r)\) be as in
+Definition~\ref{def:packing_number}.
+There exists a constant \(C_d^{\mathrm{pack}}>0\), depending only on \(d\), such that
+\[
+\mathrm{Pack}(\mathcal X,r)\le C_d^{\mathrm{pack}} r^{-d},
+\qquad
+\forall r\in(0,\sqrt d].
+\]
+\end{lemma}
+
+\begin{proof}
+Let \(S\subseteq[0,1]^d\) have pairwise distances larger than \(r\).
+As in the proof of Lemma~\ref{lem:packing_dt_r_far}, the balls
+\(B(x,r/2)\), \(x\in S\), have disjoint interiors and lie in
+\([-r/2,1+r/2]^d\), so
+\[
+|S|\,v_d\left(\frac r2\right)^d\le(1+r)^d,
+\]
+where \(v_d\) is the
+volume of the \(d\)-dimensional Euclidean unit ball.
+Since \(1+r\le1+\sqrt d\), taking the supremum over \(S\) gives the claim with
+\[
+C_d^{\mathrm{pack}}
+\triangleq
+\frac{2^d(1+\sqrt d)^d}{v_d}.
+\]
+\end{proof}
+
+
+\subsection{Far Term Bound}
+\label{app:proof_far_term_bound_covering}
+
+We bound the far contribution by a Euclidean packing argument: at scale
+\(m\), query points farther than \(r_m\) from all earlier points are pairwise
+\(r_m\)-separated.
+
+\begin{lemma}[Far term bound via packing]
+\label{lem:far_term_bound_covering}
+Under the noisy setup and dyadic sets of
+Appendix~\ref{app:noisy_setup}, with \(\varepsilon_m\) and \(r_m\) as in
+Assumption~\ref{ass:scale_depth}, suppose that the good event
+\(\mathcal E_T\) holds, and fix \(\varepsilon\in(2^{-M},1)\).
+Then
+\[
+2\sum_{m=0}^{M}\varepsilon_m
+\bigl|\mathcal T_{m,\ge\varepsilon}^{\mathrm{far}}\bigr|
+\le
+\begin{cases}
+O\!\bigl(L(1+\log(1/\varepsilon))\bigr), & d=1,\\[1mm]
+O_d\!\bigl(L^d\varepsilon^{-(d-1)}\bigr), & d\ge 2.
+\end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+Fix \(m\in\{0,\dots,M\}\).
+If \(r_m>\sqrt d\), then for all \(x\) and \(t\),
+\[
+d_t(x)\le\operatorname{diam}(\mathcal X)=\sqrt d<r_m,
+\]
+so
+\(\mathcal T_{m,\ge\varepsilon}^{\mathrm{far}}=\varnothing\).
+Suppose \(r_m\le\sqrt d\).
+For \(s<t\) in \(\mathcal T_{m,\ge\varepsilon}^{\mathrm{far}}\), the point
+\(x_{s+1}\) is among \(x_1,\dots,x_t\), so
+\[
+\|x_{t+1}-x_{s+1}\|\ge d_t(x_{t+1})>r_m.
+\]
+The far query points at scale \(m\) are therefore pairwise
+\(r_m\)-separated, and Lemma~\ref{lem:cube_packing_bound} with
+\(r_m=\varepsilon_m/(8L)\) gives
+\[
+2\varepsilon_m
+\bigl|\mathcal T_{m,\ge\varepsilon}^{\mathrm{far}}\bigr|
+\le
+2\varepsilon_m\,\mathrm{Pack}(\mathcal X,r_m)
+\le
+2C_d^{\mathrm{pack}}\varepsilon_m\left(\frac{8L}{\varepsilon_m}\right)^d
+=
+O_d\!\left(L^d\varepsilon_m^{-(d-1)}\right).
+\]
+This bound holds at every scale.
+
+It remains to restrict the scales.
+If \(t\in\mathcal T_{m,\ge\varepsilon}\), then \(\mathcal E_t\) holds on
+\(\mathcal E_T\), and Lemma~\ref{lem:inst_regret_by_width} with
+\(t\in\mathcal T_m\) gives
+\[
+\varepsilon\le\Delta(x_{t+1})\le2w_t(x_{t+1})\le2\varepsilon_m.
+\]
+Hence \(\mathcal T_{m,\ge\varepsilon}=\varnothing\) unless
+\[
+m\le m_\varepsilon\triangleq\lfloor\log_2(2/\varepsilon)\rfloor,
+\]
+and \(\varepsilon>2^{-M}\) implies \(m_\varepsilon\le M\).
+Geometric summation gives
+\begin{equation}
+\label{eq:dyadic_sum_orders}
+\sum_{m=0}^{m_\varepsilon}\varepsilon_m^{-a}
+=
+O_a\!\left(\varepsilon^{-a}\right)
+\quad(a>0),
+\qquad
+\sum_{m=0}^{m_\varepsilon}1
+=
+m_\varepsilon+1
+=
+O\!\left(1+\log(1/\varepsilon)\right).
+\end{equation}
+Summing the per-scale bound over \(m\le m_\varepsilon\) and applying
+\eqref{eq:dyadic_sum_orders} with \(a=d-1\) (the count when \(d=1\))
+proves the lemma.
+\end{proof}
+
+
+\subsection{Local Width Control via Nearby Observations}
+\label{app:noisy_local_width_control}
+
+Repeated visits shrink a cell's confidence radius, and Lipschitz continuity
+carries the resulting bound to nearby points.
+Let \(\gamma_t(z,m)\) and \(\delta_{t,m,z}\) be as in
+Appendix~\ref{app:noisy_setup}, and \(\Lambda_T\) and \(\bar\gamma_T\) as in
+Definition~\ref{def:local_threshold_nmloc}.
+Since \(t\le T\),
+\[
+\log(2/\delta_{t,m,z})=\log\bigl(\pi^2t^2S_M/(3\delta)\bigr)\le\Lambda_T,
+\]
+so for every active cell \((z,m)\in\mathcal A_t\),
+\begin{equation}
+\label{eq:gamma_le_gamma_bar}
+\gamma_t(z,m)
+\le
+\bar\gamma_T\!\bigl(N_t(z,m)\bigr),
+\end{equation}
+and \(n\mapsto\bar\gamma_T(n)\) is nonincreasing.
+
+\begin{lemma}[Width upper bound induced by an active cell]
+\label{lem:width_to_neighbor}
+Under the cell statistics and recursively tightened envelopes of
+Appendix~\ref{app:noisy_setup}, for any \(t\in\{1,\dots,T\}\),
+\(x\in\mathcal X\), and active cell \((z,m)\in\mathcal A_t\),
+\[
+w_t(x)
+\le
+\gamma_t(z,m)+Lr_m+L\|x-z\|
+\le
+\bar\gamma_T\!\bigl(N_t(z,m)\bigr)
++Lr_m+L\|x-z\|.
+\]
+\end{lemma}
+
+\begin{proof}
+By construction of the recursive tightening,
+\[
+\begin{aligned}
+\overline f_t(x)&\le U_{t,z,m}(x),
+\qquad
+\underline f_t(x)\ge L_{t,z,m}(x),\\
+U_{t,z,m}(x)-L_{t,z,m}(x)&=2\gamma_t(z,m)+2Lr_m+2L\|x-z\|.
+\end{aligned}
+\]
+Dividing by \(2\) gives the first inequality, and
+\eqref{eq:gamma_le_gamma_bar} gives the second.
+\end{proof}
+
+
+\subsection{Near Term Bound}
+\label{app:near_term_bound}
+
+\begin{lemma}[Near-term bound via the local threshold \(n_m^{\mathrm{loc}}\)]
+\label{lem:near_term_bound_local_threshold}
+Under the noisy setup of Section~\ref{sec:noisy_algorithm}, suppose that the
+good event \(\mathcal E_T\) and
+Assumptions~\ref{asm:lipschitz}, \ref{ass:scale_depth}, and
+\ref{ass:multiscale_cover} hold, and fix
+\(\varepsilon\in(2^{-M},1)\).
+Let \(n_m^{\mathrm{loc}}\) be as in
+Definition~\ref{def:local_threshold_nmloc} and
+\(\mathcal T_{m,\ge\varepsilon}^{\mathrm{near}}\) as in
+Appendix~\ref{app:noisy_setup}.
+Let \(D_{\mathcal X}\triangleq\operatorname{diam}(\mathcal X)=\sqrt d\),
+and define
+\[
+\mathcal M_{\mathrm{fine}}
+\triangleq
+\{m\in\{0,\dots,M\}:c r_m\le D_{\mathcal X}\},
+\qquad
+\mathcal M_{\mathrm{coarse}}
+\triangleq
+\{0,\dots,M\}\setminus\mathcal M_{\mathrm{fine}},
+\]
+and the near contribution
+\[
+R_T^{\mathrm{near}}
+\triangleq
+\varepsilon T
++
+\sum_{m=0}^{M}
+\sum_{t\in\mathcal T_{m,\ge\varepsilon}^{\mathrm{near}}}
+\Delta(x_{t+1}).
+\]
+Then
+\[
+R_T^{\mathrm{near}}
+\le
+\varepsilon T
++
+2C_{\mathcal Z}
+\sum_{\substack{
+m\in\mathcal M_{\mathrm{fine}}\\
+\varepsilon_m\ge\varepsilon/2
+}}
+\varepsilon_m\,n_m^{\mathrm{loc}}\,
+\mathrm{Pack}(\mathcal X,c r_m)
++
+\min\left\{
+D_{\mathcal X}LT,\,
+C_{\mathcal Z}D_{\mathcal X}L
+\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+n_m^{\mathrm{loc}}
+\right\}.
+\]
+Consequently, for a constant \(C_{d,c,C_{\mathcal Z}}>0\) depending only
+on \(d\), \(c\), and \(C_{\mathcal Z}\),
+\[
+R_T^{\mathrm{near}}
+\le
+\varepsilon T
++
+C_{d,c,C_{\mathcal Z}}
+\begin{cases}
+\displaystyle
+L\!\left(1+\log(1/\varepsilon)+\log_+(1/L)\right)
++
+\Lambda_T\!\left(
+L\sigma^2\varepsilon^{-2}
++
+\min\{LT,\sigma^2/L\}
+\right),
+& d=1,
+\\[2mm]
+\displaystyle
+L^d\varepsilon^{-(d-1)}
++
+L\!\left(1+\log_+(1/L)\right)
++
+\Lambda_T\!\left(
+L^d\sigma^2\varepsilon^{-(d+1)}
++
+\min\{LT,\sigma^2/L\}
+\right),
+& d\ge2.
+\end{cases}
+\]
+\end{lemma}
+
+Recall \(\varepsilon_m\) and \(r_m\) from Assumption~\ref{ass:scale_depth}
+and \(\Lambda_T\), \(\bar\gamma_T\), and \(n_m^{\mathrm{loc}}\) from
+Definition~\ref{def:local_threshold_nmloc}.
+Since \(\bar\gamma_T(n)\le\varepsilon_m/8\) if and only if
+\(n\ge128\sigma^2\Lambda_T/\varepsilon_m^2\),
+\begin{align}
+n_m^{\mathrm{loc}}
+&=
+\max\left\{1,\left\lceil\frac{128\sigma^2\Lambda_T}{\varepsilon_m^2}\right\rceil\right\}
+\le
+1+\frac{128\sigma^2\Lambda_T}{\varepsilon_m^2},
+\label{eq:def_n_m_loc_appendix}
+\\
+\bar\gamma_T(n_m^{\mathrm{loc}})
+&\le
+\frac{\varepsilon_m}{8}.
+\label{eq:gamma_nmloc_eps8}
+\end{align}
+For each \(t\in\mathcal T_{m,\ge\varepsilon}^{\mathrm{near}}\), choose a
+center \(z_t\in\mathcal Z_m\) with \(x_{t+1}\in C_m(z_t)\); one exists
+because the cells at scale \(m\) cover \(\mathcal X\)
+(Assumption~\ref{ass:multiscale_cover}).
+Split the near set into pre- and post-threshold rounds:
+\[
+\mathcal T_{m,\ge\varepsilon,\mathrm{pre}}^{\mathrm{near}}
+\triangleq
+\left\{
+t\in\mathcal T_{m,\ge\varepsilon}^{\mathrm{near}}:\;
+N_t(z_t,m)< n_m^{\mathrm{loc}}
+\right\},
+\qquad
+\mathcal T_{m,\ge\varepsilon,\mathrm{post}}^{\mathrm{near}}
+\triangleq
+\left\{
+t\in\mathcal T_{m,\ge\varepsilon}^{\mathrm{near}}:\;
+N_t(z_t,m)\ge n_m^{\mathrm{loc}}
+\right\}.
+\]
+
+\begin{lemma}[Pre-threshold near-round counting]
+\label{lem:pre_near_counting}
+Fix \(\varepsilon\in(2^{-M},1)\), and let
+\(\mathcal T_{m,\ge\varepsilon,\mathrm{pre}}^{\mathrm{near}}\) and the
+centers \(z_t\) be as above.
+Under the size condition \eqref{eq:center_set_size_condition}, for every
+\(m\in\{0,\dots,M\}\),
+\[
+\left|
+\mathcal T_{m,\ge\varepsilon,\mathrm{pre}}^{\mathrm{near}}
+\right|
+\le
+C_{\mathcal Z}\,
+n_m^{\mathrm{loc}}\,
+\mathrm{Pack}(\mathcal X,c r_m).
+\]
+\end{lemma}
+
+\begin{proof}
+Fix \(z\in\mathcal Z_m\).
+Every pre-threshold near round \(t\) with \(z_t=z\) has
+\(N_t(z,m)<n_m^{\mathrm{loc}}\), and its query \(x_{t+1}\in C_m(z)\)
+increments the visit count of the cell \(C_m(z)\) by one.
+Over these rounds, \(N_t(z,m)\) therefore takes distinct values in
+\(\{0,\dots,n_m^{\mathrm{loc}}-1\}\), so at most \(n_m^{\mathrm{loc}}\) of
+them are assigned to \(z\).
+Summing over \(z\) and using \eqref{eq:center_set_size_condition},
+\[
+\left|
+\mathcal T_{m,\ge\varepsilon,\mathrm{pre}}^{\mathrm{near}}
+\right|
+\le
+n_m^{\mathrm{loc}}|\mathcal Z_m|
+\le
+C_{\mathcal Z}\,
+n_m^{\mathrm{loc}}\,
+\mathrm{Pack}(\mathcal X,c r_m).
+\]
+\end{proof}
+
+\paragraph{Proof of Lemma~\ref{lem:near_term_bound_local_threshold}}
+\label{app:proof_near_term_bound_local_threshold}
+Assume \(\mathcal E_T\), fix \(\varepsilon\in(2^{-M},1)\), and use
+\(D_{\mathcal X}\), \(\mathcal M_{\mathrm{fine}}\),
+\(\mathcal M_{\mathrm{coarse}}\), and \(R_T^{\mathrm{near}}\) as in the
+statement.
+
+\begin{proof}
+We proceed in two steps.
+
+\paragraph{Step 1: Post-threshold near rounds cannot occur}
+Fix \(m\in\{0,\dots,M\}\), and suppose that
+\(t\in\mathcal T_{m,\ge\varepsilon,\mathrm{post}}^{\mathrm{near}}\).
+The cell \((z_t,m)\) is active because
+\(N_t(z_t,m)\ge n_m^{\mathrm{loc}}\ge1\).
+Lemma~\ref{lem:width_to_neighbor} with this cell, together with
+\(\|x_{t+1}-z_t\|\le r_m\), the monotonicity of \(\bar\gamma_T\),
+\eqref{eq:gamma_nmloc_eps8}, and \(2Lr_m=\varepsilon_m/4\), gives
+\[
+w_t(x_{t+1})
+\le
+\bar\gamma_T\!\bigl(N_t(z_t,m)\bigr)+2Lr_m
+\le
+\bar\gamma_T(n_m^{\mathrm{loc}})+\frac{\varepsilon_m}{4}
+\le
+\frac{3\varepsilon_m}{8}
+<
+\frac{\varepsilon_m}{2}
+=
+\varepsilon_{m+1}.
+\]
+This contradicts \(t\in\mathcal T_m\), which requires
+\(w_t(x_{t+1})>\varepsilon_{m+1}\).
+Hence \(\mathcal T_{m,\ge\varepsilon,\mathrm{post}}^{\mathrm{near}}=\varnothing\),
+so \(\mathcal T_{m,\ge\varepsilon}^{\mathrm{near}}
+=\mathcal T_{m,\ge\varepsilon,\mathrm{pre}}^{\mathrm{near}}\), and
+Lemma~\ref{lem:pre_near_counting} gives
+\[
+\left|
+\mathcal T_{m,\ge\varepsilon}^{\mathrm{near}}
+\right|
+\le
+C_{\mathcal Z}\,
+n_m^{\mathrm{loc}}\,
+\mathrm{Pack}(\mathcal X,c r_m).
+\]
+
+At a fine scale \(m\in\mathcal M_{\mathrm{fine}}\), each near round satisfies
+\[
+\Delta(x_{t+1})\le2w_t(x_{t+1})\le2\varepsilon_m
+\]
+by Lemma~\ref{lem:inst_regret_by_width} and \(t\in\mathcal T_m\), and only
+scales with \(\varepsilon_m\ge\varepsilon/2\) contribute (proof of
+Lemma~\ref{lem:far_term_bound_covering}).
+The fine-scale near contribution is therefore at most
+\[
+2C_{\mathcal Z}
+\sum_{\substack{
+m\in\mathcal M_{\mathrm{fine}}\\
+\varepsilon_m\ge\varepsilon/2
+}}
+\varepsilon_m\,n_m^{\mathrm{loc}}\,
+\mathrm{Pack}(\mathcal X,c r_m).
+\]
+At a coarse scale \(m\in\mathcal M_{\mathrm{coarse}}\), we have
+\(c r_m>D_{\mathcal X}\), so \(\mathrm{Pack}(\mathcal X,c r_m)=1\) because no
+two points of \(\mathcal X\) are more than \(D_{\mathcal X}\) apart.
+Moreover, for all \(x\in\mathcal X\),
+\[
+\Delta(x)\le L\|x^\star-x\|\le LD_{\mathcal X}.
+\]
+The coarse-scale near contribution is thus at most
+\(C_{\mathcal Z}LD_{\mathcal X}\sum_{m\in\mathcal M_{\mathrm{coarse}}}n_m^{\mathrm{loc}}\),
+and also at most \(LD_{\mathcal X}T\), because the slices
+\(\mathcal T_m\) are disjoint subsets of \(\{1,\dots,T-1\}\).
+Hence
+\[
+\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+\sum_{t\in\mathcal T_{m,\ge\varepsilon}^{\mathrm{near}}}
+\Delta(x_{t+1})
+\le
+\min\left\{
+L D_{\mathcal X}T,\,
+C_{\mathcal Z}L D_{\mathcal X}
+\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+n_m^{\mathrm{loc}}
+\right\}.
+\]
+Adding the two contributions proves the first bound of the lemma.
+
+\paragraph{Step 2: Evaluation of the sum over scales}
+For \(m\in\mathcal M_{\mathrm{fine}}\), \(c r_m\le\sqrt d\), so
+Lemma~\ref{lem:cube_packing_bound} at radius \(c r_m\) gives the first
+bound below, and \eqref{eq:def_n_m_loc_appendix} then gives the second:
+\[
+\begin{aligned}
+\mathrm{Pack}(\mathcal X,c r_m)
+&\le
+C_d^{\mathrm{pack}}\left(\frac{8L}{c\varepsilon_m}\right)^d,
+\\
+\varepsilon_m\,n_m^{\mathrm{loc}}\,\mathrm{Pack}(\mathcal X,c r_m)
+&\le
+K_{d,c}
+\left[
+L^d\varepsilon_m^{-(d-1)}
++
+L^d\sigma^2\Lambda_T\varepsilon_m^{-(d+1)}
+\right],
+\end{aligned}
+\]
+where \(K_{d,c}>0\) depends only on \(d\) and \(c\).
+The condition \(\varepsilon_m\ge\varepsilon/2\) means \(m\le m_\varepsilon\), with \(m_\varepsilon\) as in the proof of Lemma~\ref{lem:far_term_bound_covering}.
+Summing over these scales with \eqref{eq:dyadic_sum_orders}
+(\(a=d+1\), and \(a=d-1\), which is the count when \(d=1\)) bounds the fine-scale near contribution by
+\[
+K'_{d,c,C_{\mathcal Z}}
+\begin{cases}
+\displaystyle
+L\!\left(1+\log(1/\varepsilon)\right)
++
+L\sigma^2\Lambda_T\varepsilon^{-2},
+& d=1,
+\\[2mm]
+\displaystyle
+L^d\varepsilon^{-(d-1)}
++
+L^d\sigma^2\Lambda_T\varepsilon^{-(d+1)},
+& d\ge2,
+\end{cases}
+\]
+where \(K'_{d,c,C_{\mathcal Z}}>0\) depends only on \(d\), \(c\), and
+\(C_{\mathcal Z}\).
+
+It remains to bound the coarse-scale sum.
+For \(m\in\mathcal M_{\mathrm{coarse}}\),
+\[
+c r_m>D_{\mathcal X}
+\iff
+\varepsilon_m>\frac{8D_{\mathcal X}L}{c}.
+\]
+Since \(\varepsilon_m\le1\), coarse scales exist only if
+\(L<c/(8D_{\mathcal X})<1\), and then the dyadic structure gives
+\[
+|\mathcal M_{\mathrm{coarse}}|
+\le
+K_{d,c}^{(1)}
+\left(1+\log_+(1/L)\right),
+\qquad
+\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+\varepsilon_m^{-2}
+\le
+K_{d,c}^{(2)}L^{-2},
+\]
+where \(K_{d,c}^{(1)}\) and \(K_{d,c}^{(2)}\) depend only on \(d\) and \(c\).
+With \eqref{eq:def_n_m_loc_appendix},
+\[
+\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+n_m^{\mathrm{loc}}
+\le
+K_{d,c}^{(3)}
+\left(
+1+\log_+(1/L)
++
+\frac{\sigma^2\Lambda_T}{L^2}
+\right),
+\]
+where \(K_{d,c}^{(3)}\) depends only on \(d\) and \(c\).
+Since \(T\ge2\), \(S_M\ge1\), and \(\delta\in(0,1)\), we have
+\(\Lambda_T>1\).
+Using \(\min\{p,q+s\}\le q+\min\{p,s\}\), the coarse-scale near
+contribution is at most
+\[
+K_{d,c,C_{\mathcal Z}}^{(4)}
+\left[
+L\!\left(1+\log_+(1/L)\right)
++
+\Lambda_T\min\left\{LT,\frac{\sigma^2}{L}\right\}
+\right],
+\]
+where \(K_{d,c,C_{\mathcal Z}}^{(4)}\) depends only on \(d\), \(c\), and
+\(C_{\mathcal Z}\).
+Adding \(\varepsilon T\) and the fine- and coarse-scale bounds gives the
+second bound of the lemma.
+\end{proof}
+\subsection{Detailed \texorpdfstring{\(\varepsilon\)}{epsilon}-Form and Proof of the Main Theorem for the Noisy Setting}
+\label{app:proof_thm_regret_bound_local_threshold}
+
+We first combine the near-term and far-term bounds into an
+\(\varepsilon\)-form, and then optimize it over \(\varepsilon\) to prove
+Theorem~\ref{thm:regret_bound_local_threshold_maintext}.
+
+\begin{proposition}[Detailed \(\varepsilon\)-form]
+\label{prop:noisy_regret_epsilon_form}
+Fix \(\delta\in(0,1)\) and work under the noisy setup of
+Appendix~\ref{app:noisy_setup}, with \(\varepsilon_m\) and \(r_m\) as in
+Assumption~\ref{ass:scale_depth} and \(n_m^{\mathrm{loc}}\) as in
+Definition~\ref{def:local_threshold_nmloc}.
+Suppose that \(f:[0,1]^d\to[0,1]\) is \(L\)-Lipschitz continuous, the good event
+\(\mathcal E_T\) holds, and Assumptions~\ref{ass:scale_depth}
+and~\ref{ass:multiscale_cover} hold.
+Then there exists a constant \(C_{d,c,C_{\mathcal Z}}>0\), depending only
+on \(d\), \(c\), and \(C_{\mathcal Z}\), such that, for every
+\(\varepsilon\in(2^{-M},1)\),
+\begin{equation}
+\label{eq:noisy_regret_eps_form_appendix}
+R_T
+\le
+\begin{cases}
+\begin{aligned}
+&\min\{1,L\}+\varepsilon T\\
+&\quad+
+C_{d,c,C_{\mathcal Z}}
+\left[
+L\!\left(1+\log(1/\varepsilon)+\log_+(1/L)\right)\right.\\
+&\hspace{29mm}\left.+
+\Lambda_T\!\left(
+L\sigma^2\varepsilon^{-2}
++
+\min\{LT,\sigma^2/L\}
+\right)
+\right],
+\end{aligned}
+& d=1,
+\\[3mm]
+\begin{aligned}
+&\min\{1,L\sqrt d\}+\varepsilon T\\
+&\quad+
+C_{d,c,C_{\mathcal Z}}
+\left[
+L^d\varepsilon^{-(d-1)}
++
+L\!\left(1+\log_+(1/L)\right)\right.\\
+&\hspace{29mm}\left.+
+\Lambda_T\!\left(
+L^d\sigma^2\varepsilon^{-(d+1)}
++
+\min\{LT,\sigma^2/L\}
+\right)
+\right],
+\end{aligned}
+& d\ge 2.
+\end{cases}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Work on \(\mathcal E_T\) and fix \(\varepsilon\in(2^{-M},1)\).
+We first check that the dyadic slices contain every round with a large gap.
+The algorithm clips the envelopes to \([0,1]\), and on \(\mathcal E_T\) they
+bracket \(f\) (Lemma~\ref{lem:validity_interval_tightening}), so
+\(0\le w_t(x)\le1/2<\varepsilon_0\).
+If \(\Delta(x_{t+1})\ge\varepsilon\), then
+Lemma~\ref{lem:inst_regret_by_width} gives
+\[
+2w_t(x_{t+1})\ge\varepsilon>2^{-M}=2\varepsilon_{M+1},
+\qquad\text{so}\qquad
+w_t(x_{t+1})>\varepsilon_{M+1}.
+\]
+Since the slices \(\mathcal T_m\) are defined by
+\(\varepsilon_{m+1}<w_t(x_{t+1})\le\varepsilon_m\), every such round other
+than the initial query lies in some \(\mathcal T_m\) with
+\(m\in\{0,\dots,M\}\).
+The rounds with gap below \(\varepsilon\) contribute at most
+\(\varepsilon T\), and \(\Delta_1\le\min\{1,L\sqrt d\}\) because \(f\) is
+\([0,1]\)-valued and \(L\)-Lipschitz on a set of diameter \(\sqrt d\). Hence
+\begin{equation}
+\label{eq:regret_eps_split_dyadic_appendix}
+R_T
+\le
+\min\{1,L\sqrt d\}
++
+\varepsilon T
++
+\sum_{m=0}^{M}
+\sum_{t\in\mathcal T_{m,\ge\varepsilon}^{\mathrm{near}}}
+\Delta(x_{t+1})
++
+\sum_{m=0}^{M}
+\sum_{t\in\mathcal T_{m,\ge\varepsilon}^{\mathrm{far}}}
+\Delta(x_{t+1}).
+\end{equation}
+The second and third terms form \(R_T^{\mathrm{near}}\) as defined in
+Lemma~\ref{lem:near_term_bound_local_threshold}; for \(d=1\) the initial term
+is \(\min\{1,L\}\).
+For a far round at scale \(m\), Lemma~\ref{lem:inst_regret_by_width} gives
+\(\Delta(x_{t+1})\le2\varepsilon_m\), so by
+Lemma~\ref{lem:far_term_bound_covering} the far term is at most
+\[
+2\sum_{m=0}^{M}
+\varepsilon_m
+|\mathcal T_{m,\ge\varepsilon}^{\mathrm{far}}|
+\le
+\begin{cases}
+O\!\bigl(L(1+\log(1/\varepsilon))\bigr),
+& d=1,
+\\[1mm]
+O_d\!\bigl(L^d\varepsilon^{-(d-1)}\bigr),
+& d\ge 2.
+\end{cases}
+\]
+Lemma~\ref{lem:near_term_bound_local_threshold} bounds
+\(R_T^{\mathrm{near}}\) by \(\varepsilon T\) plus the bracketed terms
+of~\eqref{eq:noisy_regret_eps_form_appendix}.
+The far bound has the order of the geometric term already present there, so
+enlarging \(C_{d,c,C_{\mathcal Z}}\) absorbs it and
+gives~\eqref{eq:noisy_regret_eps_form_appendix}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:regret_bound_local_threshold_maintext}]
+By Lemma~\ref{lem:clean_event_probability},
+\(\mathbb P(\mathcal E_T)\ge1-\delta\); we work on \(\mathcal E_T\).
+Write
+\begin{align*}
+\mathsf S_T
+&\triangleq
+\left(L^d\sigma^2\right)^{1/(d+2)}
+T^{(d+1)/(d+2)},
+\\
+\varepsilon_{\mathrm{geo}}&\triangleq LT^{-1/d},
+\qquad
+\varepsilon_{\mathrm{stat}}\triangleq
+\left(\frac{L^d\sigma^2}{T}\right)^{1/(d+2)},
+\qquad
+\varepsilon_T^\star=\max\{\varepsilon_{\mathrm{geo}},
+\varepsilon_{\mathrm{stat}}\},
+\end{align*}
+where the last identity is the definition of \(\varepsilon_T^\star\) in
+Assumption~\ref{ass:scale_depth}.
+Two facts hold throughout. First,
+\(\min\{LT,\sigma^2/L\}\le\mathsf S_T\): if \(L\le\sigma/\sqrt T\) then
+\(LT\le\mathsf S_T\), and otherwise \(\sigma^2/L\le\mathsf S_T\); both follow
+by raising the two sides to the power \(d+2\).
+Second, \(T\ge2\), \(S_M\ge1\) and \(\delta\in(0,1)\) give \(\Lambda_T>1\),
+so \(\Lambda_T\le\ell_T\).
+
+If \(\varepsilon_{\mathrm{geo}}\ge1\) then \(LT^{(d-1)/d}\ge T\), and if
+\(\varepsilon_{\mathrm{stat}}\ge1\) then \(\mathsf S_T\ge T\); in either case
+the trivial bound \(R_T\le T\) proves the claim.
+Otherwise set \(\varepsilon=\varepsilon_T^\star<1\).
+Assumption~\ref{ass:scale_depth} gives \(2^{-M}\le\varepsilon/2\), so
+\(\varepsilon\) is admissible in
+Proposition~\ref{prop:noisy_regret_epsilon_form}.
+We bound each term of~\eqref{eq:noisy_regret_eps_form_appendix}.
+Since \(\varepsilon\le\varepsilon_{\mathrm{geo}}+\varepsilon_{\mathrm{stat}}\),
+\(\varepsilon\ge\varepsilon_{\mathrm{geo}}\) and
+\(\varepsilon\ge\varepsilon_{\mathrm{stat}}\),
+\begin{align*}
+\varepsilon T&\le LT^{(d-1)/d}+\mathsf S_T,
+\\
+L^d\varepsilon^{-(d-1)}&\le LT^{(d-1)/d},
+\\
+\Lambda_TL^d\sigma^2\varepsilon^{-(d+1)}
+&\le
+\ell_T\mathsf S_T.
+\end{align*}
+For \(\sigma>0\) the last bound follows from
+\(L^d\sigma^2\varepsilon_{\mathrm{stat}}^{-(d+1)}=\mathsf S_T\) and
+\(\Lambda_T\le\ell_T\); for \(\sigma=0\) both sides are zero.
+For the logarithmic terms,
+\begin{align*}
+\log_+(1/L)&\le\log_+(T/L)\le\ell_T,
+\\
+\log(1/\varepsilon)&\le\log(T/L)=\log_+(T/L)
+\qquad(d=1),
+\end{align*}
+where, for \(d=1\), the inequality follows from \(\varepsilon\ge L/T\) and
+the equality from \(L/T\le\varepsilon<1\).
+Hence, for every \(d\ge1\), the bracketed terms
+of~\eqref{eq:noisy_regret_eps_form_appendix} without the factor
+\(\Lambda_T\) sum to at most \(2\ell_TLT^{(d-1)/d}\).
+Finally,
+\begin{align*}
+\min\{1,L\sqrt d\}&\le\sqrt d\,LT^{(d-1)/d},
+\\
+\Lambda_T\min\{LT,\sigma^2/L\}&\le\ell_T\mathsf S_T,
+\end{align*}
+where the first bound is \(\min\{1,L\}\le L\) for \(d=1\).
+Collecting terms and enlarging \(C_{d,c,C_{\mathcal Z}}\),
+\[
+R_T
+\le
+C_{d,c,C_{\mathcal Z}}\,\ell_T
+\left[
+L\,T^{(d-1)/d}
++
+\left(
+L^d\sigma^2
+\right)^{1/(d+2)}
+T^{(d+1)/(d+2)}
+\right].
+\]
+Since \(\mathcal E_T\) holds with probability at least \(1-\delta\), this
+proves Theorem~\ref{thm:regret_bound_local_threshold_maintext}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:fixed_positive_noise_rate}]
+Fix \(d\), \(L\) and \(\sigma>0\) independently of \(T\).
+Since
+\[
+\frac{d+1}{d+2}-\frac{d-1}{d}=\frac{2}{d(d+2)}>0,
+\]
+the ratio of the geometric to the statistical term in
+Theorem~\ref{thm:regret_bound_local_threshold_maintext} satisfies
+\[
+\left(\frac{L}{\sigma}\right)^{2/(d+2)}T^{-2/(d(d+2))}\to0
+\qquad\text{as } T\to\infty.
+\]
+Hence, for all sufficiently large \(T\), the geometric term is at most the
+statistical one, and the theorem gives, with probability at least
+\(1-\delta\),
+\[
+R_T
+\le
+2C_{d,c,C_{\mathcal Z}}\,\ell_T
+\left(
+L^d\sigma^2
+\right)^{1/(d+2)}
+T^{(d+1)/(d+2)}.
+\]
+\end{proof}
+
+
+
+\subsection{Finite-Grid Envelope Maximization}
+\label{app:finite_grid_maximization}
+
+We prove Corollary~\ref{cor:finite_grid_maximization}, which covers the
+selection rule used in the experiments.
+Throughout, \(\rho\triangleq\rho(\mathcal G)\) denotes the Euclidean covering
+radius of the candidate set, and we assume
+\(\rho\le\varepsilon_M/(4L)\) as in~\eqref{eq:grid_compatibility}.
+
+\begin{proof}[Proof of Corollary~\ref{cor:finite_grid_maximization}]
+\emph{Step 1: the recursively tightened upper envelope is \(L\)-Lipschitz.}
+For every active cell \((z,m)\in\mathcal A_t\), the propagated upper bound
+\[
+U_{t,z,m}(x)
+=
+\hat\mu_t(z,m)+\gamma_t(z,m)+Lr_m+L\|x-z\|
+\]
+is \(L\)-Lipschitz in \(x\), because the first three terms do not depend on
+\(x\) and \(x\mapsto L\|x-z\|\) is \(L\)-Lipschitz. The propagated envelope
+\(\overline g_t=\min_{(z,m)\in\mathcal A_t}U_{t,z,m}\) is a pointwise minimum
+of finitely many \(L\)-Lipschitz functions and is therefore \(L\)-Lipschitz.
+Since \(\overline f_0\equiv1\) is constant and
+\(\overline f_t=\min\{1,\overline f_{t-1},\overline g_t\}\), induction on
+\(t\) shows that \(\overline f_t\) is \(L\)-Lipschitz for every \(t\).
+
+\emph{Step 2: instantaneous regret under approximate maximization.}
+Fix \(t\in\{1,\dots,T-1\}\) and assume that the good event \(\mathcal E_t\)
+holds. Let \(x^\star\in\arg\max_{x\in\mathcal X}f(x)\). By the definition of
+the covering radius there exists \(g^\star\in\mathcal G\) with
+\(\|x^\star-g^\star\|\le\rho\), so Step 1 gives
+\[
+\overline f_t(g^\star)
+\ge
+\overline f_t(x^\star)-L\rho .
+\]
+Since \(x_{t+1}\) maximizes \(\overline f_t\) over \(\mathcal G\) and
+\(g^\star\in\mathcal G\),
+\[
+\overline f_t(x_{t+1})
+\ge
+\overline f_t(g^\star)
+\ge
+\overline f_t(x^\star)-L\rho .
+\]
+By Lemma~\ref{lem:validity_interval_tightening} the recursively tightened
+envelopes are valid on \(\mathcal E_t\), so
+\(f(x^\star)\le\overline f_t(x^\star)\) and
+\(\underline f_t(x_{t+1})\le f(x_{t+1})\). Combining these,
+\[
+f(x^\star)-f(x_{t+1})
+\le
+\overline f_t(x_{t+1})+L\rho-\underline f_t(x_{t+1})
+=
+2\,w_t(x_{t+1})+L\rho,
+\]
+which is~\eqref{eq:inst_regret_grid}. This is the only place where the exact
+maximization hypothesis of
+Lemma~\ref{lem:inst_regret_by_width} is used; the validity, monotonicity,
+packing, and local-visit statements of Appendix~\ref{app:noisy_setup} onward
+hold for an arbitrary query sequence and are unaffected.
+
+\emph{Step 3: it suffices to treat gap thresholds
+\(\varepsilon\ge2^{-M+1}\).}
+The trivial regime \(\varepsilon_{\mathrm{geo}}\ge1\) or
+\(\varepsilon_{\mathrm{stat}}\ge1\) in the proof of
+Theorem~\ref{thm:regret_bound_local_threshold_maintext} does not depend on
+the selection rule. Otherwise that proof uses
+\(\varepsilon=\varepsilon_T^\star\), and Assumption~\ref{ass:scale_depth}
+gives \(2^{-M}\le\varepsilon/2\), that is, \(\varepsilon\ge2^{-M+1}\).
+It therefore suffices to re-derive the \(\varepsilon\)-form of
+Proposition~\ref{prop:noisy_regret_epsilon_form} for
+\(\varepsilon\in[2^{-M+1},1)\).
+
+\emph{Step 4: the dyadic classification survives.}
+Fix \(\varepsilon\in[2^{-M+1},1)\). The hypothesis
+\(\rho\le\varepsilon_M/(4L)\) and \(\varepsilon_M=2^{-M}\le\varepsilon/2\)
+give the per-round surplus bound
+\begin{equation}
+\label{eq:grid_surplus}
+L\rho
+\le
+\frac{\varepsilon_M}{4}
+\le
+\frac{\varepsilon}{8}.
+\end{equation}
+Consider a round with \(f(x^\star)-f(x_{t+1})\ge\varepsilon\). By Step 2
+and~\eqref{eq:grid_surplus},
+\[
+2\,w_t(x_{t+1})
+\ge
+\varepsilon-L\rho
+\ge
+\frac{7\varepsilon}{8},
+\qquad\text{hence}\qquad
+w_t(x_{t+1})
+\ge
+\frac{7\varepsilon}{16}
+\ge
+\frac{7}{8}\,\varepsilon_M
+>
+\varepsilon_{M+1}.
+\]
+Every large-gap round other than the initial query therefore lies in one of
+the dyadic slices \(\mathcal T_m\) with \(m\in\{0,\dots,M\}\), exactly as
+under exact maximization, so the round decomposition
+of~\eqref{eq:regret_eps_split_dyadic_appendix} still covers all rounds.
+
+\emph{Step 5: the scale restriction and the surplus.}
+In the far-term and near-term analyses, the restriction on the contributing
+scales was derived from
+\(\varepsilon\le\Delta(x_{t+1})\le2w_t(x_{t+1})\le2\varepsilon_m\), giving
+\(\varepsilon_m\ge\varepsilon/2\). Under approximate maximization Step 2
+and~\eqref{eq:grid_surplus} give instead
+\[
+\varepsilon
+\le
+2\varepsilon_m+\frac{\varepsilon}{8},
+\qquad\text{that is,}\qquad
+\varepsilon_m\ge\frac{7\varepsilon}{16}.
+\]
+Consequently the cutoff scale index becomes
+\[
+\left\lfloor\log_2\frac{16}{7\varepsilon}\right\rfloor
+\le\left\lfloor\log_2\frac{2}{\varepsilon}\right\rfloor+1,
+\]
+so the admissible range of scales
+grows by at most one dyadic level. Both
+Lemma~\ref{lem:far_term_bound_covering} and
+Lemma~\ref{lem:near_term_bound_local_threshold} bound geometric sums in
+\(\varepsilon_m\) whose dominant term is the finest admissible scale; adding
+one level multiplies those bounds by at most \(2^{d+1}\), a factor depending
+only on \(d\).
+
+Finally, summing~\eqref{eq:inst_regret_grid} over the large-gap rounds adds a
+cumulative surplus of at most
+\((T-1)L\rho\le\varepsilon T/8\), which is absorbed by multiplying the
+coefficient of the \(\varepsilon T\) term of
+Proposition~\ref{prop:noisy_regret_epsilon_form} by \(9/8\); the initial-query
+term \(\min\{1,L\sqrt d\}\) is unchanged. Collecting the factors, the
+\(\varepsilon\)-form holds for every \(\varepsilon\in[2^{-M+1},1)\) with
+\(C_{d,c,C_{\mathcal Z}}\) replaced by \(\kappa_dC_{d,c,C_{\mathcal Z}}\) for a
+\(\kappa_d\ge1\) depending only on \(d\). By Step 3, the optimization in the
+proof of Theorem~\ref{thm:regret_bound_local_threshold_maintext} stays in this
+range, and the stated bound follows.
+\end{proof}
+
+\begin{remark}[Experimental instantiation]
+\label{rem:grid_instantiation}
+The implementation described in
+Appendix~\ref{app:experimental_implementation_details} uses a uniform tensor
+grid with per-axis spacing \(h=1/(q-1)\) chosen so that
+\(Lh\sqrt d\le\varepsilon_M/4\). Its covering radius is
+\(\rho(\mathcal G)=h\sqrt d/2\le\varepsilon_M/(8L)\), so the hypothesis of
+Corollary~\ref{cor:finite_grid_maximization} holds with a factor-of-two
+margin in every setting reported in
+Table~\ref{tab:lipucb_implementation_parameters}.
+Appendix~\ref{app:grid} examines this default grid, for which
+\(4L\rho(\mathcal G)/\varepsilon_M=1/2\) on \texttt{triangle\_peak08}, together with coarser grids; there,
+the realized envelope-maximization error stayed within \(L\rho(\mathcal G)\)
+at every audited round. The incremental envelope
+update used by the implementation is exactly the recursive tightening of
+Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening}: for a cell that is not
+visited at round \(t\) the statistics are unchanged while
+\(\delta_{t,m,z}\) decreases in \(t\), so
+\(U_{t,z,m}\ge U_{t-1,z,m}\ge\overline f_{t-1}\) pointwise and such terms
+cannot lower the running minimum. The stored values therefore coincide with
+\(\overline f_t\) on \(\mathcal G\) exactly.
+\end{remark}
+
+\subsection{Refinement by the Near-Optimality Dimension}
+\label{app:near_optimality_dimension}
+
+We refine the uniform bound of
+Theorem~\ref{thm:regret_bound_local_threshold_maintext}, which depends on the
+input dimension, by the near-optimality dimension of the objective.
+This refinement does not replace the main theorem; it is a supplementary
+result for instances that satisfy an additional local covering condition.
+
+With \(\Delta\) as in Section~\ref{sec:problem_setting}, let
+\[
+\mathcal X_\varepsilon\triangleq\{x\in\mathcal X:\Delta(x)\le\varepsilon\}
+\]
+be the \(\varepsilon\)-near-optimal set.
+Fix \(\kappa\ge17/8\), and define the near-optimality dimension with respect
+to the Euclidean metric by
+\[
+d_{\mathrm{near}}
+\triangleq
+\inf\!\left\{
+q\ge0:
+\begin{array}{l}
+\text{there exist \(C_q,\varepsilon_0>0\) such that, for every
+\(\varepsilon\in(0,\varepsilon_0]\),}\\[1mm]
+\displaystyle
+\operatorname{Pack}\!\left(
+\mathcal X_{\kappa\varepsilon},\varepsilon/(8L)
+\right)
+\le C_q(L/\varepsilon)^q
+\end{array}
+\right\}.
+\]
+It measures how the number of distinguishable points in the near-optimal
+set grows at spatial resolution \(\varepsilon/L\), which corresponds to
+function-value accuracy \(\varepsilon\)
+\citep{bubeck2011xarmed,kleinberg2019metric}.
+Fix any \(d'>d_{\mathrm{near}}\).
+The exponent \(d'\) is not an input to the algorithm; it is an analytical
+exponent that leaves slack in the finite-scale counting bound.
+
+Besides the global Assumption~\ref{ass:multiscale_cover}, the proof needs a
+local bound on the number of cells that meet the near-optimal set. Define
+\[
+\mathcal Z_m^{\mathrm{near}}
+\triangleq
+\left\{
+z\in\mathcal Z_m:
+C_m(z)\cap\mathcal X_{2\varepsilon_m}\ne\varnothing
+\right\},
+\]
+and assume that, for some constant \(C_{\mathrm{loc}}>0\),
+\begin{equation}
+\label{eq:localized_center_count_near_dimension}
+\left|\mathcal Z_m^{\mathrm{near}}\right|
+\le
+C_{\mathrm{loc}}
+\left(\frac{L}{\varepsilon_m}\right)^{d'}
+\end{equation}
+holds at every sufficiently fine retained scale.
+Indeed, if
+\(x\in C_m(z)\cap\mathcal X_{2\varepsilon_m}\), then Lipschitz continuity
+and \(Lr_m=\varepsilon_m/8\) imply
+\(z\in\mathcal X_{(17/8)\varepsilon_m}\).
+Thus, when the centers form a regular net with separation proportional to
+\(r_m\), \eqref{eq:localized_center_count_near_dimension} follows from the
+local packing bound above.
+Assumption~\ref{ass:multiscale_cover} controls only the global number of
+centers and does not imply this local condition.
+
+Only the counting step of the proof needs to change.
+On the good event, Lemma~\ref{lem:inst_regret_by_width} gives
+\(\Delta(x_{t+1})\le2w_t(x_{t+1})\le2\varepsilon_m\) for
+\(t\in\mathcal T_m\), so the points selected on far rounds lie in
+\(\mathcal X_{2\varepsilon_m}\).
+These points are still \(r_m\)-separated; we replace only the global bound
+\(\operatorname{Pack}(\mathcal X,r_m)\) by
+\[
+\operatorname{Pack}(\mathcal X_{2\varepsilon_m},r_m)
+\le
+\operatorname{Pack}\!\left(
+\mathcal X_{\kappa\varepsilon_m},\varepsilon_m/(8L)
+\right)
+\le
+C_{d'}\left(\frac{L}{\varepsilon_m}\right)^{d'}.
+\]
+For near rounds, the assigned centers can likewise be restricted to
+\(\mathcal Z_m^{\mathrm{near}}\), so the bound in
+Lemma~\ref{lem:pre_near_counting} becomes
+\[
+\left|
+\mathcal T_{m,\ge\varepsilon,\mathrm{pre}}^{\mathrm{near}}
+\right|
+\le
+C_{\mathrm{loc}}n_m^{\mathrm{loc}}
+\left(\frac{L}{\varepsilon_m}\right)^{d'}.
+\]
+Equation~\eqref{eq:def_n_m_loc_appendix} also gives
+\[
+n_m^{\mathrm{loc}}
+=
+O\!\left(1+\Lambda_T\sigma^2\varepsilon_m^{-2}\right).
+\]
+Therefore, the geometric contribution at scale \(m\) is
+\(O(L^{d'}\varepsilon_m^{1-d'})\), and the statistical contribution is
+\(O(\Lambda_TL^{d'}\sigma^2\varepsilon_m^{-(d'+1)})\).
+
+Substituting these bounds in the near and far terms gives, apart from the
+coarse-scale terms,
+\begin{equation}
+\label{eq:near_dimension_refined_epsilon_form}
+R_T
+\le
+O_{d',C_{\mathrm{loc}}}\!\left(
+\varepsilon T
++
+\mathcal G_{d'}(\varepsilon)
++
+\Lambda_TL^{d'}\sigma^2\varepsilon^{-(d'+1)}
+\right),
+\end{equation}
+where
+\[
+\mathcal G_{d'}(\varepsilon)
+\triangleq
+L^{d'}
+\sum_{\substack{m:\,\varepsilon_m\gtrsim\varepsilon\\
+r_m\le\operatorname{diam}(\mathcal X)}}
+\varepsilon_m^{1-d'}
+\]
+is the geometric contribution from first visits and far rounds.
+Depending on \(d'\),
+\[
+\mathcal G_{d'}(\varepsilon)
+\ \text{is}\
+\begin{cases}
+O\!\bigl(L^{d'}\varepsilon^{-(d'-1)}\bigr),
+& d'>1,
+\\[1mm]
+O\!\bigl(L(1+\log(1/\varepsilon))\bigr),
+& d'=1,
+\\[1mm]
+\text{bounded independently of }\varepsilon,
+& 0<d'<1,
+\end{cases}
+\]
+where for \(d'>1\) it is dominated by its finest contributing scale.
+
+Balancing the linear and statistical terms in
+\eqref{eq:near_dimension_refined_epsilon_form} gives
+\[
+\varepsilon_{\mathrm{stat}}^{(d')}
+\triangleq
+\left(\frac{L^{d'}\sigma^2}{T}\right)^{1/(d'+2)}.
+\]
+Consequently, for fixed \(L\) and \(\sigma>0\), on the same good event and
+up to logarithmic factors and fixed local-covering constants,
+\begin{equation}
+\label{eq:near_dimension_refined_rate}
+R_T
+=
+\widetilde O_{d'}\!\left(
+\left(L^{d'}\sigma^2\right)^{1/(d'+2)}
+T^{(d'+1)/(d'+2)}
+\right).
+\end{equation}
+This good event holds with probability at least \(1-\delta\).
+The refinement replaces the input dimension \(d\) of the main theorem with the
+local complexity \(d'\) of the near-optimal set.
+The noiseless geometric term can be refined by the same counting argument.
+In particular, for \(d'>1\), balancing \(\varepsilon T\) with
+\(L^{d'}\varepsilon^{-(d'-1)}\) gives
+\(\widetilde O_{d'}(L T^{(d'-1)/d'})\).
+For \(d'=1\), the geometric term remains logarithmic, whereas for
+\(0<d'<1\), the fine-scale sum is bounded.
+
+The algorithm need not know the near-optimality dimension.
+However, the current depth is calibrated to \(\varepsilon_T^\star\), which is
+defined using the input dimension \(d\), and may not reach the finer
+statistical scale associated with \(d'<d\).
+Reaching it would need, for example, a deeper scale family with
+\(2^{-M}\le1/(2T)\), whose statistical cost enters only through \(S_M\) inside a
+logarithm but which increases memory and the cost of global maximization, or
+adaptive covers, which require a separate computational analysis.
+
+
+\FloatBarrier
+\section{Experimental Implementation and Detailed Results}
+\label{app:experimental_implementation_details}
+
+This appendix defines the benchmarks and observation models of
+Section~\ref{sec:experiments}, specifies the implementations of LiP-UCB and
+the compared methods, describes the statistics, and reports detailed results
+of the 35-condition experiment, with 40 runs per method and condition at
+\(T=10^4\). Appendices~\ref{app:matched}--\ref{app:grid} use the same
+implementations unless stated otherwise.
+
+\subsection{Benchmarks and Observation Models}
+\label{app:benchmarks_observation_models}
+
+\paragraph{Objective functions.}
+The one-dimensional domain is \([0,1]\), and the two-dimensional domain is
+\([0,1]^2\), with \(\boldsymbol{x}=(x_1,x_2)\). The symbol \(\|\cdot\|_2\)
+denotes the Euclidean norm. The seven objectives are
+\begin{align*}
+\texttt{triangle\_1d}:\quad & f(x)=1-|x-0.3|,\\
+\texttt{sine\_1d}:\quad & f(x)=0.5+0.5\sin(4\pi x),\\
+\texttt{triangle\_peak08}:\quad & f(x)=0.8-|x-0.3|,\\
+\texttt{sine\_peak08}:\quad & f(x)=0.4+0.4\sin(4\pi x),\\
+\texttt{single\_peak\_2d\_mid}:\quad &
+ f(\boldsymbol{x})=0.25+0.5\max\{0,1-\|\boldsymbol{x}-(0.3,0.7)\|_2\},\\
+\texttt{multi\_peak\_2d}:\quad &
+ f(\boldsymbol{x})=\max\{0,1-\min_{j\in\{1,2,3\}}\|\boldsymbol{x}-\boldsymbol{c}_j\|_2\},\\
+\texttt{ridge\_2d}:\quad & f(\boldsymbol{x})=0.8-|x_1-0.5|.
+\end{align*}
+The centers of the two-dimensional multimodal problem are
+\(\boldsymbol{c}_1=(0.25,0.25)\), \(\boldsymbol{c}_2=(0.75,0.70)\), and
+\(\boldsymbol{c}_3=(0.40,0.85)\). The ridge objective is independent of
+\(x_2\) and is maximized along \(x_1=0.5\).
+
+We estimated the near-optimality dimension \(d_{\mathrm{near}}\) numerically;
+the estimates agreed with known theoretical values where available.
+Table~\ref{tab:prod-setup} reports the estimates and describes the regression
+used to obtain them.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{\textbf{Benchmark problems.} The suite varies in input dimension $d$, near-optimality dimension $d_{\mathrm{near}}$, and whether $f^\star$ reaches the envelope cap of $1$. When $f^\star=1$, the maximum of $\overline f_t$ remains at $1$ on the optimism event, so the selection rule chooses among points with tied upper bounds. We included problems with both $f^\star=1$ and $f^\star<1$. The reported $d_{\mathrm{near}}$ is the slope from a log--log regression of the number of cells of side length $\varepsilon/(8L)$ intersecting the $2\varepsilon$-optimal set against $1/\varepsilon$. We used $\varepsilon=2^{-2},\ldots,2^{-10}$ in one dimension and up to $2^{-8}$ in two dimensions. The final column gives the rate exponent $(d_{\mathrm{near}}+1)/(d_{\mathrm{near}}+2)$ predicted by the analysis.}
+\label{tab:prod-setup}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Problem & $d$ & $L$ & $f^\star$ & $d_{\mathrm{near}}$ & \shortstack{Predicted rate\\exponent} \\
+\midrule
+\texttt{triangle\_1d} & $1$ & $1$ & $1$ & $0.023$ & $0.506$ \\
+\texttt{sine\_1d} & $1$ & $6.283$ & $1$ & $0.483$ & $0.597$ \\
+\texttt{triangle\_peak08} & $1$ & $1$ & $0.8$ & $0.023$ & $0.506$ \\
+\texttt{sine\_peak08} & $1$ & $5.027$ & $0.8$ & $0.477$ & $0.596$ \\
+\texttt{single\_peak\_2d\_mid} & $2$ & $0.5$ & $0.75$ & $0.198$ & $0.545$ \\
+\texttt{multi\_peak\_2d} & $2$ & $1$ & $1$ & $0.145$ & $0.534$ \\
+\texttt{ridge\_2d} & $2$ & $1$ & $0.8$ & $0.984$ & $0.665$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Observation models.}
+Every observation has the form \(Y_t=f(x_t)+\eta_t\), and a new noise value
+or reward is generated at each round conditional on the past history.
+Since the query point \(x_t\) is \(\mathcal F_{t-1}\)-measurable, each of the
+five models below satisfies
+Assumption~\ref{ass:conditional_subgaussian_noise} with the parameter
+\(\sigma\) listed in Table~\ref{tab:observation_models}.
+For Gaussian noise \(\eta_t\sim\mathcal N(0,\tau^2)\), the parameter is
+\(\sigma=\tau\).
+
+\emph{Rademacher noise.}
+The noise \(\eta_t\) takes the values \(+\tau\) and \(-\tau\) with probability
+\(1/2\) each, so its conditional mean is \(0\) and its conditional variance is
+\(\tau^2\). Its conditional moment-generating function satisfies
+\[
+\mathbb E\!\left[\exp(\lambda\eta_t)\mid\mathcal F_{t-1}\right]
+=\cosh(\lambda\tau)
+\le\exp\!\left(\frac{\lambda^2\tau^2}{2}\right),
+\]
+so \(\sigma=\tau\) is a valid conditional sub-Gaussian parameter.
+
+\emph{Uniform noise.}
+The noise is distributed as
+\(\eta_t\sim\operatorname{Unif}[-\sqrt3\tau,\sqrt3\tau]\), so its conditional
+mean is \(0\) and its conditional variance is \(\tau^2\). For
+\(u=\sqrt3\tau\lambda\), the power series of \(\sinh(u)/u\) and the
+inequality \((2k+1)!\ge6^kk!\) give
+\[
+\mathbb E\!\left[\exp(\lambda\eta_t)\mid\mathcal F_{t-1}\right]
+=\frac{\sinh(u)}{u}
+=\sum_{k=0}^{\infty}\frac{u^{2k}}{(2k+1)!}
+\le\sum_{k=0}^{\infty}\frac{(u^2/6)^k}{k!}
+=\exp\!\left(\frac{\lambda^2\tau^2}{2}\right).
+\]
+Hence \(\sigma=\tau\) is a valid conditional sub-Gaussian parameter. It is
+also the smallest one, because any sub-Gaussian parameter is at least the
+standard deviation, which here equals \(\tau\).
+
+\emph{Bernoulli observations.}
+Instead of adding independent noise, we draw
+\(Y_t\mid\mathcal F_{t-1}\sim\operatorname{Bernoulli}(f(x_t))\) and set
+\(\eta_t\triangleq Y_t-f(x_t)\), so that
+\(\mathbb E[\eta_t\mid\mathcal F_{t-1}]=0\). The conditional variance
+\(f(x_t)(1-f(x_t))\le1/4\) depends on the query location. Since \(\eta_t\)
+lies in the interval \([-f(x_t),1-f(x_t)]\) of length \(1\), Hoeffding's
+lemma shows that \(\sigma=1/2\) is a valid conditional sub-Gaussian parameter
+for every \(x_t\). This value is sharp uniformly over \(f(x_t)\in[0,1]\),
+because the conditional variance equals \(1/4\) when \(f(x_t)=1/2\).
+
+\emph{Asymmetric bounded noise.}
+The noise takes the value \(+2\tau\) with probability \(1/3\) and \(-\tau\)
+with probability \(2/3\). Then
+\[
+\mathbb E[\eta_t\mid\mathcal F_{t-1}]
+=\frac13(2\tau)+\frac23(-\tau)=0,
+\qquad
+\operatorname{Var}(\eta_t\mid\mathcal F_{t-1})
+=\frac13(2\tau)^2+\frac23\tau^2=2\tau^2.
+\]
+Since \(\eta_t\in[-\tau,2\tau]\), Hoeffding's lemma shows that
+\(\sigma=3\tau/2\) is a valid conditional sub-Gaussian parameter. This
+bounded-support parameter is convenient; we do not claim that it is the
+smallest one for this distribution. The model keeps a zero mean but produces
+larger positive than negative deviations.
+
+\begin{table}[htbp]
+\centering
+\caption{Observation models. The last column gives a valid conditional
+sub-Gaussian parameter satisfying
+Assumption~\ref{ass:conditional_subgaussian_noise}; every method used this
+value in its confidence widths. We set \(\tau=0.1\) for the Gaussian,
+Rademacher, uniform, and asymmetric bounded models. For the uniform model,
+direct evaluation of the moment-generating function gives the sharp value
+\(\sigma=\tau\); for the asymmetric bounded model, the value follows from
+Hoeffding's lemma.}
+\label{tab:observation_models}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llll}
+\toprule
+Observation model & Distribution & Conditional variance & \(\sigma\) used by all methods \\
+\midrule
+Gaussian & \(\eta_t\sim\mathcal N(0,\tau^2)\) & \(\tau^2\) & \(\tau=0.10\) \\
+Rademacher & \(\eta_t\in\{-\tau,+\tau\}\), each with probability \(1/2\) & \(\tau^2\) & \(\tau=0.10\) \\
+Uniform & \(\eta_t\sim\operatorname{Unif}[-\sqrt{3}\tau,\sqrt{3}\tau]\) & \(\tau^2\) & \(\tau=0.10\) \\
+Bernoulli & \(Y_t\sim\operatorname{Bernoulli}(f(x_t))\), \(\eta_t=Y_t-f(x_t)\) & \(f(x_t)(1-f(x_t))\le1/4\) & \(1/2=0.50\) \\
+Asymmetric bounded & \(\eta_t=2\tau\) w.p.\ \(1/3\), \(\eta_t=-\tau\) w.p.\ \(2/3\) & \(2\tau^2\) & \(3\tau/2=0.15\) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\subsection{Implementation of LiP-UCB and the Compared Methods}
+\label{app:implementation_methods}
+
+\paragraph{Finite implementation of LiP-UCB.}
+The experiments use a fixed multiscale cover corresponding to
+Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening}.
+We set \(\varepsilon_m=2^{-m}\) and \(r_m=2^{-m}/(8L)\), and choose the smallest
+integer depth satisfying Assumption~\ref{ass:scale_depth}, namely,
+\[
+M=\left\lceil\log_2\frac{2}{\min\{1,\varepsilon_T^\star\}}\right\rceil.
+\]
+At each scale, we use the grid centers
+\[
+k_m=\left\lceil\frac{\sqrt d}{2r_m}\right\rceil,
+\qquad
+\mathcal Z_m=\left\{
+\left(\frac{j_1+1/2}{k_m},\ldots,\frac{j_d+1/2}{k_m}\right):
+j_i\in\{0,\ldots,k_m-1\}
+\right\}.
+\]
+Thus, the total number of stored cells \(S_M\) and the confidence budget
+\(\delta_{t,m,z}\) allocated to each cell are
+\[
+S_M=\sum_{m=0}^M k_m^d,
+\qquad
+\delta_{t,m,z}=\frac{6\delta}{\pi^2t^2S_M}.
+\]
+The observations themselves are not clipped. The upper envelope is
+clipped at 1 by updating it as a running minimum initialized at 1.
+The lower envelope is not tracked in the implementation because the query
+rule depends only on the upper envelope; this does not affect the reported
+regret or query trajectories.
+
+We approximate maximization over the continuous domain by maximizing the
+envelope on a uniform grid with
+\(q\) points per axis, including both endpoints. We set
+\[
+q=\left\lceil\frac{4L\sqrt d}{\varepsilon_M}\right\rceil+1,
+\]
+so the grid spacing \(h=1/(q-1)\) satisfies \(Lh\sqrt d\le\varepsilon_M/4\).
+The corresponding Euclidean covering radius is
+\[
+\rho(\mathcal G)=\frac{h\sqrt d}{2}\le\frac{\varepsilon_M}{8L},
+\]
+which satisfies the
+hypothesis~\eqref{eq:grid_compatibility} of
+Corollary~\ref{cor:finite_grid_maximization} with a factor-of-two margin in
+every setting; the implementation asserts this inequality at construction time
+and records \(h\) and \(\rho(\mathcal G)\) in the run manifest.
+The first query is the center of the domain. Afterwards, ties among the grid
+maximizers of \(\overline f_t\) are broken uniformly at random.
+Table~\ref{tab:lipucb_implementation_parameters} reports the values of
+\(M,S_M,q\) used in each setting, together with \(\rho(\mathcal G)\).
+Summing the per-round surplus in~\eqref{eq:inst_regret_grid} over the horizon
+gives the crude upper bound \(L(T-1)\rho(\mathcal G)\), which ranges from
+\(4.88\) to \(19.53\) in one dimension and from \(9.74\) to \(38.85\)
+in two dimensions across those settings; in each of the 35 conditions it is
+below 5.1\% of the mean cumulative regret of LiP-UCB over 40 runs at
+\(T=10{,}000\). This quantity bounds the sum of the one-step maximization surpluses.
+It does not bound the regret difference between independently run grid-based
+and exact-maximization algorithms. Under the grid condition,
+Corollary~\ref{cor:finite_grid_maximization} absorbs these surpluses into the
+stated regret rate rather than adding this crude sum to the final bound.
+Appendix~\ref{app:grid} compares grid-based and exact maximization directly.
+
+\begin{table}[htbp]
+\centering
+\caption{Finite cover and argmax grid for the LiP-UCB implementation.
+Every row uses \(T=10{,}000\), \(\delta=0.05\), \(r_m=2^{-m}/(8L)\), and
+\(m=0,\ldots,M\). The value \(\sigma=0.10\) covers the Gaussian, Rademacher,
+and uniform models, \(\sigma=0.15\) the asymmetric bounded model, and
+\(\sigma=0.50\) the Bernoulli model; the first two give identical values.
+The grid spacing is \(h=1/(q-1)\) and the covering radius is
+\(\rho(\mathcal G)=h\sqrt d/2\), which is unrelated to the smoothness
+parameter \(\rho\) of the tree-based methods in
+Table~\ref{tab:baseline_implementation_parameters}.
+The Lipschitz constants are listed in Table~\ref{tab:prod-setup}.}
+\label{tab:lipucb_implementation_parameters}
+\small
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+Benchmark & \(\sigma\) & \(M\) & \(S_M\) & \(q\) & \(\rho(\mathcal G)\) \\
+\midrule
+\texttt{triangle\_1d}, \texttt{triangle\_peak08} & 0.10, 0.15 & 8 & 2,044 & 1,025 & \(4.88\times10^{-4}\) \\
+ & 0.50 & 7 & 1,020 & 513 & \(9.77\times10^{-4}\) \\
+\texttt{sine\_1d} & 0.10, 0.15 & 7 & 6,414 & 3,218 & \(1.55\times10^{-4}\) \\
+ & 0.50 & 6 & 3,197 & 1,610 & \(3.11\times10^{-4}\) \\
+\texttt{sine\_peak08} & 0.10, 0.15 & 7 & 5,131 & 2,575 & \(1.94\times10^{-4}\) \\
+ & 0.50 & 6 & 2,557 & 1,288 & \(3.89\times10^{-4}\) \\
+\texttt{single\_peak\_2d\_mid} & 0.10, 0.15 & 7 & 176,008 & 364 & \(1.95\times10^{-3}\) \\
+ & 0.50 & 6 & 44,239 & 183 & \(3.89\times10^{-3}\) \\
+\texttt{multi\_peak\_2d}, \texttt{ridge\_2d} & 0.10, 0.15 & 6 & 175,999 & 364 & \(1.95\times10^{-3}\) \\
+ & 0.50 & 5 & 44,230 & 183 & \(3.89\times10^{-3}\) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Confidence calibration of the compared methods.}
+In the main experiment, every method used the constants prescribed by its own
+analysis, with the noise scale in each confidence width set to the
+sub-Gaussian parameter \(\sigma\) of Table~\ref{tab:observation_models}.
+Each baseline keeps its own union-bound structure, that is, what its
+confidence bound covers and how it splits the failure probability.
+Table~\ref{tab:baseline_implementation_parameters} summarizes the principal
+parameters. HOO~\citep{bubeck2011xarmed}, HCT~\citep{azar2014hct},
+POO~\citep{grill2015poo}, PCT~\citep{shang2019general_parallel_optimization},
+and StoSOO~\citep{valko2013stoso} build on PyXAB 0.3.0~\citep{li2023pyxab} and
+use the same deterministic longest-side bisection. In one dimension, the
+splitting axis is unique, so this choice makes no difference.
+
+\paragraph{GridUCB implementation.}
+GridUCB places \(K\) points on a regular tensor grid that includes the
+endpoints. It first evaluates every grid point once in index order and then
+maximizes
+\[
+\hat\mu_i
++
+\sigma\sqrt{\frac{2}{N_i}\log\frac{\pi^2KN_i^2}{3\delta}},
+\qquad \delta=0.05,
+\]
+over the grid points \(i\), breaking ties in favor of the smallest index,
+where \(\hat\mu_i\) and \(N_i\) are the empirical mean and observation count at grid point \(i\), respectively.
+The two variants differ only in \(K\). The coarse grid balances the
+discretization error \(LTK^{-1/d}\) against \(\sqrt{KT}\), which gives
+\(K=(L^dT^{d/2})^{2/(d+2)}\). The grid with a matched number of arms balances
+the same discretization error against \(\sigma\sqrt{KT}\), which gives
+\(K=(L\sqrt T/\sigma)^{2d/(d+2)}\). In both variants, the number of points
+per axis is \(K^{1/d}\) rounded to the nearest integer.
+
+\paragraph{Geometric calibration of the tree-based methods.}
+We match the smoothness term \(\nu\rho^h\), used by HOO and HCT, to
+an upper bound on the variation of function values within a depth-\(h\) cell
+\(C_h\). Specifically, we choose the parameters so that
+\[
+L\operatorname{diam}(C_h)\leq \nu\rho^h.
+\]
+For a one-dimensional binary tree, \(\operatorname{diam}(C_h)=2^{-h}\), so
+\((\nu,\rho)=(L,1/2)\). Under longest-side bisection for \(d\geq2\), each
+coordinate is bisected at least \(\lfloor h/d\rfloor\) times by depth \(h\),
+and hence
+\[
+\operatorname{diam}(C_h)
+\leq \sqrt d\,2^{-\lfloor h/d\rfloor}
+\leq 2\sqrt d\,2^{-h/d}.
+\]
+We therefore use \((\nu,\rho)=(2\sqrt dL,2^{-1/d})\).
+This calibration is fixed before observing any rewards and depends only on the
+known Lipschitz constant and partition geometry.
+For POO and PCT, the search range includes this value because
+\(\nu_{\max}=\nu\) and \(\rho_{\max}=0.9\ge\rho\).
+
+\paragraph{Tree-based methods.}
+HOO applies the \(u\)- and \(b\)-value updates of PyXAB's \texttt{T\_HOO}
+with the confidence term \(\sigma\sqrt{2\log T/N}\), where \(N\) is the
+number of observations in the node; to reduce computation, it restricts tree
+traversal to the selected path.
+HCT uses the confidence term \(c\sqrt{\log(1/\tilde\delta)/N}\) of PyXAB,
+where \(\tilde\delta\) is its internal confidence level; we set
+\(c=\sqrt2\sigma\), so that this term equals
+\(\sigma\sqrt{2\log(1/\tilde\delta)/N}\), and \(\delta=0.05\).
+POO and PCT run HCT with the same \(c\) and \(\delta\) as their base
+algorithm. StoSOO's confidence term
+\(\sqrt{\log(nk/\delta)/(2N)}\), with \(n=T\), equals
+\(\sigma\sqrt{2\log(nk/\delta)/N}\) at \(\sigma=1/2\); we multiply it by
+\(2\sigma\) and use \(\delta=0.05\). Here, \(h_{\max}=100\) is the maximum
+tree depth, and \(k\) is the maximum number of observations per node before
+splitting. We use PyXAB's default \(k=\lceil T/(\log T)^3\rceil\).
+
+\paragraph{Zooming implementation and confidence calibration.}
+\label{par:zooming-implementation}
+We implemented the activation and selection rules of Algorithm~2.3 of
+\citet{kleinberg2008metric}. Phase \(i\) lasts \(2^i\) rounds and starts with
+no active arms or observations. We used the metric
+\(\mathrm{d}(x,y)=\min\{1,L\|x-y\|_2\}\), under which each benchmark mean is
+1-Lipschitz. At each round, a covering oracle adds an uncovered point if one
+exists, and the algorithm selects the active arm maximizing its sample mean
+plus twice its confidence radius, breaking ties by activation order. The
+oracle operates on the continuous interval or rectangle; it does not restrict
+the arms to a fixed grid. In one dimension it merges intervals. In two
+dimensions it checks vertices of the power diagram clipped to the domain,
+including domain-boundary vertices. The geometry is computed in
+floating-point arithmetic.
+
+The original theorem assumes bounded observations. For the five observation
+models here, we used the following sub-Gaussian extension. Let \(n\) count
+observations of an arm in the current phase. Its radius is
+\(r_i(0)=2\sqrt{i}\) before any observation and
+\[
+ r_i(n)=2\sigma\sqrt{\frac{8i}{n+2}},\qquad n\ge1.
+\]
+The initial radius covers the entire metric space. At \(\sigma=1/2\), this is
+the original radius, including \(n=0\). The values used here satisfy
+\(0.1\le\sigma\le0.5\).
+
+For any activation slot and sample prefix \(n\ge1\), the sub-Gaussian tail
+bound gives
+\(\Pr\{|\widehat f_n-f(x)|>r_i(n)\}\le2\exp(-16in/(n+2))\), where
+\(\widehat f_n\) is the sample mean of the arm after \(n\) observations.
+A union bound over at most \(2^i\) activated arms and \(2^i\) sample prefixes
+bounds the probability of any such failure by
+\(2\cdot4^i\exp(-16i/3)\le4^{-i}\). On a phase without failures, coverage
+makes the selected index optimistic. The gap bound \(\Delta(x)\le4r_i(n)\)
+remains valid after the first sample because \(4r_i(1)>1\) throughout the
+stated range of \(\sigma\); after later samples it follows from the ratio
+between consecutive radii. These facts preserve the separation and
+regret-summation arguments of the original proof, giving the same
+zooming-dimension exponent for expected cumulative regret. This is an explicit
+extension of the bounded-observation analysis, not a direct application of its
+theorem to Gaussian observations.
+
+\begin{table}[htbp]
+\centering
+\caption{Implementation settings of the compared methods.
+Here, \(L\) and \(d\) are the values for each benchmark
+(Table~\ref{tab:prod-setup}), \(\sigma\) is the sub-Gaussian parameter of the
+observation model (Table~\ref{tab:observation_models}), and all methods use
+\(T=10{,}000\). HOO, HCT, POO, PCT, and StoSOO use deterministic
+longest-side bisection. The numbers of GridUCB points per axis for the matched
+number of arms are given for \(\sigma=0.10/0.15/0.50\).}
+\label{tab:baseline_implementation_parameters}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}p{0.15\textwidth}p{0.19\textwidth}X@{}}
+\toprule
+Method & Implementation & Main parameters \\
+\midrule
+GridUCB coarse & Our implementation & \(K=(L^dT^{d/2})^{2/(d+2)}\); points per axis: \texttt{triangle\_1d}, \texttt{triangle\_peak08}: 22; \texttt{sine\_1d}: 73; \texttt{sine\_peak08}: 63; \texttt{single\_peak\_2d\_mid}: 7; \texttt{multi\_peak\_2d}, \texttt{ridge\_2d}: 10 \\
+GridUCB matched & Our implementation & \(K=(L\sqrt T/\sigma)^{2d/(d+2)}\); points per axis: \texttt{triangle\_1d}, \texttt{triangle\_peak08}: 100/76/34; \texttt{sine\_1d}: 341/260/116; \texttt{sine\_peak08}: 293/224/100; \texttt{single\_peak\_2d\_mid}: 22/18/10; \texttt{multi\_peak\_2d}, \texttt{ridge\_2d}: 32/26/14 \\
+HOO & Accelerated \texttt{T\_HOO} (PyXAB 0.3.0) & \(d=1\): \((\nu,\rho)=(L,1/2)\); \(d\ge2\): \((\nu,\rho)=(2\sqrt dL,2^{-1/d})\); confidence term \(\sigma\sqrt{2\log T/N}\) \\
+Zooming & Our implementation & Metric \(\min\{1,L\|x-y\|_2\}\); phase-dependent radius \(r_i(n)\) of Appendix~\ref{par:zooming-implementation} \\
+HCT & PyXAB 0.3.0 & Same \((\nu,\rho)\) as HOO; \(c=\sqrt2\sigma\); \(\delta=0.05\) \\
+POO, PCT & PyXAB 0.3.0 & \(\nu_{\max}=\nu\); \(\rho_{\max}=0.9\); base algorithm HCT with \(c=\sqrt2\sigma\) and \(\delta=0.05\) \\
+StoSOO & PyXAB 0.3.0 & Confidence term multiplied by \(2\sigma\); \(h_{\max}=100\); \(\delta=0.05\); PyXAB default \(k\) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Randomness and execution environment.}
+For every seed \(s\), independent child random streams for the algorithm and
+the observations were generated with NumPy \texttt{SeedSequence}. The global
+NumPy random state used internally by PyXAB was also generated
+deterministically from the seed and stored in the manifest of each run.
+The experiments were run on a MacBook Pro with an Apple M1 processor (8 cores,
+16 GB memory), macOS 14.5, Python 3.13.12, NumPy 2.4.6, and PyXAB 0.3.0.
+Each manifest records the configuration, the resolved principal parameters,
+the random seed, and the software versions. To identify the executed code,
+each experiment also records the Git commit, the output of
+\texttt{git describe --always --dirty}, the files with local changes, and the
+SHA-256 digest of every source file, and it archives a snapshot of the source
+tree. The digests are needed because a commit identifier alone does not show
+whether the executed source tree had local or untracked changes.
+
+\FloatBarrier
+\subsection{Statistics}
+\label{app:statistics}
+
+Throughout the experiments, IQR denotes the interval from the 25th to the 75th
+percentile, and \(p_{95}\) denotes the 95th percentile. A seed initializes the
+random number generator; runs with the same seed are paired when comparing
+methods. Unless stated otherwise, a ratio divides a statistic for LiP-UCB by
+the corresponding statistic for the comparison method. Hyperparameter analyses
+used separate seeds for tuning and evaluation.
+
+We compared cumulative regret using ratios of medians and 95\%
+percentile-bootstrap confidence intervals, resampling pairs of runs with the
+same seed. An interval containing \(1\) was counted as neither a win nor a
+loss in Table~\ref{tab:prod-suite}.
+
+The appendices also report \(p_{95}\), the empirical 95th percentile of
+cumulative regret across evaluation runs. The high-probability bound of
+Theorem~\ref{thm:regret_bound_local_threshold_maintext} controls the
+\((1-\delta)\) quantile of \(R_T\), motivating an upper-quantile performance
+measure. The empirical \(p_{95}\) is not the theoretical bound itself, and
+experiments with modified exploration coefficients do not test the theorem's
+guarantee.
+
+In the \(\varepsilon\)-form of
+Proposition~\ref{prop:noisy_regret_epsilon_form}, the statistical term is
+proportional to \(\Lambda_T L^d\sigma^2\varepsilon^{-(d+1)}\) with
+\(\Lambda_T\) of Definition~\ref{def:local_threshold_nmloc}. Choosing
+\(\varepsilon\) to balance this term against \(\varepsilon T\), instead of
+\(\varepsilon=\varepsilon_T^\star\) as in the proof of
+Theorem~\ref{thm:regret_bound_local_threshold_maintext}, gives a leading
+statistical term proportional to
+\((\Lambda_T L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\). Under this dependence,
+the difference between the union bounds of LiP-UCB and HOO alone gives a
+factor of approximately \(1.5\) for \(d=1\) and \(1.4\) for \(d=2\) against
+HOO. On the four problems with \(f^\star<1\), 9 of the 11 losses against HOO
+had median ratios of at most \(1.54\); the largest disadvantages (ratios
+\(2.6\)--\(3.4\)) occurred on \texttt{triangle\_1d} and \texttt{sine\_1d},
+where \(f^\star=1\).
+This comparison concerns the dependence of the bound on its constants; it does
+not isolate a causal explanation of the observed performance differences.
+
+\FloatBarrier
+\subsection{Detailed Results}
+\label{app:detailed_results}
+
+Table~\ref{tab:prod-suite} summarizes the 35 problem--observation combinations.
+LiP-UCB won against StoSOO in all 35 conditions and against POO in 34. It had
+20 wins and 15 losses against both GridUCB with a matched number of arms and
+HCT. Against Zooming, it had 35 wins, 0 losses, and 0 inconclusive
+comparisons. It lost more often than it won against HOO and GridUCB with a
+coarse grid (9 wins and 26 losses each) and PCT (12 wins and 20 losses). Among
+the nine methods, its median-regret rank ranged from 1 to 7, with first place
+in 4 conditions. These results do not establish uniform superiority across the
+suite, and they do not isolate the contribution of analysis constants from
+that of algorithm design.
+
+\begin{table}[htbp]
+\centering\small
+\caption{\textbf{Comparison across 35 conditions using constants from each
+method's analysis.} We used seven problems, five observation models, and 40
+runs per method and condition at \(T=10^4\). A win for LiP-UCB means that the
+ratio of its median regret to the comparison method's median is below \(1\)
+and the 95\% paired percentile-bootstrap confidence interval excludes \(1\).
+A loss is defined analogously for a ratio above \(1\). An interval containing
+\(1\) is inconclusive. The final column gives the range of median ratios
+across conditions. Zooming used the sub-Gaussian extension specified in
+Appendix~\ref{par:zooming-implementation}.}
+\label{tab:prod-suite}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrl}
+\toprule
+Comparison method & LiP-UCB wins & Losses & Inconclusive & Range of median ratios \\
+\midrule
+GridUCB coarse & 9 & 26 & 0 & 0.807--3.752 \\
+GridUCB matched & 20 & 15 & 0 & 0.553--1.864 \\
+HOO & 9 & 26 & 0 & 0.857--3.379 \\
+Zooming & 35 & 0 & 0 & 0.208--0.843 \\
+HCT & 20 & 15 & 0 & 0.616--2.045 \\
+POO & 34 & 1 & 0 & 0.110--1.222 \\
+PCT & 12 & 20 & 3 & 0.401--2.301 \\
+StoSOO & 35 & 0 & 0 & 0.060--0.960 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:prod-gaussian-absolute} reports the mean and sample standard
+deviation of cumulative regret under Gaussian noise for all seven problems
+and nine methods. Figure~\ref{fig:gaussian-remaining} shows the remaining
+three objectives: \texttt{triangle\_1d}, \texttt{sine\_1d}, and
+\texttt{multi\_peak\_2d}. The observation model, horizon, seeds, method
+settings, and summary statistics are the same as in the main-text comparison.
+Together with Figure~\ref{fig:gaussian-comparison}, these plots show
+Gaussian-noise trajectories for all seven objectives in the main experiment.
+
+\clearpage
+\begin{sidewaystable}[p]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Absolute cumulative regret on all seven problems under Gaussian noise.} Each method used constants from its analysis, Gaussian noise with $\sigma=0.1$, and $T=10^4$. Entries are mean $\pm$ sample standard deviation over 40 runs (denominator $n-1$); smaller values are better. Standard deviations describe variation across runs, not standard errors or confidence intervals. Boldface identifies the smallest mean among the nine methods for each problem and does not indicate significance. These statistics differ from the median-based comparisons across five observation models in Table~\ref{tab:prod-suite}. Zooming used the sub-Gaussian extension specified in Appendix~\ref{par:zooming-implementation}.}
+\label{tab:prod-gaussian-absolute}
+\par\medskip
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Problem & LiP-UCB & \shortstack{GridUCB\\coarse} & \shortstack{GridUCB\\matched} & HOO & Zooming & HCT & POO & PCT & StoSOO \\
+\midrule
+\texttt{triangle\_1d} & $295.0 \pm 12.2$ & $180.1 \pm 5.1$ & $215.8 \pm 12.2$ & $\boldsymbol{113.6 \pm 9.3}$ & $766.2 \pm 18.2$ & $261.1 \pm 15.0$ & $847.8 \pm 11.3$ & $168.2 \pm 13.3$ & $2439.4 \pm 2.7$ \\[4pt]
+\texttt{sine\_1d} & $441.5 \pm 8.9$ & $\boldsymbol{120.0 \pm 7.2}$ & $363.6 \pm 6.5$ & $154.3 \pm 8.5$ & $869.5 \pm 13.2$ & $222.4 \pm 9.6$ & $2178.7 \pm 11.0$ & $402.5 \pm 37.7$ & $4000.0 \pm 2.1$ \\[4pt]
+\texttt{triangle\_peak08} & $167.5 \pm 9.1$ & $180.0 \pm 6.1$ & $213.8 \pm 11.6$ & $\boldsymbol{113.6 \pm 9.3}$ & $766.2 \pm 18.2$ & $261.1 \pm 15.0$ & $847.8 \pm 11.3$ & $168.2 \pm 13.3$ & $2439.4 \pm 2.7$ \\[4pt]
+\texttt{sine\_peak08} & $195.6 \pm 7.4$ & $\boldsymbol{108.9 \pm 8.0}$ & $306.5 \pm 7.3$ & $143.8 \pm 6.0$ & $830.9 \pm 13.3$ & $227.3 \pm 9.6$ & $1767.5 \pm 12.9$ & $358.7 \pm 31.3$ & $3216.8 \pm 1.8$ \\[4pt]
+\texttt{single\_peak\_2d\_mid} & $538.7 \pm 24.7$ & $\boldsymbol{307.6 \pm 5.2}$ & $838.7 \pm 18.6$ & $627.8 \pm 12.9$ & $1373.3 \pm 27.8$ & $841.8 \pm 38.5$ & $1339.7 \pm 10.7$ & $527.0 \pm 25.9$ & $2044.9 \pm 2.5$ \\[4pt]
+\texttt{multi\_peak\_2d} & $1359.0 \pm 13.7$ & $\boldsymbol{557.3 \pm 8.6}$ & $1257.6 \pm 13.4$ & $955.3 \pm 14.5$ & $1764.7 \pm 36.3$ & $1140.3 \pm 26.7$ & $1750.2 \pm 9.3$ & $623.5 \pm 42.9$ & $2302.2 \pm 2.4$ \\[4pt]
+\texttt{ridge\_2d} & $\boldsymbol{512.1 \pm 10.4}$ & $632.4 \pm 4.1$ & $910.7 \pm 9.2$ & $590.7 \pm 9.9$ & $940.8 \pm 22.2$ & $730.5 \pm 20.6$ & $1589.7 \pm 9.1$ & $1277.7 \pm 20.6$ & $2167.3 \pm 2.2$ \\[4pt]
+\bottomrule
+\end{tabular}
+\end{sidewaystable}
+\clearpage
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.98\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/experiments_v16/gaussian_remaining_core.pdf}
+  \caption{Main comparison.}
+  \label{fig:gaussian-remaining-core}
+\end{subfigure}
+
+\vspace{2mm}
+
+\begin{subfigure}[t]{0.98\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/experiments_v16/gaussian_remaining_extended.pdf}
+  \caption{Extended comparison.}
+  \label{fig:gaussian-remaining-additional}
+\end{subfigure}
+\caption{Cumulative regret under Gaussian observation noise with
+\(\sigma=0.1\), horizon \(T=10{,}000\), and seeds \(0,\ldots,39\).
+(a) Main comparison. (b) Extended comparison. In each row, the three columns
+show \texttt{triangle\_1d}, \texttt{sine\_1d}, and \texttt{multi\_peak\_2d},
+from left to right. Each curve is the mean over 40 runs, and each shaded
+region is one sample standard deviation around that mean, not a confidence
+interval. All methods used constants from their respective analyses. Vertical
+scales vary across plots.}
+\label{fig:gaussian-remaining}
+\end{figure}
+
+\FloatBarrier
+\clearpage
+\section{Comparisons with a Common Exploration Coefficient}
+\label{app:matched}
+
+To examine practical performance after controlling the exploration coefficient,
+we assigned LiP-UCB, GridUCB, and HOO the common schedule
+\(\beta_t=C\log(t+1)\) and compared cumulative regret \(R_T\) at
+\(T=10^4\). This setting controls the exploration coefficient and differs from
+the confidence radii used in the theorems. For LiP-UCB, \(\beta_t\) replaces
+\(\log(2/\delta_{t,m,z})\) in the cell radius \(\gamma_t(z,m)\) of
+Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening}; at \(t=T\), that
+logarithm equals \(\Lambda_T\) of Definition~\ref{def:local_threshold_nmloc}.
+We considered LiP-UCB, GridUCB, and HOO, for which \(C\) changes only the
+confidence radius. For Zooming, the confidence radius also determines which
+points are covered and when a new arm is activated. For HCT, PCT, POO, and
+StoSOO, it affects partition refinement. Changing the coefficient therefore
+changes more than the selection bonus for these methods. For each method and
+problem, \(C^\star\) denotes the coefficient among the 13 tested candidates
+that minimized the median of \(R_T\) on the tuning runs. We evaluated the
+selected coefficient on separate runs.
+
+Here, \(p_{95}\) is the 95th percentile of cumulative regret across evaluation
+runs with the same problem, method, and coefficient. It characterizes the
+upper tail of the distribution of \(R_T\), where regret is large. A
+theoretical high-probability bound instead limits cumulative regret with
+probability at least \(1-\delta\). When \(\delta=0.05\), these quantities
+concern the same probability level, but the empirical \(p_{95}\) is not the
+theoretical bound. Because this appendix uses exploration coefficients
+different from those in the theorems, these experiments do not test the
+theoretical guarantees.
+
+\paragraph{One-dimensional problems.}
+We swept 13 values of \(C\) on \texttt{triangle\_1d}
+(\(d_{\mathrm{near}}\approx0\)) and \texttt{sine\_1d}
+(\(d_{\mathrm{near}}\approx0.5\)); see Figure~\ref{fig:matched}. We expected
+the coefficient minimizing median cumulative regret on tuning runs to differ
+across methods. A comparison at one common value of \(C\) could therefore
+favor a particular method. The observed ratios varied substantially with
+\(C\), and the ordering of the methods changed. On \texttt{triangle\_1d}, the
+ratio of LiP-UCB's median regret to GridUCB's was \(3.47\) at \(C=0.002\) and
+\(0.71\) at \(C=1\).
+
+We next compared the methods at their respective \(C^\star\), using
+\(n=400\) evaluation runs (Table~\ref{tab:tuned}). The medians supported the
+expected reversal relative to GridUCB between the two problems with different
+near-optimality dimensions. The LiP-UCB/GridUCB median ratio was \(0.26\) on
+\texttt{sine\_1d} and \(1.56\) on \texttt{triangle\_1d}. The corresponding
+ratios of \(p_{95}\) were \(1.40\) and \(2.74\), so LiP-UCB had the larger
+upper quantile on both problems. LiP-UCB also had larger medians than HOO,
+with ratios of \(1.59\) and \(2.27\), respectively, and larger values of
+\(p_{95}\). Differences thus remained after tuning the exploration
+coefficients, including in the upper tail of cumulative regret across
+evaluation runs.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/matched_beta_en.pdf}
+\caption{\textbf{Exploration coefficient and cumulative regret.} The three methods used the common schedule $\beta_t=C\log(t+1)$ in confidence radii of the form $\sigma\sqrt{2\beta_t/N}$, where $N$ is the relevant observation count. Curves show median cumulative regret at $T=10^4$ over 40 evaluation runs; bands show the IQR, not a confidence interval. Diamonds mark each method's $C^\star$, selected from 13 candidates by minimizing median cumulative regret on tuning runs. Table~\ref{tab:tuned} reports comparisons at these selected coefficients. Zooming is excluded because its confidence radius also controls coverage and arm activation. For HCT, POO, PCT, and StoSOO, changing the radius also affects partition refinement. The minimizing coefficient differed across methods and problems, showing that a comparison at one common $C$ can favor a particular method.}
+\label{fig:matched}
+\end{figure}
+
+\FloatBarrier
+\paragraph{A two-dimensional problem.}
+We also compared cumulative regret at \(T=10^4\) on
+\texttt{single\_peak\_2d\_mid} with Gaussian noise. For each method, we
+selected the coefficient \(C^\star\) that minimized the median of \(R_T\) over
+40 tuning runs among 13 candidates. We then used 400 evaluation runs with
+different seeds to estimate the median and 95th percentile of \(R_T\)
+(Table~\ref{tab:tuned}).
+
+The ratio of LiP-UCB's median cumulative regret to GridUCB's was \(1.04\),
+with a 95\% confidence interval of \([0.99,1.08]\). We therefore did not
+detect a difference between their medians. The ratio of their values of
+\(p_{95}\) was \(1.84\), with LiP-UCB having the larger value. Against HOO,
+the LiP-UCB ratios were \(1.64\) for the median and \(2.25\) for \(p_{95}\).
+
+These results did not support the hypothesis that tuning each method's
+exploration coefficient would make both LiP-UCB's median and its \(p_{95}\) no
+larger than those of the comparison methods. After tuning for median
+cumulative regret, differences remained in the upper tail of regret across
+evaluation runs. Against both methods, the LiP-UCB ratio was larger for
+\(p_{95}\) than for the median.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\caption{\textbf{Cumulative regret after tuning the exploration coefficient.} For each method and problem, we selected $C^\star$ from 13 candidates by minimizing median $R_T$ on 16 tuning runs for the one-dimensional problems and 40 for the two-dimensional problem. We evaluated each choice on 400 separate runs, with Gaussian noise ($\sigma=0.1$) and $T=10^4$. GridUCB is the matched-grid baseline. Method rows report the mean, median [IQR], and $p_{95}$ of evaluation regret. Boldface marks the smallest statistic within each problem, not statistical significance. Ratio rows divide LiP-UCB's median or $p_{95}$ by the corresponding statistic for the named method; brackets are 95\% percentile-bootstrap confidence intervals from resampling pairs of evaluation runs with the same seed. Intervals excluding $1$ indicate a difference; asterisks mark these intervals. Ratios below $1$ favor LiP-UCB.}
+\label{tab:tuned}
+\begin{tabular}{lrlll}
+\toprule
+Method & $C^\star$ & Mean & \shortstack{Median [IQR]\\Ratio [95\% CI]} & \shortstack{$p_{95}$\\Ratio [95\% CI]} \\
+\midrule
+
+\multicolumn{5}{l}{\texttt{triangle\_1d}} \\
+\quad LiP-UCB & $1$ & 169.2 & 120.0 [95.7, 204.9] & 421.9 \\
+\quad GridUCB & $0.125$ & 90.6 & 77.1 [71.9, 108.2] & \textbf{154.1} \\
+\quad HOO & $0.25$ & \textbf{75.9} & \textbf{52.9} [35.9, 84.1] & 203.0 \\
+\addlinespace
+\quad \emph{LiP-UCB / GridUCB} & &  & 1.56\,$^\ast$ [1.48, 1.67] & 2.74\,$^\ast$ [2.40, 3.77] \\
+\quad \emph{LiP-UCB / HOO} & &  & 2.27\,$^\ast$ [2.07, 2.53] & 2.08\,$^\ast$ [1.90, 2.66] \\
+\midrule
+\multicolumn{5}{l}{\texttt{sine\_1d}} \\
+\quad LiP-UCB & $0.004$ & 90.5 & 48.0 [14.2, 120.1] & 334.8 \\
+\quad GridUCB & $0.002$ & 190.9 & 183.5 [179.4, 195.5] & 238.6 \\
+\quad HOO & $0.004$ & \textbf{38.2} & \textbf{30.1} [21.5, 45.2] & \textbf{90.5} \\
+\addlinespace
+\quad \emph{LiP-UCB / GridUCB} & &  & 0.26\,$^\ast$ [0.21, 0.31] & 1.40\,$^\ast$ [1.16, 1.70] \\
+\quad \emph{LiP-UCB / HOO} & &  & 1.59\,$^\ast$ [1.27, 1.92] & 3.70\,$^\ast$ [3.00, 4.54] \\
+\midrule
+\multicolumn{5}{l}{\texttt{single\_peak\_2d\_mid}} \\
+\quad LiP-UCB & $1$ & 328.1 & 259.6 [223.0, 385.5] & 686.1 \\
+\quad GridUCB & $0.0625$ & 281.6 & 248.7 [238.7, 317.9] & 372.4 \\
+\quad HOO & $0.0156$ & \textbf{167.9} & \textbf{158.4} [116.8, 199.2] & \textbf{305.6} \\
+\addlinespace
+\quad \emph{LiP-UCB / GridUCB} & & & 1.044 [0.99, 1.08] & 1.842\,$^\ast$ [1.60, 2.15] \\
+\quad \emph{LiP-UCB / HOO} & & & 1.638\,$^\ast$ [1.54, 1.74] & 2.245\,$^\ast$ [1.90, 2.70] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Contributions of Algorithm Components}
+\label{app:components}
+
+We examined how each component of LiP-UCB affects cumulative regret \(R_T\),
+the upper-bound function, and the selected points. The reference method was
+LiP-UCB with all three components: Lipschitz propagation, the multiscale
+envelope, and recursive tightening. We used \texttt{triangle\_peak08} and
+\texttt{sine\_peak08}, abbreviated below as \texttt{triangle} and
+\texttt{sine}, with Gaussian observation noise.
+
+Unless stated otherwise, a regret ratio divides the reference method's median
+\(R_T\) across evaluation runs by the variant's median. A ratio below \(1\)
+favors the reference method. The statistic \(p_{95}\) is the 95th percentile
+of evaluation regret; ratios of \(p_{95}\) use the same numerator and
+denominator order. Brackets accompanying ratios denote 95\% bootstrap
+confidence intervals obtained by resampling pairs of runs with the same seed.
+An asterisk indicates that the interval excludes \(1\), whereas boldface only
+identifies the smallest displayed value.
+
+We diagnosed the upper-bound functions using the observation histories
+obtained by the reference method. These diagnostics compare upper bounds
+computed from the same observations; they differ from the regret experiments,
+in which each variant selects its own observation points. We selected a fixed
+scale by minimizing median \(R_T\) over 20 tuning runs, without using the
+evaluation runs for selection. The comparison with the worst displayed fixed
+scale in Appendix~\ref{app:components_multiscale} is a separate, descriptive
+comparison based on evaluation results.
+
+Recursive tightening takes, at each point, the smaller of the newly computed
+upper bound and the upper bound retained from previous rounds. Except in the
+propagation experiment, we set the noise standard deviation to
+\(\sigma=0.1\) and fixed the candidate grid to its default for
+\(T=3\times10^4\). The grid locations and number of points remained unchanged
+when we varied the evaluation horizon \(T\).
+
+\subsection{Lipschitz Propagation}
+
+Lipschitz propagation extends an upper bound derived from observations in a
+cell to points outside that cell. We compared the reference method with a
+variant that stops propagation at cell boundaries and measured the change in
+median cumulative regret at \(T=10^4\). We varied the noise standard
+deviation \(\sigma\) from \(0.01\) to \(0.32\) and used 150 runs per
+condition. For a fixed observation count and other parameters, the confidence
+radius is proportional to \(\sigma\). We therefore expected propagation to
+reduce the upper bound and cumulative regret less at higher noise levels.
+
+The upper panels of Figure~\ref{fig:ablation42-propagation} show the ratio of
+median \(R_T\) with propagation to that without propagation. At
+\(\sigma=0.01\), the ratio was \(0.94\) on \texttt{triangle} and \(0.83\) on
+\texttt{sine}. At \(\sigma\ge0.1\) on \texttt{triangle}, and
+\(\sigma\ge0.18\) on \texttt{sine}, the 95\% confidence interval included
+\(1\), so we did not detect a difference in median regret.
+
+The lower panels use the observation histories of the first 20 reference runs.
+For each run, we subtracted the reference upper bound from the upper bound
+without propagation, averaged the difference over all candidate grid points
+after each update, and then averaged over time. This diagnostic decreased by
+two to three orders of magnitude as \(\sigma\) increased. Regret improvements
+were detectable only at low noise levels among the tested conditions. Because
+the maximum scale \(M\) and grid size also changed with \(\sigma\), this
+experiment does not isolate the effect of noise alone.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/ablation42_propagation_en.pdf}
+\caption{\textbf{Effect of propagation at different noise levels.} The left column uses \texttt{triangle\_peak08} and the right column uses \texttt{sine\_peak08}, with $T=10^4$. (a,b) Ratio of median cumulative regret for LiP-UCB with propagation to that for the variant that stops propagation at cell boundaries, using 150 runs per method. Bands are 95\% bootstrap confidence intervals for the ratio, with runs paired by seed; dashed lines mark a ratio of $1$. (c,d) Upper-bound differences under the same observation histories as the first 20 reference runs. For each run, we averaged the bound without propagation minus the reference bound over grid points after each update and then over time. Curves and bands show the median and IQR of this diagnostic across 20 runs; these bands are not confidence intervals. The horizontal axis is the Gaussian noise standard deviation $\sigma$.}
+\label{fig:ablation42-propagation}
+\end{figure}
+
+\FloatBarrier
+\subsection{The Multiscale Envelope}
+\label{app:components_multiscale}
+
+The multiscale envelope takes the minimum of the upper bounds from multiple
+scales at each point, removing the need to choose one scale before a run. We
+tested whether its cumulative regret was no larger than that of a suitably
+selected fixed scale. The comparison used the fixed scale that minimized
+median \(R_T\) over 20 tuning runs. The term \emph{selected fixed scale}
+refers to this candidate, not to the scale with the smallest regret on the
+evaluation runs.
+
+We first used constants from each variant's analysis and compared the methods
+over 55 evaluation runs, separate from the tuning runs, at each
+\(T\in\{10^3,3\times10^3,10^4,3\times10^4\}\) (upper block of
+Table~\ref{tab:ablation42-multiscale}). LiP-UCB's median cumulative regret was
+significantly larger than that of the selected fixed scale in all eight
+combinations of problem and horizon. The LiP-UCB/fixed-scale median ratio
+ranged from \(1.04\) to \(1.42\) on \texttt{triangle}. On \texttt{sine}, it
+increased monotonically with \(T\), taking values \(1.30\), \(1.67\),
+\(2.19\), and \(3.07\). No corresponding monotone trend appeared on
+\texttt{triangle}. These conditions therefore did not support the hypothesis
+that the multiscale method would achieve median regret no larger than the
+selected fixed scale when using the analysis constants.
+
+This comparison includes differences in both envelope construction and
+confidence radii. A union bound over multiple scales increases the constant in
+the confidence radius. To remove this difference in constants, we assigned all
+variants the common schedule \(\beta_t=C\log(t+1)\) and tested ten values of
+\(C\) at \(T=10^4\). For each \(C\), we selected a fixed scale on 20 tuning
+runs and evaluated it on 40 separate runs (lower blocks of
+Table~\ref{tab:ablation42-multiscale} and
+Figure~\ref{fig:ablation42-multiscale}). This experiment controls the
+exploration coefficient; it does not use the confidence radii in the theorems.
+
+For \(C<1\), the 95\% confidence interval for the median ratio against the
+selected fixed scale included \(1\) in 10 of the 12 conditions. The exceptions
+were \texttt{sine} at \(C=0.0625\) and \(0.5\), where the fixed scale had
+significantly smaller median regret, with ratios of \(2.32\) and \(2.35\). The
+fixed scale also had significantly smaller median regret in every tested
+condition with \(C\ge1\). In this range, the ratios were \(1.06\)--\(1.25\)
+on \texttt{triangle} and \(1.55\)--\(2.51\) on \texttt{sine}. The difference
+depended on \(C\), but persisted under a common coefficient. Differences in
+analysis constants therefore cannot fully explain the fixed scale's advantage.
+This comparison does not determine what fraction of the original gap was
+attributable to the union bound.
+
+The multiscale method showed an advantage against poorly performing fixed
+scales. For each \(C\), we identified the displayed fixed scale with the
+largest median evaluation regret. LiP-UCB had significantly smaller median
+regret than this scale in every tested condition with \(C\ge0.0625\). The
+ratios ranged from \(0.22\) to \(0.62\) on \texttt{triangle} and from
+\(0.25\) to \(0.60\) on \texttt{sine}. This comparison scale was chosen from
+the evaluation results to describe the loss from a poor scale choice. At
+smaller values of \(C\), the advantage was not consistently significant; only
+\texttt{triangle} at \(C=0.0156\) showed a significant difference.
+
+Within the tested conditions, these results support interpreting the benefit
+of the multiscale envelope as protection against committing to a poor fixed
+scale, rather than improved performance over a scale selected by tuning. This
+interpretation is limited to the two problems, the displayed fixed scales, and
+the exploration coefficients tested at \(T=10^4\). With the analysis
+constants, the median regret ratio against the selected fixed scale increased
+with \(T\) on \texttt{sine}; this observation over a finite range does not
+establish an asymptotic growth rate.
+
+\begin{table}[p]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Mean and standard deviation of cumulative regret for the multiscale and fixed-scale methods.} Entries are the mean $\pm$ sample standard deviation of evaluation regret $R_T$ (denominator $n-1$); smaller values are better. Standard deviations describe variation across runs, not standard errors or confidence intervals. Boldface identifies the smallest displayed mean in each row and does not indicate significance. All experiments used Gaussian noise with $\sigma=0.1$ and the default candidate grid for $T=3\times10^4$. The upper block uses each variant's analysis constants and 55 evaluation runs. The lower blocks use $T=10^4$, a common $\beta_t=C\log(t+1)$, and 40 evaluation runs; they do not use the confidence radii in the theorems. The selected $m$ minimizes median cumulative regret over 20 independent tuning runs, with selection repeated for each $C$ in the lower blocks. Selection is based on the median, not the mean. The discussion of median ratios in the text is distinct from the ranking by means in this table.}
+\label{tab:ablation42-multiscale}
+\begin{tabular}{llrrr}
+\toprule
+Problem & $T$ & LiP-UCB & \shortstack{Selected\\fixed scale} & \shortstack{Selected\\$m$} \\
+\midrule
+\texttt{triangle\_peak08} & 1000 & $45.9 \pm 3.6$ & $\mathbf{33.6 \pm 2.8}$ & 2 \\
+ & 3000 & $90.1 \pm 7.0$ & $\mathbf{63.4 \pm 3.2}$ & 2 \\
+ & 10000 & $164.3 \pm 12.3$ & $\mathbf{156.1 \pm 4.0}$ & 2 \\
+ & 30000 & $326.2 \pm 19.1$ & $\mathbf{262.1 \pm 12.8}$ & 4 \\
+\addlinespace
+\texttt{sine\_peak08} & 1000 & $46.3 \pm 2.9$ & $\mathbf{35.7 \pm 3.0}$ & 1 \\
+ & 3000 & $94.6 \pm 4.3$ & $\mathbf{56.3 \pm 4.6}$ & 1 \\
+ & 10000 & $195.0 \pm 7.3$ & $\mathbf{86.2 \pm 9.9}$ & 1 \\
+ & 30000 & $386.5 \pm 13.2$ & $\mathbf{126.4 \pm 14.9}$ & 1 \\
+\addlinespace
+\bottomrule\end{tabular}
+\par\medskip
+\begin{tabular}{rrrrrrr}
+\toprule
+\multicolumn{7}{l}{\texttt{triangle\_peak08}} \\
+$C$ & LiP-UCB & $m=0$ & $m=2$ & $m=4$ & $m=6$ & \shortstack{Selected\\$m$} \\
+\midrule
+0.0156 & $\mathbf{317.6 \pm 268.0}$ & $869.9 \pm 843.4$ & $397.3 \pm 258.5$ & $342.0 \pm 296.7$ & $352.8 \pm 199.5$ & 4 \\
+0.0312 & $\mathbf{305.6 \pm 195.2}$ & $835.0 \pm 844.9$ & $378.7 \pm 250.2$ & $353.3 \pm 306.4$ & $370.3 \pm 292.8$ & 4 \\
+0.0625 & $\mathbf{313.3 \pm 240.5}$ & $838.2 \pm 792.7$ & $371.0 \pm 249.8$ & $333.2 \pm 214.5$ & $318.4 \pm 255.7$ & 4 \\
+0.125 & $319.0 \pm 268.8$ & $762.9 \pm 774.9$ & $341.9 \pm 246.3$ & $356.9 \pm 243.9$ & $\mathbf{293.5 \pm 222.2}$ & 6 \\
+0.25 & $\mathbf{248.9 \pm 174.8}$ & $760.9 \pm 807.9$ & $341.8 \pm 265.8$ & $262.9 \pm 260.8$ & $300.8 \pm 230.8$ & 4 \\
+0.5 & $239.5 \pm 211.9$ & $878.3 \pm 865.8$ & $291.0 \pm 255.9$ & $\mathbf{214.6 \pm 232.0}$ & $224.4 \pm 215.6$ & 6 \\
+1 & $133.3 \pm 105.4$ & $842.2 \pm 816.7$ & $226.8 \pm 205.9$ & $\mathbf{130.1 \pm 117.9}$ & $155.3 \pm 97.1$ & 4 \\
+2 & $122.6 \pm 36.1$ & $790.2 \pm 732.4$ & $165.3 \pm 99.7$ & $\mathbf{112.0 \pm 35.5}$ & $223.9 \pm 52.6$ & 4 \\
+4 & $167.9 \pm 14.7$ & $694.8 \pm 572.6$ & $\mathbf{161.6 \pm 14.1}$ & $187.2 \pm 26.0$ & $424.1 \pm 68.1$ & 2 \\
+8 & $243.7 \pm 14.9$ & $533.9 \pm 247.7$ & $\mathbf{205.1 \pm 7.2}$ & $344.8 \pm 23.7$ & $735.8 \pm 58.5$ & 2 \\
+\bottomrule\end{tabular}
+\par\medskip
+\begin{tabular}{rrrrrrr}
+\toprule
+\multicolumn{7}{l}{\texttt{sine\_peak08}} \\
+$C$ & LiP-UCB & $m=0$ & $m=1$ & $m=2$ & $m=4$ & \shortstack{Selected\\$m$} \\
+\midrule
+0.0156 & $60.6 \pm 64.0$ & $94.8 \pm 119.9$ & $75.8 \pm 101.9$ & $61.0 \pm 69.3$ & $\mathbf{58.2 \pm 72.0}$ & 1 \\
+0.0312 & $64.8 \pm 68.5$ & $112.9 \pm 121.9$ & $70.4 \pm 95.0$ & $59.8 \pm 57.2$ & $\mathbf{55.0 \pm 59.2}$ & 4 \\
+0.0625 & $68.1 \pm 52.2$ & $136.8 \pm 141.6$ & $61.9 \pm 85.4$ & $51.7 \pm 52.1$ & $\mathbf{37.8 \pm 52.7}$ & 2 \\
+0.125 & $46.6 \pm 37.1$ & $125.2 \pm 89.0$ & $52.9 \pm 61.9$ & $\mathbf{38.9 \pm 40.8}$ & $43.7 \pm 59.5$ & 1 \\
+0.25 & $49.0 \pm 40.1$ & $130.3 \pm 63.4$ & $37.3 \pm 43.6$ & $\mathbf{35.3 \pm 29.5}$ & $42.0 \pm 29.4$ & 1 \\
+0.5 & $64.1 \pm 15.4$ & $163.7 \pm 53.4$ & $\mathbf{35.7 \pm 28.5}$ & $40.8 \pm 13.2$ & $66.8 \pm 10.1$ & 1 \\
+1 & $98.4 \pm 9.9$ & $198.7 \pm 36.1$ & $\mathbf{40.0 \pm 13.2}$ & $67.2 \pm 11.8$ & $120.9 \pm 13.3$ & 1 \\
+2 & $140.1 \pm 8.5$ & $240.3 \pm 39.3$ & $\mathbf{58.5 \pm 11.0}$ & $103.6 \pm 7.7$ & $190.9 \pm 17.3$ & 1 \\
+4 & $189.1 \pm 10.1$ & $309.9 \pm 30.2$ & $\mathbf{100.1 \pm 12.1}$ & $157.4 \pm 10.8$ & $300.8 \pm 22.8$ & 1 \\
+8 & $264.7 \pm 10.8$ & $373.7 \pm 11.3$ & $\mathbf{168.7 \pm 10.3}$ & $258.2 \pm 14.3$ & $475.0 \pm 28.3$ & 1 \\
+\bottomrule\end{tabular}
+\par\medskip
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/ablation42_multiscale_en.pdf}
+\caption{\textbf{Cumulative regret of multiscale and fixed-scale methods as the exploration coefficient varies.} All variants used $\beta_t=C\log(t+1)$, $T=10^4$, and $\sigma=0.1$. Curves show median cumulative regret $R_T$ over 40 evaluation runs, and bands show the IQR, not confidence intervals. The legend's $m$ identifies the fixed scale. Each diamond marks the $C$ with the smallest evaluation median on its curve; these display minima are distinct from coefficients or scales selected on tuning runs. Comparisons against the fixed scale selected on tuning runs use ratios of evaluation medians. Statistical significance is not inferred from the appearance of the curves.}
+\label{fig:ablation42-multiscale}
+\end{figure}
+
+\FloatBarrier
+\subsection{Recursive Tightening}
+
+We assessed recursive tightening by comparison with a variant that recomputes
+the upper bound from the active cells at each round, without retaining the
+pointwise minimum with past upper bounds. In 55 runs per method, each method
+selected its own observation points. The ratio of LiP-UCB's median cumulative
+regret to that of the variant without tightening was \(0.90\)--\(0.97\) on
+\texttt{sine} and approximately \(0.98\) on \texttt{triangle} (upper block of
+Table~\ref{tab:ablation42-recursion}).
+
+For each of the first 20 reference runs, we reconstructed an alternative upper
+bound from the same observations, without recursive tightening. The lower
+block reports diagnostics comparing this bound with the reference bound. The point selected
+by the reference method also maximized this alternative upper bound in only
+\(0.2\)--\(35\%\) of rounds. Among the maximizers of the alternative bound,
+the one nearest to the reference point had a true objective value
+\(0.3\)--\(0.7\) lower than that at the reference point. These diagnostics
+compare the next selections under a common history; they do not measure
+agreement between two methods run independently.
+
+The results supported the expectation of a small improvement in median
+cumulative regret, but did not support the expectation that tightening would
+rarely change the selected point. The same-history diagnostics and the independent-run regret comparisons
+measure different quantities. The diagnostics alone therefore do not determine
+the cumulative-regret difference. One possible explanation for the modest
+regret difference is that each variant adapts to the observations generated
+by its own selections.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Effects of recursive tightening on cumulative regret and upper bounds.} We used $\sigma=0.1$ and the default candidate grid for $T=3\times10^4$. The upper block compares LiP-UCB with tightening against a variant that reconstructs the bound from the active cells each round without tightening, using 55 runs per method. Each method selected its own observation points. Entries report mean $\pm$ sample standard deviation (denominator $n-1$) and $p_{95}$ of $R_T$; smaller values are better. Standard deviations describe variation across runs, not standard errors or confidence intervals. Boldface marks the smaller mean or $p_{95}$ in each condition, without implying significance. The text separately compares medians. The lower block reports medians of diagnostics over the first 20 reference runs, with both bounds computed from the same observations. Maximizer agreement is the fraction of rounds in which the reference point also maximizes the bound without tightening. Objective gap is the temporal mean of the objective value at the nearest such maximizer minus that at the reference point. Both diagnostics exclude the initial round.}
+\label{tab:ablation42-recursion}
+\par\smallskip\textbf{Comparison of cumulative regret}\par\smallskip
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+ & & \multicolumn{2}{c}{LiP-UCB (with tightening)} & \multicolumn{2}{c}{Without tightening} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Problem & $T$ & Mean $\pm$ SD & $p_{95}$ & Mean $\pm$ SD & $p_{95}$ \\
+\midrule
+\texttt{triangle\_peak08} & 1000 & $\mathbf{45.9 \pm 3.6}$ & $51.9$ & $46.5 \pm 3.3$ & $\mathbf{51.8}$ \\
+ & 3000 & $\mathbf{90.1 \pm 7.0}$ & $\mathbf{103.2}$ & $92.3 \pm 7.5$ & $106.2$ \\
+ & 10000 & $\mathbf{164.3 \pm 12.3}$ & $\mathbf{183.9}$ & $167.9 \pm 9.9$ & $184.6$ \\
+ & 30000 & $\mathbf{326.2 \pm 19.1}$ & $356.0$ & $330.4 \pm 16.7$ & $\mathbf{355.4}$ \\
+\texttt{sine\_peak08} & 1000 & $\mathbf{46.3 \pm 2.9}$ & $\mathbf{50.0}$ & $52.1 \pm 2.9$ & $56.4$ \\
+ & 3000 & $\mathbf{94.6 \pm 4.3}$ & $\mathbf{100.1}$ & $101.0 \pm 4.2$ & $109.1$ \\
+ & 10000 & $\mathbf{195.0 \pm 7.3}$ & $\mathbf{205.9}$ & $204.8 \pm 7.9$ & $218.3$ \\
+ & 30000 & $\mathbf{386.5 \pm 13.2}$ & $\mathbf{406.8}$ & $398.2 \pm 11.9$ & $415.4$ \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\textbf{Selection diagnostics under a common history}\par\smallskip
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llrr}
+\toprule
+Problem & $T$ & \shortstack{Maximizer\\agreement} & \shortstack{Objective\\gap} \\
+\midrule
+\texttt{triangle\_peak08} & 1000 & 0.056 & -0.377 \\
+ & 3000 & 0.019 & -0.520 \\
+ & 10000 & 0.006 & -0.638 \\
+ & 30000 & 0.002 & -0.674 \\
+\texttt{sine\_peak08} & 1000 & 0.345 & -0.265 \\
+ & 3000 & 0.120 & -0.499 \\
+ & 10000 & 0.036 & -0.597 \\
+ & 30000 & 0.013 & -0.681 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\section{Effects of the Finite Grid}
+\label{app:grid}
+
+The LiP-UCB implementation selects a point by maximizing its upper envelope
+\(\overline f_t\) over a finite grid \(\mathcal G\) (Corollary~\ref{cor:finite_grid_maximization}).
+Let
+\[
+e_t\triangleq\sup_{x\in\mathcal X}\overline f_t(x)-\overline f_t(x_{t+1})
+\]
+denote the envelope deficit of the selected point. The proof of the corollary
+(Appendix~\ref{app:finite_grid_maximization}) uses the grid only through the
+bound \(e_t\le\zeta\), where \(\zeta\triangleq L\rho(\mathcal G)\): because
+\(\overline f_t\) is \(L\)-Lipschitz, a grid maximizer loses at most
+\(L\rho(\mathcal G)\), and this loss is the per-round surplus
+in~\eqref{eq:inst_regret_grid}. The same analysis applies to other selection
+rules satisfying \(e_t\le\zeta\), such as the tolerance oracle below, provided
+that \(\zeta\le\varepsilon_M/4\) and the remaining assumptions of
+Corollary~\ref{cor:finite_grid_maximization} hold. We checked the error
+inequality on the experimental runs and examined cumulative regret \(R_T\)
+both within this guaranteed regime and at larger tolerances outside it.
+
+We used \texttt{triangle\_peak08}, whose maximizer is \(x^\star=0.3\), with
+\(T=10^4\), Gaussian noise of standard deviation \(\sigma=0.1\), and 120 runs
+per condition. We varied the grid coarseness index
+\(\chi\triangleq4L\rho(\mathcal G)/\varepsilon_M\) over
+\(0.5,1,2,4,8,16,32,64\). Here, \(\rho(\mathcal G)\) is the covering radius
+of Corollary~\ref{cor:finite_grid_maximization}, that is, the maximum distance
+from a point in the domain to its nearest grid point, and
+\(\varepsilon_M=2^{-M}\) is the finest retained dyadic width of
+Assumption~\ref{ass:scale_depth}. Condition~\eqref{eq:grid_compatibility} is
+equivalent to \(\chi\le1\). The default implementation grid corresponds to
+\(\chi=1/2\) (Remark~\ref{rem:grid_instantiation}).
+
+At each \(\chi\), we compared three maximization procedures---a regular grid,
+a shifted grid, and a tolerance oracle---with exact maximization of the
+envelope. The shifted grid randomly shifts the regular grid while retaining its
+spacing, then adds both domain endpoints. It therefore contains one more point
+than the regular grid. The tolerance oracle selects from the admissible set of
+points whose envelope values are within \(\zeta\) of the maximum. All three
+procedures share the error limit \(\zeta=L\rho(\mathcal G)\), but generate
+different selected points and observation histories. Below, a \emph{ratio to
+exact maximization} divides a procedure's median cumulative regret by the
+median under exact maximization.
+
+We measured \(e_t\) using the envelope \(\overline f_t\) obtained from each
+run's own observation history. The inequality \(e_t\le\zeta\) held at every
+audited round of every run (Table~\ref{tab:oracle-merged}). Excluding the
+initial round, we audited every round for the oracle and every tenth round
+for the two grid procedures. The mean normalized error \(e_t/\zeta\) was
+approximately \(0.6\) for the oracle, \(0.76\)--\(0.96\) for the regular grid,
+and \(0.81\)--\(0.99\) for the shifted grid. Thus, a shared error limit did not
+produce equal realized maximization errors.
+
+At the default grid coarseness (\(\chi=1/2\)), the ratios to exact
+maximization were \(1.005\) for the shifted grid and \(1.003\) for the oracle.
+Neither comparison detected a difference in median regret. The regular grid,
+however, had a ratio of \(0.939\), significantly below \(1\)
+(Figure~\ref{fig:oracle}(a) and Table~\ref{tab:oracle-merged}). The
+corresponding advantage was absent for the shifted grid. Alignment of the
+regular grid with dyadic partition points may contribute to the advantage, but
+the grid sizes also differ; this comparison does not identify the cause.
+
+With coarser grids, cumulative regret changed differently across maximization
+procedures. At \(\chi=4\), the ratios to exact maximization exceeded \(1\)
+significantly for both the shifted grid and the oracle. The oracle's ratio
+continued to increase, reaching \(2.89\) at \(\chi=64\). Smaller mean
+normalized maximization error did not consistently correspond to smaller
+cumulative regret. At \(\chi=64\), for example, the mean errors were \(0.59\),
+\(0.96\), and \(0.99\) for the oracle, regular grid, and shifted grid,
+respectively, whereas the median regret ratios were \(2.89\), \(3.03\), and
+\(1.74\). Mean error alone therefore does not explain the ordering of
+cumulative regret. We did not isolate the effects of where or when
+maximization errors occurred.
+
+Figure~\ref{fig:oracle}(b) relates the tolerance to the fraction of audited
+rounds in which the admissible set contained the true maximizer. The set
+necessarily contains an envelope maximizer, but need not contain the objective
+maximizer \(x^\star\). For each oracle run, we computed the fraction of
+audited rounds for which \(x^\star\) was admissible. At \(\chi=1/2\), the
+median fraction across 120 runs was approximately \(0.12\); the corresponding
+median for the regular-grid runs was approximately \(0.09\). Satisfying the
+tolerance condition therefore does not imply that the true maximizer is
+available for selection. These comparisons describe performance differences
+between maximization procedures; they do not test the cumulative-regret bound
+for approximate maximization.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/oracle_gradation_camera_en.pdf}
+\caption{\textbf{Effects of the maximization procedure and tolerance on cumulative regret and the admissible set.} We used \texttt{triangle\_peak08}, $T=10^4$, Gaussian noise with $\sigma=0.1$, and 120 runs per condition. (a) Median cumulative regret $R_T$ and IQR for each procedure. The horizontal line and band for exact maximization provide the same baseline at all tolerances. (b) For each oracle run, we computed the fraction of audited rounds in which $x^\star$ belonged to the admissible set $\{x:\overline f_t(x)\ge\sup_u\overline f_t(u)-\zeta\}$. The curve and band show the median and IQR of these fractions across 120 runs. The initial round was excluded. Bands in both panels describe variation across runs, not confidence intervals. Comparisons of medians against exact maximization use the 95\% confidence intervals for ratios in Table~\ref{tab:oracle-merged}.}
+\label{fig:oracle}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Normalized maximization error and cumulative regret.} We used \texttt{triangle\_peak08}, $T=10^4$, $\sigma=0.1$, and $n=120$ runs per row. The coarseness index is $\chi=4L\rho(\mathcal G)/\varepsilon_M$; the default grid has $\chi=1/2$. At each $\chi$, the three procedures share the error \emph{limit} $\zeta=L\rho(\mathcal G)$, not the realized error, selection distribution, or observation history. The realized error is $e_t=\sup_x\overline f_t(x)-\overline f_t(x_{t+1})$. Mean $e_t/\zeta$ first averages over audited rounds within each run and then over 120 runs. The inequality $e_t\le\zeta$ held at all $11{,}519{,}040$ audited rounds across all runs (maximum $e_t/\zeta=1.000$; zero violations). Excluding the initial round, the oracle was audited every round and the grid procedures every tenth round. The shifted grid retains both endpoints and has one more point than the regular grid. Regret entries are medians and IQRs across 120 runs. Ratios divide each procedure's median by the exact-maximization median. The 95\% confidence intervals use the percentile bootstrap with runs paired by seed. An asterisk means that the unrounded interval excludes $1$; no correction for multiple comparisons was applied. Ratios describe performance and do not test the cumulative-regret bound for approximate maximization.}
+\label{tab:oracle-merged}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{rrlrll}
+\toprule
+ & & & Normalized error & \multicolumn{2}{c}{Cumulative regret} \\
+\cmidrule(lr){4-4}\cmidrule(lr){5-6}
+$\chi$ & $\zeta$ & Procedure & Mean $e_t/\zeta$ & Median [IQR] & \shortstack{Ratio to exact\\{}[95\% CI]} \\
+\midrule
+\multicolumn{3}{l}{Exact maximization} & $0$ & 174.1 [167.1, 179.9] & --- \\
+\midrule
+$0.5$ & $0.00049$ & Regular grid & 0.760 & 163.5 [156.4, 168.1] & 0.939\,$^{*}$ [0.92, 0.95] \\
+ &  & Shifted grid & 0.812 & 175.0 [167.3, 181.5] & 1.005 [0.99, 1.01] \\
+ &  & Tolerance oracle & 0.619 & 174.6 [167.3, 182.8] & 1.003 [0.99, 1.01] \\
+\addlinespace
+$1$ & $0.00098$ & Regular grid & 0.789 & 159.5 [152.7, 166.3] & 0.916\,$^{*}$ [0.90, 0.93] \\
+ &  & Shifted grid & 0.857 & 173.6 [166.8, 180.7] & 0.997 [0.98, 1.01] \\
+ &  & Tolerance oracle & 0.641 & 176.3 [169.7, 182.8] & 1.013 [1.00, 1.03] \\
+\addlinespace
+$2$ & $0.00195$ & Regular grid & 0.815 & 164.3 [156.7, 171.9] & 0.943\,$^{*}$ [0.92, 0.96] \\
+ &  & Shifted grid & 0.888 & 174.3 [168.0, 185.2] & 1.001 [0.98, 1.02] \\
+ &  & Tolerance oracle & 0.652 & 177.4 [171.2, 183.9] & 1.019\,$^{*}$ [1.00, 1.04] \\
+\addlinespace
+$4$ & $0.00391$ & Regular grid & 0.839 & 159.7 [155.1, 166.0] & 0.917\,$^{*}$ [0.90, 0.93] \\
+ &  & Shifted grid & 0.916 & 186.8 [177.2, 191.9] & 1.073\,$^{*}$ [1.05, 1.09] \\
+ &  & Tolerance oracle & 0.648 & 188.0 [177.9, 196.0] & 1.079\,$^{*}$ [1.06, 1.09] \\
+\addlinespace
+$8$ & $0.00781$ & Regular grid & 0.809 & 151.3 [145.2, 158.8] & 0.869\,$^{*}$ [0.85, 0.88] \\
+ &  & Shifted grid & 0.954 & 175.7 [152.8, 196.0] & 1.009 [0.96, 1.07] \\
+ &  & Tolerance oracle & 0.623 & 213.0 [204.8, 221.0] & 1.223\,$^{*}$ [1.20, 1.24] \\
+\addlinespace
+$16$ & $0.01562$ & Regular grid & 0.803 & 205.6 [200.7, 210.5] & 1.181\,$^{*}$ [1.17, 1.19] \\
+ &  & Shifted grid & 0.976 & 157.8 [114.6, 204.9] & 0.906 [0.78, 1.00] \\
+ &  & Tolerance oracle & 0.603 & 253.9 [245.2, 262.2] & 1.458\,$^{*}$ [1.43, 1.48] \\
+\addlinespace
+$32$ & $0.03125$ & Regular grid & 0.918 & 165.7 [162.8, 168.3] & 0.952\,$^{*}$ [0.94, 0.96] \\
+ &  & Shifted grid & 0.984 & 186.2 [99.9, 279.2] & 1.069 [0.82, 1.26] \\
+ &  & Tolerance oracle & 0.604 & 335.8 [327.1, 346.2] & 1.928\,$^{*}$ [1.91, 1.96] \\
+\addlinespace
+$64$ & $0.06250$ & Regular grid & 0.958 & 527.9 [525.1, 530.4] & 3.031\,$^{*}$ [3.00, 3.06] \\
+ &  & Shifted grid & 0.987 & 302.7 [125.9, 483.9] & 1.739\,$^{*}$ [1.23, 2.09] \\
+ &  & Tolerance oracle & 0.593 & 502.5 [495.5, 513.5] & 2.886\,$^{*}$ [2.85, 2.92] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\end{document}

@@ -1,0 +1,3765 @@
+\documentclass[10pt]{article}
+% \usepackage{tmlr}
+\usepackage[preprint]{tmlr}
+
+% Japanese typesetting
+\usepackage{luatexja-fontspec}
+\setmainjfont{Harano Aji Mincho}
+\setsansjfont{Harano Aji Gothic}
+
+% Algorithms and pseudocode
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Figures and tables
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{placeins}
+\usepackage{rotating}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Mathematics
+\usepackage{amsmath,amssymb,amsfonts,amsthm,bm}
+\usepackage{mathtools}
+\usepackage{bbm}
+
+% Other utilities
+\usepackage{microtype}
+\usepackage{enumerate}
+\usepackage{color}
+
+\usepackage[colorlinks,citecolor=blue,urlcolor=blue,linkcolor=blue,linktocpage=true]{hyperref}
+\hypersetup{
+  pdftitle={Lipschitz伝播を用いたLipschitzバンディットの累積リグレット解析},
+  pdfauthor={Yusuke Ozaki and Chong Liu},
+  pdfsubject={Japanese reference manuscript}
+}
+
+% Citations
+\usepackage{natbib}
+\bibliographystyle{plainnat}
+\renewcommand{\bibsection}{\subsubsection*{参考文献}}
+
+% Theorem environments
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{補題}
+\newtheorem{definition}[theorem]{定義}
+\newtheorem{remark}[theorem]{注意}
+\newtheorem{conjecture}[theorem]{予想}
+\newtheorem{assumption}[theorem]{仮定}
+\newtheorem{observation}[theorem]{観察}
+\newtheorem{fact}[theorem]{事実}
+\newtheorem{corollary}[theorem]{系}
+\newtheorem{proposition}[theorem]{命題}
+\newtheorem{claim}[theorem]{主張}
+\newtheorem{example}[theorem]{例}
+\renewcommand{\proofname}{証明}
+\renewcommand{\abstractname}{概要}
+\renewenvironment{abstract}{\vskip.075in\centerline{\large\bf\sffamily 概要}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
+\renewcommand{\figurename}{図}
+\renewcommand{\tablename}{表}
+\floatname{algorithm}{アルゴリズム}
+\algrenewcommand\algorithmicrequire{\textbf{入力:}}
+\algrenewcommand\algorithmicensure{\textbf{出力:}}
+\algrenewcommand\algorithmicfor{\textbf{反復}}
+\algrenewcommand\algorithmicdo{\textbf{について}}
+\algrenewcommand\algorithmicif{\textbf{条件分岐}}
+\algrenewcommand\algorithmicthen{\textbf{ならば}}
+\algrenewcommand\algorithmicelse{\textbf{それ以外}}
+\algrenewcommand\algorithmicend{\textbf{終了}}
+
+% Operators
+\newcommand{\argmin}{\mathop{\mathrm{argmin}}}
+\newcommand{\argmax}{\mathop{\mathrm{argmax}}}
+\newcommand{\minimize}{\mathop{\mathrm{minimize}}}
+\newcommand{\st}{\mathop{\mathrm{subject\,\,to}}}
+
+% Footnote symbols
+\makeatletter
+\newcommand{\printfnsymbol}[1]{%
+  \textsuperscript{\@fnsymbol{#1}}%
+}
+\makeatother
+
+% Blackboard symbols
+\def\R{\mathbb{R}}
+\def\E{\mathbb{E}}
+\def\P{\mathbb{P}}
+\def\1{\mathbbm{1}}
+
+% Statistical and linear-algebra notation
+\def\Dis{\mathrm{Dis}}
+\def\kl{\mathrm{KL}}
+\def\Cov{\mathrm{Cov}}
+\def\Var{\mathrm{Var}}
+\def\half{\frac{1}{2}}
+\def\th{\mathrm{th}}
+\def\tr{\mathrm{tr}}
+\def\df{\mathrm{df}}
+\def\dim{\mathrm{dim}}
+\def\col{\mathrm{col}}
+\def\row{\mathrm{row}}
+\def\nul{\mathrm{null}}
+\def\rank{\mathrm{rank}}
+\def\nuli{\mathrm{nullity}}
+\def\spa{\mathrm{span}}
+\def\sign{\mathrm{sign}}
+\def\supp{\mathrm{supp}}
+\def\diag{\mathrm{diag}}
+\def\aff{\mathrm{aff}}
+\def\conv{\mathrm{conv}}
+
+% Hat and tilde notation
+\def\hy{\hat{y}}
+\def\ty{\tilde{y}}
+\def\hbeta{\hat{\beta}}
+\def\tbeta{\tilde{\beta}}
+\def\htheta{\hat{\Theta}}
+\def\halpha{\hat{\alpha}}
+\def\btheta{\boldsymbol{\theta}}
+\def\hf{\hat{f}}
+\def\hmu{\hat{\mu}}
+\def\hlambda{{\hat{\lambda}}}
+\def\heta{{\hat{\eta}}}
+\def\hR{{\widehat{R}}}
+
+% Calligraphic notation
+\def\cA{\mathcal{A}}
+\def\cB{\mathcal{B}}
+\def\cC{\mathcal{C}}
+\def\cD{\mathcal{D}}
+\def\cE{\mathcal{E}}
+\def\cF{\mathcal{F}}
+\def\cG{\mathcal{G}}
+\def\cH{\mathcal{H}}
+\def\cI{\mathcal{I}}
+\def\cJ{\mathcal{J}}
+\def\cK{\mathcal{K}}
+\def\cL{\mathcal{L}}
+\def\cM{\mathcal{M}}
+\def\cN{\mathcal{N}}
+\def\cO{\mathcal{O}}
+\def\cP{\mathcal{P}}
+\def\cQ{\mathcal{Q}}
+\def\cR{\mathcal{R}}
+\def\cS{\mathcal{S}}
+\def\cT{\mathcal{T}}
+\def\cU{\mathcal{U}}
+\def\cV{\mathcal{V}}
+\def\cW{\mathcal{W}}
+\def\cX{\mathcal{X}}
+\def\cY{\mathcal{Y}}
+\def\cZ{\mathcal{Z}}
+
+% Additional macros
+\newcommand{\swap}[3][-]{#3#1#2}
+
+\title{Lipschitz伝播を用いたLipschitzバンディットの\\
+累積リグレット解析}
+
+\author{Yusuke Ozaki \email inq31294@kwansei.ac.jp\\
+\addr 関西学院大学\\
+理化学研究所 生命機能科学研究センター\\
+科学のための高度汎用知能プログラム（AGIS）
+\AND
+\name Chong Liu \email cliu24@albany.edu\\
+\addr ニューヨーク州立大学オールバニ校
+}
+
+\begin{document}
+\raggedbottom
+\maketitle
+
+\begin{abstract}
+Lipschitzバンディットは、連続行動空間上で未知の報酬関数を逐次的に最適化する問題である。
+Lipschitz連続性の下では、各観測値から、未観測点の関数値に対する錐状の上界が得られる。
+Piyavskii--Shubert（PS）型手法は、これらの上界の下側包絡線を最大化する点を順に評価する、Lipschitz性から自然に導かれる楽観的最適化法である。
+本論文では、元の入力空間における累積リグレット解析と、近傍観測を用いて不確実性を低減する信頼上界とを組み合わせたPS型の枠組みを構成する。
+\(R_T\)を\(T\)ラウンドにわたる累積リグレット、\(L\)をLipschitz定数、\(d\)を入力次元とする。
+ノイズなし設定では、瞬時リグレットに対する最近傍上界と、layer-cake表現および\(d\)次元充填数を用いる統一的な幾何学的計算を組み合わせる。
+この単一の計算から、\(d=1\)では\(O(L\log T)\)、\(d\ge2\)では\(O_d\!\left(LT^{(d-1)/d}\right)\)の累積リグレット上界を得る。
+ノイズあり設定では、\(\sigma\)を条件付きsub-Gaussianノイズパラメータとし、Lipschitz伝播上側信頼限界（LiP-UCB）を導入する。
+LiP-UCBは、セル単位の信頼区間をLipschitz連続性によって入力空間全体へ伝播させ、得られた上側包絡線を時間とともに単調に狭める。
+したがって、同一点を繰り返し観測しなくても、近傍セルの観測からその点の不確実性を低減できる。
+時間一様な信頼事象と局所的な幅の近傍--遠方分解を用いることで、任意の\(\delta\in(0,1)\)に対し、少なくとも\(1-\delta\)の確率で\(R_T=\widetilde O_d\!\left(LT^{(d-1)/d}+(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right)\)が成立することを示す。
+ここで、\(\widetilde O_d\)は、\(T\)、\(1/\delta\)、有限スケール族の大きさ、\(1/L\)への対数的依存性と、\(d\)および固定された被覆正則性定数のみに依存する定数を省略する。
+\(d\)、\(L\)、\(\sigma>0\)を固定すると統計項が漸近的に支配的となり、そのホライズン指数は対数因子を除いて既知のminimax指数\((d+1)/(d+2)\)と一致する。
+本研究は、metric banditで確立されている統計と幾何の結合を、観測から得られる信頼区間をLipschitz錐として入力空間全体へ伝播し、その下側包絡線を直接最大化するPS型構造のなかで具体化する。
+これにより、PS型Lipschitz大域最適化と確率的continuous-armed banditの間に、元の入力空間の幾何を保った直接的な解析上の接続を与える。
+\end{abstract}
+
+
+\long\def\RegretComparisonTable{%
+\begin{table*}[t]
+\centering
+% \caption{Comparison of regret upper and lower bounds across problem settings.
+% Here, \(d\) denotes the input dimension.
+% In the last column, \(d'\) denotes a generic intrinsic-dimension パラメータ used in the cited metric-space results, although its precise notion differs across papers.
+\caption{
+各問題設定におけるリグレットの上界と下界の比較。
+ここで、\(d\)は入力次元を表す。
+最終列の\(d'\)は、引用した距離空間上の結果で用いられる内在次元パラメータを表し、その定義は論文ごとに異なる。
+\citet{gokcesu2024ps_aaai}の上界では、\(\alpha\)はH\"older正則性指数を表し、\(0<\alpha\leq 1\)である。
+\citet{gokcesu2024ps_aaai}に帰属させた\(d>1\)のノイズありrateは、同論文の定理6におけるノイズなし指数\(\alpha/d\)に定理7を適用して得られるものであり、独立した多次元ノイズあり定理として明記されたものではない。
+同論文のノイズあり上界は、i.i.d.\ Gaussianノイズ下での反復平均を仮定しており、\(d'\)列の距離バンディット上界と同様に期待リグレット上界である。
+\citet{pmlr-v130-singh21a}の下界も期待リグレットに関するものである一方、本研究のノイズあり上界は少なくとも\(1-\delta\)の確率で成立する。
+同論文のノイズなし下界は定理~4と注~6に基づき、特に\(d=1\)の\(\Omega(\log T)\)は定理~4の\(t^{-1}\) simple-regret下界を注~6の関係により総和して得られる。ノイズあり下界は同論文の定理~9に基づく。
+本研究のノイズありの欄では、正のノイズを固定した場合における\(T\)への主要な依存性を示す。
+一般の高確率上界には、これに加えて幾何項\(\tilde O_d\!\left(LT^{(d-1)/d}\right)\)が含まれる。
+}
+\label{tab:regret_comparison_combined}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{5pt}
+\small
+
+\newcommand{\RegCellUpper}[1]{%
+  \parbox[c][24mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\RegCellLower}[1]{%
+  \parbox[c][14mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\RegCellLowerTall}[1]{%
+  \parbox[c][18mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\OneLineAuthor}[1]{%
+  \mbox{\scriptsize ##1}%
+}
+
+\begin{tabularx}{\textwidth}{
+>{\centering\arraybackslash}m{1.6cm}
+>{\centering\arraybackslash}m{2.2cm}
+>{\centering\arraybackslash}X
+>{\centering\arraybackslash}X
+>{\centering\arraybackslash}X
+}
+\toprule
+\textbf{境界} & \textbf{ノイズ設定} & \boldmath\(d=1\) & \boldmath\(d>1\) & \boldmath\(d'\) \\
+\midrule
+
+\multirow{2}{*}{上界}
+& ノイズなし
+&
+\RegCellUpper{
+\(O(\log T)\)\\
+% \citep{gokcesu2024ps_aaai}
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(O(L\log T)\)\\
+{\footnotesize （本研究）}
+}
+&
+\RegCellUpper{
+\(O\!\left(T^{1-\alpha/d}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(O_d\!\left(L\,T^{(d-1)/d}\right)\)\\
+{\footnotesize （本研究）}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+& ノイズあり
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{1+\alpha}{1+2\alpha}}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(\tilde O\!\left(T^{2/3}\right)\)\\
+{\footnotesize （本研究）}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d+\alpha}{d+2\alpha}}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(\tilde O\!\left(T^{\frac{d+1}{d+2}}\right)\)\\
+{\footnotesize （本研究）}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+\addlinespace[1.5mm]
+\midrule
+\addlinespace[1.0mm]
+
+\multirow{2}{*}{下界}
+& ノイズなし
+&
+\RegCellLower{
+\(\Omega(\log T)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
+}
+&
+\RegCellLower{
+\(\Omega\!\left(T^{(d-1)/d}\right)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
+}
+&
+\RegCellLower{
+---
+}
+\\
+
+& ノイズあり
+&
+\RegCellLower{
+\(\Omega\!\left(T^{2/3}\right)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
+}
+&
+\RegCellLower{
+\(\Omega\!\left(T^{\frac{d+1}{d+2}}\right)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
+}
+&
+\RegCellLowerTall{
+\(\Omega\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+}
+
+\RegretComparisonTable
+
+\section{序論}
+\label{sec:intro}
+
+Lipschitzバンディットは、連続行動空間上で未知の平均報酬関数を逐次的に最適化する問題である。各ラウンド\(t=1,\ldots,T\)で、学習者は行動\(x_t\in\mathcal X\)を選び、ノイズを含む報酬\(Y_t=f(x_t)+\eta_t\)を観測する。ここで、\(\mathcal X\)は行動空間、\(f\)は平均報酬関数、\(\eta_t\)は観測ノイズである。平均報酬関数はユークリッドノルムについて\(L\)-Lipschitzであり、\(|f(x)-f(x')|\le L\|x-x'\|\)を満たす。\(x^\star\)を\(\mathcal X\)上の\(f\)の最大化点の一つとする。性能は累積リグレット
+\[
+R_T=\sum_{t=1}^T\{f(x^\star)-f(x_t)\}
+\]
+で測る。関連する応用には、連続ハイパーパラメータ最適化~\citep{wang2020practical_lipschitz,feng-arxiv23-blie}、連続空間における計画・制御~\citep{weinstein2012bandit_planning,mao-neurips20-polyhoot}、価格設定~\citep{kleinberg2003demand_curve}がある。
+
+Lipschitz条件を直接利用する代表的な方法が、Piyavskii--Shubert（PS）型最適化である。ノイズなし設定では、観測値\(f(x_i)\)から錐状の上界\(f(x)\le f(x_i)+L\|x-x_i\|\)が得られ、PS型手法はこれらの上界の下側包絡線の最大点を順に評価する。しかし、観測にノイズが含まれると、単一の観測値は平均報酬の有効な上界になるとは限らない。そこで課題は、PS型の錐状包絡線最大化を保ったまま、近傍の観測で統計的不確実性を減らし、しかも元の\(d\)次元入力空間で累積リグレットを保証することである。この課題を解決できれば、同一点を反復評価せずに観測を空間的に共有できる。さらに、決定論的なPS型大域最適化と確率的な連続腕バンディットを、同一の幾何学的構造の下で扱える。
+
+この課題には、解くべき部分問題が二つある。第一は、PS型包絡線最大化の累積リグレットを、一次元経路へ帰着せずに、元の\(d\)次元空間で直接数えることである。第二は、上側包絡線を高確率で有効に保ちつつ、ノイズ下で得た信頼区間をLipschitz条件によって近傍へ伝播することである。距離バンディットとX-armedバンディットは統計的不確実性と距離空間の幾何を組み合わせるが、行動は主に被覆や木構造によって選ぶ~\citep{kleinberg2008metric,bubeck2011xarmed,kleinberg2019metric}。PS型手法については、\citet{bouttier2020ps}が多変量設定の評価複雑度を解析している。\citet{gokcesu2024ps_aaai}は累積リグレットを扱うが、多次元解析を一次元経路へ帰着し、ノイズ下では各クエリ点で固定回数の反復観測を平均する。したがって、二つの部分問題を単一のPS型枠組みで同時に扱った研究はまだない。
+
+本論文では、二つの部分問題を解く方法として、PS型の錐状包絡線最大化を保つLipschitz伝播上側信頼限界（LiP-UCB）を導入する。LiP-UCBは、局所領域に蓄積された観測から時間一様な信頼区間を計算し、その上端をLipschitz錐として入力空間全体へ伝播する。さらに、これらの錐の下側包絡線を時間とともに狭め、その最大点を次のクエリとして選ぶ。この構成では、ある点を再観測しなくても、その近傍で後から得た観測がその点の上界を狭める。理論解析では、\(L\)が既知であること、ノイズあり設定ではsub-Gaussianパラメータ\(\sigma\)も既知であること、および包絡線を厳密に大域最大化することを仮定する。完全な複数スケール仮定は節~\ref{sec:noisy_algorithm}で述べる。
+
+\noindent\textbf{アプローチと貢献.} ノイズなし設定では、瞬時リグレットの最近傍上界をlayer-cake表現と\(d\)次元充填数に結び付ける。ノイズあり設定では、時間一様な信頼事象の上で、伝播後の区間幅を近傍項と遠方項に分解する。本論文の貢献は次の三つである。
+\begin{itemize}
+\item \textbf{ノイズ観測に対する新しいPS型アルゴリズム（LiP-UCB）.}
+LiP-UCBは、観測を複数スケールのセルに集約し、セル単位で時間一様な信頼区間を構成する。その上端をLipschitz錐として入力空間全体へ伝播し、これらの錐の下側包絡線を再帰的に狭め、毎ラウンドその包絡線の最大点をクエリする。
+各クエリ点を反復評価するノイズありPS型手法と異なり、LiP-UCBは近傍の観測を空間的に共有する。
+階層的分割に基づく手法と異なり、LiP-UCBは元の\(d\)次元空間上で直接定義した単一の錐状包絡線を最大化してクエリを選ぶ。
+\item \textbf{元の\(d\)次元空間におけるノイズなし解析.} 単一の幾何学的計算から、\(d=1\)では\(R_T=O(L\log T)\)、\(d\ge2\)では\(R_T=O_d\!\left(LT^{(d-1)/d}\right)\)を導く。
+\item \textbf{LiP-UCBの高確率リグレット保証.} 任意の\(\delta\in(0,1)\)に対し、少なくとも\(1-\delta\)の確率で
+\[
+R_T=\widetilde O_d\!\left(LT^{(d-1)/d}+(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right)
+\]
+が成り立つことを示す。\(d\)、\(L\)、\(\sigma>0\)を固定すると、統計項のホライズン指数は、対数因子を除いて既知のminimax指数\((d+1)/(d+2)\)と一致する。
+\end{itemize}
+
+\noindent\textbf{証明上の技術的新規性.}
+ノイズなし解析は、PS型手法について既知の最近傍型1ステップ上界から出発するが、その累積の仕方が既存解析と異なる。既存の多次元累積リグレット解析は、入力空間を一次元経路へ帰着する。本研究では、各ラウンドの瞬時リグレットを最近傍距離で抑え、この距離が閾値\(r\)以上となるラウンドの数を元の\(d\)次元空間の充填数で数える。この裾計数をlayer-cake表現で積分すると、\(d=1\)の対数率と\(d\ge2\)のべき率が単一の幾何学的計算から得られる。ノイズあり解析では、ホライズンから定めた同一回数だけ各クエリを反復してノイズなしの場合へ還元する方法をとらない。代わりに、時間一様な良事象の上で、再帰的に狭められる伝播包絡線の幅によって瞬時リグレットを制御する。各二進幅スケールでは、遠方ラウンドを充填数に割り当て、近傍ラウンドを、局所信頼半径がそのスケールまで縮むのに必要な訪問回数に割り当てる。この幅に基づく近傍--遠方分解は、元の\(d\)次元幾何と統計的不確実性を一つの計数議論に結合する。この計数から、\(L\)、\(d\)、\(\sigma\)への依存性を明示した累積リグレットの高確率上界を得る。
+
+\section{関連研究}
+\label{sec:related_work}
+
+\noindent\textbf{連続腕バンディットとLipschitzバンディット.}
+連続腕バンディット（距離バンディット）は、距離構造を利用して無限個の腕上で確率的最適化を行う。そのリグレット解析は、被覆数や充填数の増大度などの幾何学的複雑度尺度を用いる
+\citep{kleinberg2004continuum,auer2007continuous,kleinberg2008metric,kleinberg2019metric}。
+X-armed/HOOの枠組みは、階層的分割と被覆議論によって楽観性を実現する
+\citep{bubeck2011xarmed}。
+これらの手法は、局所的な信頼幅を被覆または階層的分割の幾何と組み合わせて、探索する領域を選ぶ。
+関連する階層的楽観的最適化手法には、SOO、DOO、StoSOO、HCT、POO、PCTがある
+\citep{munos2011optimistic,valko2013stoso,azar2014hct,grill2015poo,shang2019general_parallel_optimization}。
+近年の拡張には、量子加速、幾何を考慮した腕空間設計、および動的リグレット保証を伴う非定常Lipschitz報酬への拡張がある
+\citep{yi2025quantum_lipschitz,zhu2025optimal_space,nguyen2025nonstationary_lipschitz}。
+
+\noindent\textbf{PSとLipschitz大域最適化.}
+Piyavskii--Shubert（PS）は、Lipschitz大域最適化に対する古典的な包絡線ベースの手法である
+\citep{piyavskii1972absolute_extremum,shubert1972sequential}。
+PSには多変量拡張や分枝限定型の拡張（例えば\citep{vanderbei1999}）があり、収束性と評価複雑度に関する研究も多い
+\citep{torn1989global,jones1993direct}。
+\citet{bouttier2020ps}は、元の多次元入力空間で劣最適層（suboptimal layer）の充填数を数え、所定の最適化精度への到達またはその認証に必要な評価回数を解析する。同論文は、決定論的な観測摂動と代理関数の近似最大化に対する頑健性も扱う。ただし、その主目的は単純リグレットまたは認証精度に対する評価複雑度であり、確率的な逐次観測下の累積リグレットではない。
+\citet{gokcesu2024ps_aaai}は、PS型手法とその変種の累積リグレットを解析する。同論文の多次元解析~\citep[定理~6]{gokcesu2024ps_aaai}は、超立方体の中心を結ぶ一次元経路へ問題を帰着する。ノイズあり解析では、ホライズンから定めた同一回数だけ各クエリを反復し、その経験平均をノイズなし評価の代わりに用いて、i.i.d. Gaussianノイズ下の期待累積リグレットを導く。したがって同論文は、元の多次元入力空間における累積リグレットの直接計数も、近傍観測を空間的に共有する高確率解析も扱っていない。
+同論文の期待値保証と本研究の高確率保証の違い、および経験平均に基づく候補更新列の安定性は、付録~\ref{app:comparison_repeated_sampling_ps}で検討する。図~\ref{fig:gg_plugin_fixation_four_frames}には、有限標本での更新過程を示す。
+
+\noindent\textbf{Bayesian最適化とLipschitz性に基づく楽観性.}
+Bayesian最適化（BO）\citep{frazier2018tutorial}は通常、確率的代理モデル（例えばGaussian過程\citep{williams2006gaussian}）で目的関数をモデル化する。
+そのリグレット解析は、既知の大域Lipschitz定数ではなく、kernelによって定まる滑らかさの尺度と複雑度の尺度を用いる（例えばGP-UCBの解析\citep{srinivas2010gpucb}）。
+これに対し、Lipschitz最適化とLipschitzバンディットは、入力空間上の距離と、目的関数または平均報酬のLipschitz連続性を仮定し、kernelや事後分布モデルを必要としない。
+本研究はLipschitzバンディットの定式化を用いる。
+本研究は、BOとLipschitz制約を組み合わせて楽観的上界を狭めるhybrid手法とも関連する
+\citep{srinivas2010gpucb,ahmed2020lbo}。
+
+\noindent\textbf{本研究の位置づけ.}
+本研究は、連続腕バンディットと距離バンディットで用いられる累積リグレット基準の下で、PS型Lipschitz大域最適化を研究する。
+信頼幅と距離空間の幾何を結合する点は連続腕バンディットと共通であり、この一般原理そのものは本研究の新規性ではない。HOOなどの手法は、木構造の分割内のセルを選択する。これに対し本研究は、Lipschitz錐の下側包絡線を元の入力空間で直接最大化するPS型構造を保つ。
+ノイズなし解析では、既知の最近傍型1ステップ上界を、元の\(d\)次元空間における裾計数、充填上界、layer-cake表現と組み合わせて、累積リグレットの上界を得る。これにより、一次元経路への帰着を用いずに、\citet{bouttier2020ps}の多次元充填数の観点と\citet{gokcesu2024ps_aaai}の累積リグレットという目的を結び付ける。
+ノイズあり解析では、時間一様な信頼区間をLipschitz錐として伝播し、再帰的に狭められる包絡線の幅を二進的な近傍--遠方分解で数える。これにより、各クエリに同一回数の反復観測を課すことなく、近傍観測による幅の縮小を高確率の累積リグレット上界へ変換する。この意味で、本研究の解析は、PS型大域最適化を、連続腕バンディットとX-armedバンディットに共通する統計的・幾何学的計数の観点へ結び付ける
+\citep{kleinberg2004continuum,auer2007continuous,bubeck2011xarmed}。
+表~\ref{tab:regret_comparison_combined}は、関連研究と本研究のリグレット上界・下界を問題設定ごとに比較する。
+
+\section{準備}
+\label{sec:preliminaries}
+
+\subsection{問題設定}
+\label{sec:problem_setting}
+
+整数\(n\ge1\)に対して\([n]\triangleq\{1,\dots,n\}\)と書く。
+意思決定領域を超立方体\(\mathcal X \triangleq [0,1]^d \subset \mathbb R^d\)とし、次元\(d\ge 1\)は整数とする。
+\(x\in\mathbb R^d\)に対し、\(\|x\|\equiv\|x\|_2\triangleq\bigl(\sum_{j=1}^d x_j^2\bigr)^{1/2}\)とする。
+\(\log\)は自然対数、\(\log_2\)は底を2とする対数を表す。
+ブラックボックス目的関数\(f:\mathcal X\to[0,1]\)の大域最大値\(f^\star\triangleq\max_{x\in\mathcal X} f(x)\)を求める問題を考える。
+\(f\)は非線形かつ非凸でもよく、勾配が利用できなくてもよい。
+最大化点の一つを\(x^\star\in\arg\max_{x\in\mathcal X}f(x)\)と書き、\(f(x^\star)=f^\star\)とする。下の仮定~\ref{asm:lipschitz}の下で\(f\)はコンパクト集合\(\mathcal X\)上で連続なので、最大化点は存在する。
+\(\mathcal X=[0,1]^d\)と\(f(\mathcal X)\subseteq[0,1]\)は、辺長と報酬範囲を正規化した選択である。他の有界な直方体と報酬区間は、再スケーリングで扱える。
+再スケーリングの後では、Lipschitz定数\(L\)が1より小さくなりうる。ノイズあり設定の複数スケール解析は、このとき生じる粗いスケールも扱う（仮定~\ref{ass:scale_depth}、および付録~\ref{app:near_term_bound}の補題~\ref{lem:near_term_bound_local_threshold}）。
+
+\begin{assumption}[Lipschitz連続性]
+\label{asm:lipschitz}
+既知の定数\(L>0\)が存在し、\(f\)は\(\|\cdot\|\)に関して\(\mathcal X\)上で\(L\)-Lipschitz連続である。すなわち、
+\[
+|f(x)-f(y)| \le L\|x-y\|, \qquad \forall x,y\in\mathcal X.
+\]
+\end{assumption}
+
+\(T\)ラウンドの適応的な逐次クエリを考える。
+各ラウンド\(t\in[T]\)で、アルゴリズムはクエリ点\(x_t\in\mathcal X\)を選び、観測\(Y_t\)を受け取る。
+\(x_t\)は、それ以前のすべてのクエリと観測に可測な形で依存してよい。
+データ集合を\(\mathcal D_t\triangleq\{(x_i,Y_i)\}_{i=1}^t\)と書く。
+\(x\in\mathcal X\)の最適性ギャップを\(\Delta(x)\triangleq f^\star-f(x)\)と定義する。
+\(\Delta_t\triangleq\Delta(x_t)\)と書き、累積リグレットを
+\[
+R_T\triangleq\sum_{t=1}^T \Delta_t
+\]
+と定義する。
+
+\noindent\textbf{観測モデル.}
+$\{\mathcal F_t\}_{t\geq 0}$を、学習者と環境の逐次相互作用が生成するfiltrationとする。
+$\mathcal F_{t-1}$は、ラウンド$t$の観測を得る直前に学習者が利用できるすべての情報を表し、アルゴリズムの内部乱択も含む。
+各ラウンド$t\in[T]$で、学習者は$\mathcal F_{t-1}$可測なクエリ点$x_t\in\mathcal X$を選び、$Y_t=f(x_t)+\eta_t$を観測する。ここで、観測ノイズ$\eta_t$と$Y_t$はいずれも$\mathcal F_t$可測である。
+適応的に選んだクエリ点に対して、条件付きsub-Gaussianノイズを仮定する。
+この仮定は、確率的線形バンディットの高確率解析\citep{abbasi2011improved}と、ノイズ観測下の連続腕バンディットの解析\citep{pmlr-v130-singh21a}で標準的である。
+
+\begin{assumption}[条件付きsub-Gaussianノイズ]
+\label{ass:conditional_subgaussian_noise}
+既知の定数$\sigma\geq 0$が存在し、すべての$t\in[T]$および$\lambda\in\mathbb R$に対して、$\mathbb E[\eta_t\mid\mathcal F_{t-1}]=0$かつ
+\[
+\mathbb E
+\left[
+  \exp(\lambda\eta_t)
+  \,\middle|\,
+  \mathcal F_{t-1}
+\right]
+\leq
+\exp\left(
+  \frac{\lambda^2\sigma^2}{2}
+\right)
+\]
+がほとんど確実に成立する。
+\end{assumption}
+
+ノイズなし設定は$\eta_t=0$の特殊な場合であり、このとき$Y_t=f(x_t)$である。
+
+\noindent\textbf{追加の記法.}
+\(z\in\mathbb R^d\)と\(r>0\)に対し、閉球を\(B(z,r)\triangleq\{x\in\mathbb R^d:\ \|x-z\|\le r\}\)と定義する。
+\(\mathcal X_t\triangleq\{x_1,\dots,x_t\}\)を、ラウンド\(t\)までにクエリした点の集合とする。
+\(t\ge 1\)と\(x\in\mathcal X\)に対し、\(\mathcal X_t\)までの距離を
+\[
+d_t(x)\triangleq \min_{i\in[t]}\|x-x_i\|
+\]
+と定義する。特に、\(d_t(x_{t+1})\)は次のクエリ点から\(\mathcal X_t\)までの最近傍距離である。
+添字付きの記号\(d_t(\cdot)\)は常にこの最近傍距離を表し、入力次元\(d\)とは関係しない。
+\(d\)次元ユークリッド単位球の体積を
+\[
+v_d\triangleq \frac{\pi^{d/2}}{\Gamma\!\left(\frac d2+1\right)}
+\]
+と書く。ここで、\(\Gamma\)はガンマ関数である。
+
+\begin{algorithm}[H]
+\caption{ノイズなしPS型代理関数最大化}
+\label{alg:ps_proxy_noiseless}
+\begin{algorithmic}[1]
+\Require 領域\(\mathcal X=[0,1]^d\)、Lipschitz定数\(L\)、ホライズン\(T\ge1\)
+\Ensure クエリ列\((x_t)_{t=1}^T\)および評価済みデータ集合\(\mathcal D_T=\{(x_t,f_t)\}_{t=1}^T\)
+\State 初期点\(x_1\in\mathcal X\)を選択し、\(f_1=f(x_1)\)を観測する
+\State \(\mathcal D_1\gets\{(x_1,f_1)\}\)と初期化する
+\For{\(t=1,2,\dots,T-1\)}
+    \State 代理関数を定義する
+    \[
+    \hat f_t(x)=\min_{1\le i\le t}\bigl(f_i+L\|x-x_i\|\bigr),\qquad x\in\mathcal X
+    \]
+    \State 次の点を選択する
+    \[
+    x_{t+1}\in\arg\max_{x\in\mathcal X}\hat f_t(x)
+    \]
+    \State \(f_{t+1}=f(x_{t+1})\)を観測する
+    \State \(\mathcal D_{t+1}\gets \mathcal D_t\cup\{(x_{t+1},f_{t+1})\}\)と更新する
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[H]
+    % \vspace{-4pt}
+    \centering
+    \includegraphics[
+        width=0.4\linewidth
+    ]{figures/PS_figure_python_corrected.pdf}
+    \caption{
+    ノイズなしの1次元設定におけるPiyavskii--Shubert（PS）アルゴリズムの4回の評価と次のクエリ。
+    青線は真の目的関数\(f\)、黒線は4点\(\{(x_i,f_i)\}_{i=1}^4\)から構成したLipschitz上側包絡線\(\hat f_4(x)=\min_{1\le i\le4}\{f_i+L|x-x_i|\}\)を表す。
+    黒丸は既評価値\(f_i=f(x_i)\)、灰色の点線はそれ以前の上側包絡線、白丸は各包絡線の最大点を表す。
+    最終の白丸は次のクエリ\(x_5\in\operatorname*{arg\,max}_{x\in\mathcal X}\hat f_4(x)\)であり、横軸の\(0\)と\(1\)は探索領域\(\mathcal X=[0,1]\)の端点である。
+    }
+    \label{fig:ps_1d}
+\end{figure}
+
+\subsection{Piyavskii--Shubertアルゴリズム}
+\label{sec:ps_algorithm}
+
+ノイズなし設定では、\(x_t\in\mathcal X\)をクエリすると厳密な関数値\(f_t\triangleq f(x_t)\)が得られる。
+データ集合\(\mathcal D_t=\{(x_i,f_i)\}_{i=1}^{t}\)が与えられたとき、Piyavskii--Shubert（PS）代理関数最大化則は、Lipschitz上側包絡線
+\begin{equation}
+\label{eq:ps_proxy_noiseless}
+\hat f_t(x)
+\triangleq
+\min_{1\leq i\leq t}
+\left\{
+f_i+L\|x-x_i\|
+\right\},
+\qquad
+x\in\mathcal X
+\end{equation}
+を構成する。仮定~\ref{asm:lipschitz}より、すべての\(x\in\mathcal X\)で\(f(x)\leq\hat f_t(x)\)が成り立つので、\(\hat f_t\)は楽観的な上側包絡線である。
+この規則は、包絡線の最大点を次にクエリする：
+\begin{equation}
+\label{eq:ps_proxy_argmax_noiseless}
+x_{t+1}
+\in
+\operatorname*{arg\,max}_{x\in\mathcal X}
+\hat f_t(x).
+\end{equation}
+この多変量定式化は、古典的な1次元PS手法
+\citep{piyavskii1972absolute_extremum,shubert1972sequential}
+を拡張したものであり、近年の多変量解析
+\citep{bouttier2020ps}
+でも用いられている。
+アルゴリズム~\ref{alg:ps_proxy_noiseless}にこの規則をまとめ、図~\ref{fig:ps_1d}に1次元の例を示す。
+
+\section{ノイズなしPS型楽観的方策}
+\label{sec:noiseless_ps_policy}
+
+本節では、ノイズなし設定のPS型楽観的アルゴリズムを、任意の入力次元\(d\)について解析する。
+layer-cake議論により、\citet{gokcesu2024ps_aaai}の1次元累積リグレット解析を任意の\(d\)へ拡張する。
+得られる上界は次元への依存を明示し、\(d\)次元Lipschitzバンディットに対する既知のminimaxレートと一致する~\citep{pmlr-v130-singh21a}。
+
+\subsection{リグレット解析}
+\label{sec:noiseless_regret_analysis}
+
+定理~\ref{thm:regret_bound_d_geometric}は、節~\ref{sec:ps_algorithm}のPS代理関数最大化則の累積リグレットを上から抑える。
+
+\begin{theorem}[ノイズなしPS型楽観的方策の累積リグレット上界]
+\label{thm:regret_bound_d_geometric}
+\(d\ge1\)、\(\mathcal X=[0,1]^d\)、\(T\ge2\)、\(f:\mathcal X\to[0,1]\)とする。
+仮定~\ref{asm:lipschitz}が成立し、観測はノイズなしであり、すべての\(t\in\{1,\dots,T-1\}\)について\(x_{t+1}\)を\eqref{eq:ps_proxy_argmax_noiseless}で選ぶと仮定する。
+このとき、
+\[
+R_T =
+\begin{cases}
+O\!\bigl(L\log T\bigr), & d=1,\\[1mm]
+O_d\!\bigl(L\,T^{(d-1)/d}\bigr), & d\ge 2
+\end{cases}
+\]
+である。
+\end{theorem}
+
+証明では、補題~\ref{lem:inst_regret_2L_d}の1ステップ上界と、補題~\ref{lem:geom_sum_dt_layercake}の距離和上界を組み合わせる。
+
+\begin{remark}[ノイズなしレートの解釈]
+定理~\ref{thm:regret_bound_d_geometric}の指数\((d-1)/d\)は、最近傍距離のユークリッド的スケーリングから生じる。
+\([0,1]^d\)内で互いに十分離れた\(n\)点の間隔は\(n^{-1/d}\)のオーダーであり、このスケールを時間について足し合わせると、和は\(n^{(d-1)/d}\)のオーダーで増大する。
+\(d=1\)では、この和は対数的にしか増大しない。
+この種の\(\ell_2\)充填距離推定と密接に関連する結果は、\citet[Lem.~17, Thm.~8]{kim2025inexactacq}でも報告されている。
+\end{remark}
+
+ノイズなし解析の基本となる1ステップ制御は、PS代理関数最大化点の瞬時リグレットを、クエリ済み集合までの最近傍距離で上から抑える。
+この上界は\citet[補題~2]{gokcesu2024ps_aaai}で明示されている。
+
+\begin{lemma}[最近傍距離による瞬時リグレット上界]
+\label{lem:inst_regret_2L_d}
+仮定~\ref{asm:lipschitz}の下で\(t\ge1\)を固定する。
+観測\(\{f(x_i)\}_{i=1}^t\)はノイズなしであり、\(x_{t+1}\)をPS代理関数最大化則\eqref{eq:ps_proxy_argmax_noiseless}で選ぶとする。このとき、
+\begin{equation}
+\label{eq:inst_regret_d}
+f(x^\star)-f(x_{t+1})
+\;\le\;
+2L\, d_t(x_{t+1}).
+\end{equation}
+\end{lemma}
+
+\noindent
+証明は付録~\ref{app:proof_inst_regret_2L_d}に示す。
+
+定義より
+\[
+R_T=\Delta(x_1)+\sum_{t=1}^{T-1}\bigl(f(x^\star)-f(x_{t+1})\bigr)
+\quad\text{であり、}\quad
+\Delta(x_1)\le L\|x^\star-x_1\|\le L\sqrt d
+\]
+である。
+よって、\eqref{eq:inst_regret_d}を\(t=1,\dots,T-1\)について足すと、加法的分解
+\begin{equation}
+\label{eq:cum_regret_additive_decomp_noiseless}
+R_T \;\le\; L\sqrt d+2L\sum_{t=1}^{T-1} d_t(x_{t+1})
+\end{equation}
+を得る。残るのは距離和\(\sum_{t=1}^{T-1} d_t(x_{t+1})\)の評価である。
+この上界は純粋に幾何学的であり、単位超立方体内の任意の点列で成り立つ。
+
+\begin{lemma}[最近傍距離の幾何学的和に対する上界]
+\label{lem:geom_sum_dt_layercake}
+\(d\ge1\)、\(T\ge2\)、\(x_1,\dots,x_T\in[0,1]^d\)とし、\(d_t(x)\triangleq\min_{1\le i\le t}\|x-x_i\|\)と定義する。
+\(d\)のみに依存する定数\(C_d^{(\mathrm{geom})}>0\)が存在して、
+\begin{equation}
+\label{eq:geom_sum_dt_bound}
+\sum_{t=1}^{T-1} d_t(x_{t+1})
+\;\le\;
+C_d^{(\mathrm{geom})}
+\begin{cases}
+1+\log(T-1), & d=1,\\[1mm]
+(T-1)^{(d-1)/d}, & d\ge 2.
+\end{cases}
+\end{equation}
+\end{lemma}
+
+\noindent\textit{証明の概略.}
+\(r>0\)に対し、
+\[
+N_r(T)\triangleq \#\{t\in\{1,\dots,T-1\}: d_t(x_{t+1})\ge r\}
+\]
+とする。
+\(0\le d_t(x_{t+1})\le\sqrt d\)なので、layer-cake表現より
+\[
+\sum_{t=1}^{T-1} d_t(x_{t+1})=\int_0^{\sqrt d}N_r(T)\,dr
+\]
+である。
+自明な上界と補題~\ref{lem:packing_dt_r_far}の充填上界から、次の上界が成り立つ。
+\[
+\begin{aligned}
+N_r(T)&\le T-1 && \text{（自明）},\\
+N_r(T)&\le C_d^0 r^{-d} && (0<r\le1),\\
+N_r(T)&\le C_d^0 && (r\ge1),
+\end{aligned}
+\qquad\text{ここで } C_d^0\triangleq \frac{2^{2d}}{v_d}.
+\]
+二つの上界が一致する均衡半径\(r_0\triangleq\min\{1,(C_d^0/(T-1))^{1/d}\}\)と\(1\)で積分を分割すると、上界
+\[
+(T-1)r_0+C_d^0\int_{r_0}^1 r^{-d}\,dr+O_d(1)
+\]
+を得る。
+この上界は、\(d=1\)では\(1+\log(T-1)\)のオーダー、\(d\ge2\)では\((T-1)^{(d-1)/d}\)のオーダーである。
+完全な証明は付録~\ref{app:proof_geom_sum_dt_layercake_short}に示す。
+
+\begin{proof}[定理~\ref{thm:regret_bound_d_geometric}の証明]
+距離和の上界\eqref{eq:geom_sum_dt_bound}を加法的分解\eqref{eq:cum_regret_additive_decomp_noiseless}に代入すると、定理のレートを得る。
+\end{proof}
+
+\section{区間縮小を用いたノイズありPS-UCB}
+\label{sec:noisy_ps_ucb_interval_tightening}
+
+本節ではLiP-UCBを導入し、PS型包絡線最大化を条件付きsub-Gaussian観測ノイズのある設定へ拡張する。
+LiP-UCBは、信頼限界をLipschitz連続性によって入力空間全体へ伝播し、大域的に狭めた上側包絡線と下側包絡線を維持する。そして、狭めた上側包絡線の最大点をクエリする。
+このノイズモデルの下で、LiP-UCBは幾何項と統計項からなる高確率の補間上界を満たす。
+\(d\)、\(L\)、\(\sigma>0\)を固定すると統計項が漸近的に支配的となり、その上界は対数因子を除いて\(d\)次元Lipschitzバンディットの既知のminimaxホライズン依存性と一致する
+\citep{pmlr-v130-singh21a}。
+
+\subsection{Lipschitz伝播上側信頼限界}
+\label{sec:noisy_algorithm}
+
+有限深さ\(M\ge0\)、正の半径\(\{r_m\}_{m=0}^M\)、有限な中心集合\(\{\mathcal Z_m\}_{m=0}^M\)を固定する。
+\(z\in\mathcal Z_m\)に対して\(C_m(z)\triangleq\mathcal X\cap B(z,r_m)\)と定義し、各スケール\(m\)でセル族\(\{C_m(z):z\in\mathcal Z_m\}\)が\(\mathcal X\)を被覆することを要求する。
+\(M\)、\(r_m\)、\(\mathcal Z_m\)の選び方は、後のリグレット定理で指定する。
+目標失敗確率\(\delta\in(0,1)\)を固定し、
+\[
+S_M\triangleq\sum_{m=0}^{M}|\mathcal Z_m|,
+\qquad
+\delta_{t,m,z}\triangleq\frac{6\delta}{\pi^2t^2S_M}
+\]
+と定義する。
+あらかじめ定義した各セルについて、訪問回数を
+\[
+N_t(z,m)\triangleq\sum_{s=1}^t\mathbf 1\{x_s\in C_m(z)\}
+\]
+と定義する。\(N_t(z,m)\ge1\)のとき、
+\[
+\hat\mu_t(z,m)
+\triangleq
+\frac{\sum_{s=1}^tY_s\mathbf 1\{x_s\in C_m(z)\}}{N_t(z,m)},
+\qquad
+\gamma_t(z,m)
+\triangleq
+\sigma\sqrt{\frac{2\log(2/\delta_{t,m,z})}{N_t(z,m)}}
+\]
+と定義する。また、\(\mathcal A_t\triangleq\{(z,m):N_t(z,m)\ge1\}\)を活性セル集合とする。
+
+\begin{algorithm}[!t]
+\caption{LiP-UCB}
+\label{alg:noisy_ps_ucb_interval_tightening}
+\begin{algorithmic}[1]
+\Require 領域\(\mathcal X=[0,1]^d\)、既知の報酬範囲\([0,1]\)、Lipschitz定数\(L\)、条件付きsub-Gaussianパラメータ\(\sigma\)、ホライズン\(T\ge2\)、目標失敗確率\(\delta\)、深さ\(M\)、および上記の被覆セルを定める半径\(\{r_m\}_{m=0}^M\)と中心集合\(\{\mathcal Z_m\}_{m=0}^M\)
+\Ensure クエリ--観測履歴\(\{(x_t,Y_t)\}_{t=1}^T\)および最終包絡線\((\underline f_T,\overline f_T)\)
+\State すべての\(x\in\mathcal X\)について\(\underline f_0(x)\gets 0\)、\(\overline f_0(x)\gets 1\)と初期化する
+\State あらかじめ定義したすべてのセルについて\(N_0(z,m)\gets0\)と初期化し、\(\hat\mu_t(z,m)\)と\(\gamma_t(z,m)\)は最初の訪問後に定義する
+
+\For{\(t=1,2,\dots,T\)}
+    \If{\(t=1\)}
+        \State 任意の\(x_t\in\mathcal X\)を選択する
+    \Else
+        \State \(x_t\in\arg\max_{x\in\mathcal X}\overline f_{t-1}(x)\)
+    \EndIf
+
+    \State \(x_t\)をクエリし、\(Y_t=f(x_t)+\eta_t\)を観測する
+    \State \(x_t\in C_m(z)\)を満たす、あらかじめ定義したすべてのセルについて\(N_t(z,m)\)と\(\hat\mu_t(z,m)\)を更新し、それ以外のセル統計量は引き継ぐ
+    \State \(\mathcal A_t\gets\{(z,m):N_t(z,m)\ge 1\}\)とする
+    \State すべての\((z,m)\in\mathcal A_t\)について\(\gamma_t(z,m)\)を計算する
+
+    \State 各\((z,m)\in\mathcal A_t\)について、伝播区間を構成する
+    \begin{align*}
+    L_{t,z,m}(x)
+    &\gets
+    \hat\mu_t(z,m)-\gamma_t(z,m)-Lr_m-L\|x-z\|,\\
+    U_{t,z,m}(x)
+    &\gets
+\hat\mu_t(z,m)+\gamma_t(z,m)+Lr_m+L\|x-z\|
+    \end{align*}
+
+    \State 現ラウンドの包絡線を集約する
+    \[
+    \begin{aligned}
+    \underline g_t(x)
+    &\gets
+    \max_{(z,m)\in\mathcal A_t} L_{t,z,m}(x),
+    \quad
+    \overline g_t(x)
+    &\gets
+    \min_{(z,m)\in\mathcal A_t} U_{t,z,m}(x)
+    \end{aligned}
+    \]
+
+    \State 大域的包絡線を再帰的に狭める
+    \[
+    \begin{aligned}
+    \underline f_t(x)
+    &\gets
+    \max\{0,\underline f_{t-1}(x),\underline g_t(x)\},
+    \quad
+    \overline f_t(x)
+    &\gets
+    \min\{1,\overline f_{t-1}(x),\overline g_t(x)\}    \end{aligned}
+    \]
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{主定理用に較正した複数スケール族}
+アルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}は、有限な被覆セル族を入力として受け取る。
+主定理では、まずホライズンと問題パラメータからスケール深さとセル半径を定める。
+
+\begin{assumption}[スケール深さ]
+\label{ass:scale_depth}
+\(d\ge1\)、\(L>0\)、\(\sigma\ge0\)、\(T\ge2\)とし、
+\[
+\epsilon_T^\star
+\triangleq
+\max\left\{
+L T^{-1/d},
+\left(\frac{L^d\sigma^2}{T}\right)^{1/(d+2)}
+\right\}.
+\]
+アルゴリズムは、次の最小のスケール深さを用いる：
+\[
+M
+\triangleq
+\left\lceil
+\log_2\left(
+\frac{2}{\min\{1,\epsilon_T^\star\}}
+\right)
+\right\rceil.
+\]
+各\(m\in\{0,\dots,M\}\)について、二進幅とセル半径をそれぞれ
+\[
+\varepsilon_m\triangleq2^{-m},
+\qquad
+r_m\triangleq\frac{\varepsilon_m}{8L}
+\]
+と定義する。
+\end{assumption}
+
+この選択により、主定理で釣り合わせる幾何スケールと統計スケールが、保持した二進族に含まれる。
+各スケールのセル数を抑えるために、次の充填数を用いる。
+
+\begin{definition}[充填数]
+\label{def:packing_number}
+\((\mathcal X,\|\cdot\|)\)を距離空間とし、\(r>0\)とする。
+\(\mathrm{Pack}(\mathcal X,r)\)を、すべての相異なる\(x,y\in S\)に対して\(\|x-y\|>r\)を満たす部分集合\(S\subseteq\mathcal X\)の最大濃度とする。
+\end{definition}
+
+\begin{assumption}[複数スケール被覆]
+\label{ass:multiscale_cover}
+定数\(C_{\mathcal Z}>0\)と\(c\in(0,1]\)が存在し、どちらもスケールの添字とホライズンに依存しないと仮定する。
+保持した各スケールで、有限な中心集合\(\mathcal Z_m\subseteq\mathcal X\)は、\(z\in\mathcal Z_m\)に対するセル\(C_m(z)\triangleq\mathcal X\cap B(z,r_m)\)を定め、
+\begin{equation}
+\label{eq:center_set_size_condition}
+\mathcal X\subseteq\bigcup_{z\in\mathcal Z_m}C_m(z),
+\qquad
+|\mathcal Z_m|
+\le C_{\mathcal Z}\,\mathrm{Pack}(\mathcal X,c r_m)
+\end{equation}
+を満たす。
+\end{assumption}
+
+被覆条件は、各クエリが少なくとも一つのセルに属することを保証する。
+濃度条件は、各スケールで更新・計数するセルの数を制御する。
+例えば、極大な\(r_m\)-分離集合を中心に選ぶと、その\(r_m\)-球は\(\mathcal X\)を被覆し、中心の数は半径を定数倍だけ変えた充填数で抑えられる。
+\(a_T\triangleq\min\{1,\epsilon_T^\star\}\)とすると、仮定~\ref{ass:multiscale_cover}と補題~\ref{lem:cube_packing_bound}から（付録~\ref{app:noisy_setup}）
+\[
+S_M\le C_{\mathcal Z}(M+1)\left[1+C_d^{\mathrm{pack}}\left(\frac{32L}{c\,a_T}\right)^d\right]
+\]
+を得る。ここで、\(C_d^{\mathrm{pack}}\)は\(d\)だけに依存する。特に、\(d\)、\(L\)、\(\sigma\)、\(c\)、\(C_{\mathcal Z}\)を固定すると\(\log S_M=O(\log T)\)である。
+
+\paragraph{中心的な考え方と、既存のノイズありPS型手法との比較}
+ノイズあり設定では、厳密な関数値を利用できない。
+直接的な対処は、同じ点を繰り返し評価して各クエリ値を推定することである。
+しかし、この点ごとの方策は、Lipschitz連続性がもたらす空間情報を利用しない。
+\citet{gokcesu2024ps_aaai}の反復観測法では、各クエリ点の推定値を、その点での観測だけから計算する。したがって、この標本平均を更新するには、その点で追加の観測を行う必要がある。
+LiP-UCBは、各信頼区間をLipschitz連続性によって空間的に伝播させる。各ノイズ観測はクエリ点の近傍でも関数を制約し、LiP-UCBはこれらの制約を複数スケールにわたって集約して、時間とともに狭める。
+したがって、近傍観測によって劣最適領域の見かけ上の楽観性を補正できる。
+図~\ref{fig:lip_ucb_mechanism_four_frames}は、代表的な実行におけるこの空間的な自己修正を示す。
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/lip_ucb_mechanism_aligned_grid.pdf}
+    \caption{
+    LiP-UCBによるノイズ起因の過大評価の自己修正。
+    2ピーク関数\(f(x)=0.25+0.5\max\{1-2|x-0.28|,\;0.82-2|x-0.72|\}\)は、最適点\(x^\star=0.28\)、最適値\(f^\star=0.75\)、劣ピーク\(f(0.72)=0.66\)をもつ。
+    \(L=1\)、Gaussianノイズ\(\sigma=0.1\)、ホライズン\(T=400\)とし、真の\(L\)と\(\sigma\)をアルゴリズムに与えた。
+    黒線は真の関数、橙線は伝播された信頼上界、灰点はノイズ付き観測を表す。
+    赤点は\(t=12\)に\(x=0.701\)で得られた観測であり、真値\(0.641\)が\(0.976\)と過大評価された。
+    \textbf{(a) \(t=12\):} 赤点の近傍には既に2点の観測があるが、信頼区間はまだ広い。実際、\(x=0.701\)における全活性セル中で最小の上側候補でも、\(U_{12,z,m}(x)=\hat\mu+\gamma+Lr_m+L|x-z|\approx0.593+0.401+0.0156+0.0293=1.039>1\)となる。したがって、clip後の上界は依然として1であり、周囲の観測だけでは過大評価をまだ是正できていない。
+    \textbf{(b) \(t=44\):} 赤点を除く近傍の5観測がLipschitz連続性を通じて伝播し、同地点の上界を\(0.964\)まで低下させる。この値は過大評価された観測値\(0.976\)を下回る。\(x=0.701\)自体は再クエリされておらず、過大評価は周囲の観測だけで是正されている。
+    \textbf{(c) \(t=150\):} 観測点は二つのピークの周囲に集まり始める。
+    \textbf{(d) \(t=400\):} 赤点は上界より\(0.165\)上方に取り残されている。\(t=150\)以降、赤点の\(\pm0.03\)内には1点しか追加されない一方、\(x^\star\pm0.03\)内の観測数は22点から92点へ増加する。したがって、過大評価された点の周囲が過剰に探索され続けることはなく、観測点は真のピークの周囲へ集まっていく。
+    全クエリはアルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}のargmax則によって生成され、強制的なクエリスケジュールは用いていない。本図では、自己修正機構を明瞭に可視化するため、大きな過大評価が自然に生じる乱数シードを選択した。
+    }
+    \label{fig:lip_ucb_mechanism_four_frames}
+\end{figure*}
+
+\paragraph{包絡線と行動選択}
+\(L_{t,z,m}\)、\(U_{t,z,m}\)、\(\underline g_t\)、\(\overline g_t\)、\(\underline f_t\)、\(\overline f_t\)はアルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}のとおりとし、半幅を
+\[
+w_t(x)\triangleq\frac{\overline f_t(x)-\underline f_t(x)}{2}
+\]
+と定義する。
+\(w_t(x)\)は、大域的な区間縮小の後に位置\(x\)に残る不確実性を表す。
+LiP-UCBは\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\)をクエリする。
+したがってLiP-UCBは、楽観的包絡線を最大化するというPS型の原理を保ち、厳密なノイズなし包絡線を、Lipschitz連続性で伝播し大域的に狭めた信頼限界に置き換える。
+
+\begin{remark}[理論上の最大化と実験上の離散化]
+以下のリグレット定理は、各ラウンドで\(\overline f_t\)の大域最大化点を\(\mathcal X\)上で厳密に選ぶことを仮定する。
+一方、節~\ref{sec:experiments}の実験では、付録~\ref{app:experimental_implementation_details}の有限格子上で\(\overline f_t\)を最大化する。
+これは、連続領域上の厳密最大化に対する計算上の近似である。
+系~\ref{cor:finite_grid_maximization}は、有限格子上の最大化による追加リグレットを評価し、この格子が連続領域版の定理のリグレット次数を保つことを示す。
+この格子が実験に与える影響は、付録~\ref{app:grid}で調べる。
+\end{remark}
+
+以下の形式的主張では、\(\mathcal E_T\)を付録~\ref{app:noisy_setup}の時間一様なセル信頼事象とする：
+\[
+\begin{aligned}
+\mathcal E_T
+&\triangleq
+\left\{
+\left|\hat\mu_s(z,m)-\bar f_s(z,m)\right|
+\le\gamma_s(z,m)
+\ \text{すべての }s\in[T]\text{ および }(z,m)\in\mathcal A_s\text{ に対して}
+\right\},\\
+\text{ここで}\quad
+\bar f_s(z,m)
+&\triangleq
+N_s(z,m)^{-1}\sum_{i\le s:\,x_i\in C_m(z)}f(x_i).
+\end{aligned}
+\]
+補題~\ref{lem:clean_event_probability}は\(\mathbb P(\mathcal E_T)\ge1-\delta\)を示す。
+\(\mathcal E_T\)の上では、妥当性とclippingより、すべての\(t\le T\)と\(x\in\mathcal X\)について\(0\le w_t(x)\le 1/2\)である。
+
+\subsection{理論解析}
+\label{sec:noisy_regret_analysis}
+
+定理~\ref{thm:regret_bound_local_threshold_maintext}は、定義~\ref{def:packing_number}の充填数と、各二進スケール\(m\)の局所閾値\(n_m^{\mathrm{loc}}\)を用いる。
+充填数は、遠方ラウンドの数と保持セルの数の両方を制御する。
+局所閾値は、伝播幅の統計部分を二進レベル\(\varepsilon_m=2^{-m}\)の定数倍以下へ縮めるのに必要なセル訪問回数である。
+
+\begin{definition}[二進スケールにおける局所閾値]
+\label{def:local_threshold_nmloc}
+\(S_M\)を節~\ref{sec:noisy_algorithm}のとおりとし、
+\[
+\Lambda_T
+\triangleq
+\log\!\left(\frac{\pi^2T^2S_M}{3\delta}\right),
+\qquad
+\bar\gamma_T(n)
+\triangleq
+\sigma\sqrt{\frac{2\Lambda_T}{n}}
+\]
+と定義する。各\(m\in\{0,\dots,M\}\)に対し、
+\[
+n_m^{\mathrm{loc}}
+\triangleq
+\min\left\{
+n\in\mathbb N:\ n\ge 1,
+\bar\gamma_T(n)\le \frac{\varepsilon_m}{8}
+\right\}
+\]
+とする。
+\end{definition}
+
+\(u>0\)に対して\(\log_+(u)\triangleq\max\{0,\log u\}\)と書き、
+\[
+\ell_T\triangleq1+\Lambda_T+\log_+(T/L)
+\]
+と定義する。
+以下の結果の証明は、すべて付録~\ref{app:noisy_proofs}に示す。
+
+\begin{theorem}[LiP-UCBの累積リグレット上界]
+\label{thm:regret_bound_local_threshold_maintext}
+\(\mathcal X=[0,1]^d\)、\(d\ge1\)とし、\(f:\mathcal X\to[0,1]\)は既知の定数\(L>0\)について\(L\)-Lipschitz連続であるとする。
+また、\(T\ge2\)、\(\delta\in(0,1)\)とし、観測ノイズは既知の\(\sigma\ge0\)について仮定~\ref{ass:conditional_subgaussian_noise}を満たすとする。
+仮定~\ref{ass:scale_depth}と仮定~\ref{ass:multiscale_cover}に従って\(M\)、\(r_m\)、\(\mathcal Z_m\)を選ぶ。
+アルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}を実行し、各\(t\in\{1,\dots,T-1\}\)で厳密な大域最大化点\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\)を選ぶとする。
+このとき、\(d\)、\(c\)、\(C_{\mathcal Z}\)のみに依存する定数\(C_{d,c,C_{\mathcal Z}}>0\)が存在し、少なくとも\(1-\delta\)の確率で
+\[
+R_T
+\le
+C_{d,c,C_{\mathcal Z}}\,\ell_T
+\left[
+L T^{(d-1)/d}
++
+(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}
+\right]
+\]
+が成立する。同値に、\(c\)と\(C_{\mathcal Z}\)を固定すると
+\[
+R_T=\tilde O_d\!\left(LT^{(d-1)/d}+
+(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right)
+\]
+である。ここで\(\tilde O_d\)が隠すのは、ちょうど対数因子\(\ell_T=1+\Lambda_T+\log_+(T/L)\)と固定被覆定数である。
+\end{theorem}
+
+追加の局所被覆条件の下では、入力次元\(d\)を問題インスタンスのnear-optimality dimensionに置き換えて、この上界を精緻化できる（付録~\ref{app:near_optimality_dimension}）。
+
+\begin{corollary}[有限格子上での包絡線最大化]
+\label{cor:finite_grid_maximization}
+定理~\ref{thm:regret_bound_local_threshold_maintext}の仮定がすべて成り立つとする。
+ただし、上側包絡線は有限の候補集合\(\mathcal G\subset\mathcal X\)上で最大化する。すなわち、\(t\in\{1,\dots,T-1\}\)について\(x_{t+1}\in\argmax_{x\in\mathcal G}\overline f_t(x)\)とする。
+さらに、ユークリッド被覆半径
+\[
+\rho(\mathcal G)\triangleq\sup_{x\in\mathcal X}\min_{g\in\mathcal G}\|x-g\|
+\]
+が仮定~\ref{ass:scale_depth}で保持した最細二進幅\(\varepsilon_M=2^{-M}\)と整合すること、すなわち
+\begin{equation}
+\label{eq:grid_compatibility}
+\rho(\mathcal G)\le\frac{\varepsilon_M}{4L}
+\end{equation}
+を仮定する。
+このとき、定理~\ref{thm:regret_bound_local_threshold_maintext}の結論は、定数\(C_{d,c,C_{\mathcal Z}}\)を\(\kappa_d\,C_{d,c,C_{\mathcal Z}}\)に置き換えて成り立つ。ここで、\(\kappa_d\ge1\)は\(d\)のみに依存する。
+\(\mathcal G\)が、各軸の間隔が\(h\)で端点を含む\([0,1]^d\)上の正則テンソル格子であれば、\(\rho(\mathcal G)=h\sqrt d/2\)であり、条件~\eqref{eq:grid_compatibility}は\(Lh\sqrt d\le\varepsilon_M/2\)と書ける。
+\end{corollary}
+
+証明は付録~\ref{app:finite_grid_maximization}に示す。
+近似最大化は、補題~\ref{lem:inst_regret_by_width}の幅による瞬時リグレット上界を
+\begin{equation}
+\label{eq:inst_regret_grid}
+f(x^\star)-f(x_{t+1})
+\le
+2\,w_t(x_{t+1})+L\rho(\mathcal G)
+\end{equation}
+へ弱める。
+条件~\eqref{eq:grid_compatibility}は必要である。
+この条件は、1ラウンドあたりの超過をギャップ閾値の8分の1以下に抑える。
+\(L\rho(\mathcal G)\)と\(\varepsilon_M\)を結び付ける上界がなければ、定理~\ref{thm:regret_bound_local_threshold_maintext}の証明におけるスケールの制限は成り立たない。
+条件~\eqref{eq:grid_compatibility}の下では、この1ラウンドあたりの超過は、許容される二進スケールの範囲を高々1レベルずらすだけであり、命題~\ref{prop:noisy_regret_epsilon_form}の\(\epsilon T\)項に吸収される。
+したがって、有限格子版の保証は、定理~\ref{thm:regret_bound_local_threshold_maintext}の上界に\(L(T-1)\rho(\mathcal G)\)を加えて得られるものではない。
+\(L(T-1)\rho(\mathcal G)\)は\eqref{eq:inst_regret_grid}における累積最適化超過の上界にすぎず、格子上の最大化と厳密最大化の間で実測されたリグレット差ではない。
+実験で用いる格子は\eqref{eq:grid_compatibility}を2倍の余裕をもって満たす（注意~\ref{rem:grid_instantiation}）。よって、節~\ref{sec:experiments}で評価した実装は、解析対象のアルゴリズムの一事例である。
+付録~\ref{app:grid}では、この実装を厳密最大化およびより粗い格子と比較する。
+
+\begin{corollary}[正のノイズを固定した領域]
+\label{cor:fixed_positive_noise_rate}
+\(\delta\in(0,1)\)を固定する。
+定理~\ref{thm:regret_bound_local_threshold_maintext}の条件の下で、\(d\)と\(L\)を固定し、\(\sigma>0\)を\(T\)と独立に固定すると仮定する。
+このとき、少なくとも\(1-\delta\)の確率で
+\[
+R_T=O_{d,c,C_{\mathcal Z}}\!\left(
+\ell_T(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right)
+\]
+が成立する。
+\end{corollary}
+
+この系は、定理~\ref{thm:regret_bound_local_threshold_maintext}の幾何項と統計項を比較すれば得られる。比較の詳細は、付録~\ref{app:proof_thm_regret_bound_local_threshold}で主定理の証明に続けて示す。
+
+\noindent\textbf{証明の概略.}
+確率が少なくとも\(1-\delta\)である事象\(\mathcal E_T\)の上で、補題~\ref{lem:validity_interval_tightening}は二つのことを示す。伝播包絡線と再帰的に狭めた包絡線が\(f\)を挟むこと、および幅\(w_t(x)\)が\(t\)について単調非増加であることである。
+補題~\ref{lem:inst_regret_by_width}は、瞬時リグレットを選択点の幅\(w_t(x_{t+1})\)で上から抑える。この上界を足し合わせると（補題~\ref{lem:cum_regret_by_width}）、累積リグレットの評価は、クエリ列に沿った累積幅の評価に帰着する。
+ギャップの大きいラウンドを、二進幅スケール\(\varepsilon_m\)ごとに遠方ラウンドと近傍ラウンドに分ける。
+遠方ラウンドは幾何学的である。選択点どうしが互いに十分離れているので、ノイズなし設定と同様に、充填議論でその数を抑えられる（補題~\ref{lem:cube_packing_bound}、\ref{lem:far_term_bound_covering}）。
+近傍ラウンドは統計的不確実性にも依存する。選択点が過去のクエリ点に近いだけでは幅は縮まらず、選択点を含む活性セルの信頼半径も縮む必要がある（補題~\ref{lem:width_to_neighbor}）。
+スケール\(m\)では、近傍ラウンド一つの寄与は高々\(\varepsilon_m\)のオーダーであり、一つのセルに必要な訪問回数は\(n_m^{\mathrm{loc}}\)であり、関連するセルの数は\(\mathrm{Pack}(\mathcal X,c r_m)\)で抑えられる（補題~\ref{lem:pre_near_counting}、および付録~\ref{app:near_term_bound}の補題~\ref{lem:near_term_bound_local_threshold}）。
+\(c r_m>\sqrt d=\operatorname{diam}(\mathcal X)\)となる粗いスケールは、\(L<c/(8\sqrt d)\)のときにだけ現れる。このスケールでは充填数は1であり、代わりに各ラウンドのリグレットを\(L\operatorname{diam}(\mathcal X)\)で抑える。
+命題~\ref{prop:noisy_regret_epsilon_form}は、遠方項と近傍項の上界を小ギャップ項\(\epsilon T\)と組み合わせて、\(\epsilon\)-形式のリグレット上界を与える。これを\(\epsilon\)について最適化すると、定理~\ref{thm:regret_bound_local_threshold_maintext}を得る。
+\(\sigma>0\)を固定すると統計項が漸近的に支配的となり、系~\ref{cor:fixed_positive_noise_rate}を得る。
+
+\section{実験}
+\label{sec:experiments}
+
+\paragraph{設定}
+\(d\in\{1,2\}\)の七つの合成問題でLiP-UCBを評価した。
+観測モデルは、Gaussianノイズ、Rademacherノイズ、一様ノイズ、Bernoulli報酬観測、非対称有界零平均ノイズの5種である。
+ホライズンは\(T=10{,}000\)とし、手法と条件の各組について40回（シード\(0,\ldots,39\)）実行した。
+すべての信頼半径のノイズパラメータには、観測モデルのsub-Gaussianパラメータを設定した。
+LiP-UCBを八つのベースラインと比較した。
+ベースラインは、粗い格子のGridUCB、腕数をそろえたGridUCB、HOO~\citep{bubeck2011xarmed}、Zooming~\citep{kleinberg2008metric,kleinberg2019metric}、HCT~\citep{azar2014hct}、PCT~\citep{shang2019general_parallel_optimization}、POO~\citep{grill2015poo}、StoSOO~\citep{valko2013stoso}である。
+HOO、HCT、PCT、POO、StoSOOの実装は、PyXAB~\citep{li2023pyxab}に基づく。
+各手法には、それぞれの解析が定める定数を用いた。
+LiP-UCBは、上側包絡線\(\overline f_t\)を有限格子上で最大化した。
+問題の定義、実装の詳細、統計的手法、および問題と観測モデルの全35通りの組合せに対する結果は、付録~\ref{app:experimental_implementation_details}に示す。
+
+\paragraph{主な結果}
+図~\ref{fig:gaussian-comparison}に、\(\sigma=0.1\)のGaussianノイズ下の累積リグレットを示す。
+対象は、1次元の二つの問題（\texttt{triangle\_peak08}、\texttt{sine\_peak08}）と2次元の二つの問題（\texttt{single\_peak\_2d\_mid}、\texttt{ridge\_2d}）である。
+手法の順位は問題に依存した。
+四つすべての問題で、LiP-UCBの平均リグレットは、腕数をそろえたGridUCB、Zooming、HCT、POO、StoSOOの平均リグレットより小さかった。
+一方、1次元の二つの問題では、LiP-UCBの平均リグレットはHOOの平均リグレットより大きかった。
+また、\texttt{sine\_peak08}と\texttt{single\_peak\_2d\_mid}では、LiP-UCBの平均リグレットは粗い格子のGridUCBの平均リグレットより大きかった。
+35通りの組合せ全体でも、LiP-UCBは一様に優れてはいなかった（付録~\ref{app:detailed_results}）。
+LiP-UCBの和集合上界（union bound）は、すべてのスケール、セル中心、訪問回数にわたる。
+このため、これらの比較は、アルゴリズムの違いと、各解析が定める定数の違いの両方を反映する。
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/experiments_v16/gaussian_main_core.pdf}
+  \caption{主要比較。}
+  \label{fig:gaussian-core}
+\end{subfigure}
+\begin{subfigure}[t]{\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/experiments_v16/gaussian_main_extended.pdf}
+  \caption{拡張比較。}
+  \label{fig:gaussian-additional}
+\end{subfigure}
+\caption{Gaussianノイズ下の累積リグレット（\(\sigma=0.1\)、\(T=10{,}000\)、40回）。
+列は、左から\texttt{triangle\_peak08}、\texttt{sine\_peak08}、\texttt{single\_peak\_2d\_mid}、\texttt{ridge\_2d}である。
+曲線は平均を表す。
+陰影領域は実行間の1標本標準偏差を表し、信頼区間ではない。
+縦軸の範囲はプロットごとに異なる。}
+\label{fig:gaussian-comparison}
+\end{figure}
+
+\paragraph{補助実験}
+対数的な探索スケジュールを全手法で共通にし、係数を手法ごとに調整した比較も行った（付録~\ref{app:matched}）。
+この比較で、LiP-UCBのリグレット中央値は、\texttt{sine\_1d}ではGridUCBより小さく（比\(0.26\)）、\texttt{triangle\_1d}ではGridUCBより大きかった（比\(1.56\)）。
+また、LiP-UCBのリグレット中央値は、試した三つの問題すべてでHOOより大きかった。
+この比較は定理の検証ではない。定理とは定数が異なるからである。
+LiP-UCBの構成要素の寄与も調べた（付録~\ref{app:components}）。
+Lipschitz伝播は、低ノイズの場合にだけ、リグレット中央値を検出可能な程度に減らした。
+再帰的な区間縮小は、\texttt{sine\_peak08}でリグレット中央値をわずかに減らした。
+多重スケール包絡線は、調整用の実行で選んだ固定スケールを上回らなかった。
+一方、多重スケール包絡線は、性能の悪い固定スケールに固定することによる損失を防いだ。
+有限格子の影響も調べた（付録~\ref{app:grid}）。
+系~\ref{cor:finite_grid_maximization}の仮定は、検査したすべてのラウンドで成り立った。
+既定の格子では、ランダムにシフトした格子と許容誤差オラクルのいずれも、リグレット中央値について厳密最大化との差が検出されなかった。
+\section{結論}
+\label{sec:conclusion}
+
+本論文では、Piyavskii--Shubert（PS）型の錐状包絡線最大化を維持しながら、元の\(d\)次元入力空間における累積リグレットを解析した。ノイズなし設定では、単一の幾何学的計算から
+\[
+R_T=
+\begin{cases}
+O(L\log T), & d=1,\\
+O_d\!\left(LT^{(d-1)/d}\right), & d\ge2
+\end{cases}
+\]
+を導いた。ノイズあり設定では、Lipschitz伝播上側信頼限界（LiP-UCB）を提案し、条件付きsub-Gaussianノイズの下で、幾何項と統計項からなる高確率累積リグレット上界を証明した。固定された\(d\)、\(L\)、\(\sigma>0\)に対しては統計項が漸近的に支配的となり、そのホライズン指数は対数因子を除いて既知のminimax指数\((d+1)/(d+2)\)と一致する。したがって、本論文は、PS型構造を維持したノイズなし・ノイズあり方策に対して、元の入力空間上の累積リグレット保証を与えた。
+
+七つの合成問題と五つの観測モデルを組み合わせた数値実験では、各手法が自身の解析で定めた定数を用いるとき、LiP-UCBは一様には優れなかった。しかし、多重スケール包絡により、LiP-UCBは不適切な固定スケールを選んだときの大きなリグレットを避けた（最悪の固定スケールに対する中央値の比は\(0.22\)--\(0.62\)）。また、LiP-UCBの構成要素は、様々な問題設定に柔軟に対応することを可能にする。本論文の中心的な貢献は累積リグレット保証であり、数値実験はLiP-UCBの有限ホライズンにおける挙動を補足するものである。
+
+解析上は、序論で設定した二つの部分問題にそれぞれ答えた。ノイズなし解析では、既知の最近傍型1ステップ上界を、元の\(d\)次元空間におけるpacking numberとlayer-cake表現に結び付け、累積リグレットへ変換した。これにより、多次元問題を一次元経路へ帰着する必要がなくなった。ノイズあり解析では、時間一様な信頼区間をLipschitz錐として伝播し、伝播後の包絡線幅によって瞬時リグレットを制御した。さらに、各二進幅スケールの近傍ラウンドと遠方ラウンドを数えることで、累積リグレットの高確率上界を得た。この結果は、\citet{bouttier2020ps}の多次元packing numberによる評価複雑度解析と、\citet{gokcesu2024ps_aaai}の累積リグレット解析に関連しつつ、元の多次元入力空間、高確率保証、および近傍観測の共有を同じPS型解析の下で扱う。近似包絡線最大化を含む計算効率の改善、\(L\)と\(\sigma\)の適応的推定、および高次元問題への拡張は、今後の重要な課題である。
+
+最後に、本研究がLipschitz bandit分野に与えるより広い意味を述べる。Lipschitz banditは行動空間の距離構造を利用する幾何学的な逐次意思決定問題であるが、HOOやZoomingに代表される既存手法では、アルゴリズム上の幾何は主として階層セルや適応的な被覆球として表現され、その解析ではcovering・packing数が探索の複雑度を制御するために用いられてきた。これに対し、本研究は、セル単位の統計量を大域的なLipschitz錐状信頼包絡線へ変換し、その空間的な収縮を元の\(d\)次元packing geometryによって累積リグレットへ結び付けた。この接続により、各空間解像度でどれだけ多くの未解決領域が共存し得るかと、ある領域の観測がLipschitz伝播を通じて周囲の不確実性をどの範囲まで縮小し得るかを、同じ多重スケール幾何の上で捉えられる。この表現は、covering・packing geometryを実行後の探索系列を評価する複雑度尺度として用いるだけでなく、次の問い合わせ点を決める獲得規則へ組み込む可能性を与える。より広くは、Lipschitz banditにおける幾何を、問題の難しさを事後的に記述する解析量から、観測の配分を能動的に導くアルゴリズム設計原理へと拡張するための基点となり得る。
+
+
+
+\subsection*{謝辞}
+
+本研究の一部は、Y.O.がニューヨーク州立大学オールバニ校へ交換留学していた期間に行われた。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% References
+% \newpage
+\bibliography{bib}
+
+\newpage
+
+% \onecolumn
+
+% This Supplementary Material should be submitted together with the main paper.
+
+\appendix
+
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+
+\section{ノイズ下における反復平均Piyavskii--Shubert法との比較}
+\label{app:comparison_repeated_sampling_ps}
+
+\subsection{比較の範囲}
+\label{app:repeated_sampling_scope}
+
+\citet[定理~7]{gokcesu2024ps_aaai}は、各候補点を反復観測し、その経験平均をノイズなし関数値としてPiyavskii--Shubert法に渡す構成について、期待累積リグレット上界を与えている。
+本付録では、同定理の期待値保証と本研究の高確率保証を対比する。
+また、経験平均を候補スコアへ直接代入したときに、推定誤差が候補集合を通じて不可逆に伝わり得ることを調べる。
+
+同論文の解析は、各経験平均に残るノイズの値域を制御し、その影響をノイズなしリグレットに加える。
+しかし、ノイズなしリグレット上界は、真の関数値から生成されたクエリ列に対する結果である。
+一方、ノイズありの手続きでは、候補点、候補スコアおよび棄却判定が経験平均に依存する。
+したがって、残留ノイズの値域を制御するだけでは、ノイズありのクエリ列がノイズなしのクエリ列に対して安定であることは示されない。
+本研究は、同定理が偽であるとは主張しない。
+本研究が指摘するのは、同定理の証明には、この安定性を示す追加議論か、この安定性を必要としないリグレット解析が必要だという点である。
+
+以下では、原手法の符号を反転し、本研究の最大化問題に合わせて記述する。
+最小化と最大化の二つの定式化は等価である。
+
+\subsection{期待値保証と高確率保証}
+\label{app:expected_vs_high_probability}
+
+\citet[定理~7]{gokcesu2024ps_aaai}は、ノイズなしリグレットが\(\widetilde O(T^{1-\alpha})\)（\(0\le\alpha\le1\)）であり、観測ノイズが未知の平均と分散をもつi.i.d. Gaussianである場合を扱う。
+この場合、各候補点を\(K\)回観測すると、
+\[
+\mathbb E[R_T]\le\widetilde O\bigl(T^{(1+\alpha)/(1+2\alpha)}\bigr)
+\qquad
+\bigl(K=\bigl\lceil T^{2\alpha/(1+2\alpha)}\bigr\rceil\ \text{のとき}\bigr)
+\]
+が成り立つ。
+1次元Lipschitz問題では\(\alpha=1\)なので、\(K=\lceil T^{2/3}\rceil\)かつ\(\mathbb E[R_T]=\widetilde O(T^{2/3})\)である。
+
+定理~\ref{thm:regret_bound_local_threshold_maintext}の右辺を\(B_T(\delta)\)と書く。
+このとき、任意の\(\delta\in(0,1)\)について\(\Pr(R_T\le B_T(\delta))\ge1-\delta\)であり、\(d=1\)では\(B_T(\delta)=\widetilde O(L+(L\sigma^2)^{1/3}T^{2/3})\)である。
+\(0\le R_T\le T\)なので、\(\delta=T^{-2}\)とすると
+\[
+\mathbb E[R_T]
+\le B_T(T^{-2})+T^{-1}
+=\widetilde O(T^{2/3})
+\]
+を得る。
+最後の等号は、\(\delta\)が\(B_T(\delta)\)に対数的にしか入らないことから従う。
+
+両結果は、1次元において同じホライズン指数をもつ。
+一方、保証の形式と仮定は異なる。
+同論文は、i.i.d. Gaussianノイズの下で期待リグレットを抑える。
+本研究は、sub-Gaussianパラメータの既知の上界\(\sigma\)を用い、条件付きsub-Gaussianノイズの下でリグレットを高確率で抑える。
+この設定では、本研究の定理はより強い裾の制御を与える。
+ただし、仮定の異なる設定まで含めた無条件の優越性は主張しない。
+
+\subsection{経験平均の直接代入による不可逆性}
+\label{app:irreversibility_empirical_mean_ps}
+
+反復平均法は、評価点\(x_i\)における\(K\)個の観測から経験平均
+\[
+\widehat\mu_i\triangleq\frac1K\sum_{j=1}^K Y_{i,j}
+\]
+を計算する。
+診断のため、すべての経験平均から大域包絡線
+\[
+U_{\mathrm{all}}(x)
+\triangleq
+\min_i\{\widehat\mu_i+L|x-x_i|\}
+\]
+を定める。
+\(\widehat\mu_i\)の代わりに真値\(f(x_i)\)を用いれば、この包絡線は\(U_{\mathrm{all}}\ge f\)を満たす。
+経験平均を用いると、この被覆性は失われ得る。
+ある\(\widehat\mu_i\)が過小評価されると、その錐が\(U_{\mathrm{all}}\)を\(f\)より下へ押し下げ得るからである。
+
+\citet{gokcesu2024ps_aaai}のAlgorithm~1は、この大域包絡線を明示的には保持しない。
+代わりに、隣接する評価点\(x_l<x_r\)から、区間局所の候補とスコア
+\[
+x_c
+=
+\frac12\left(
+x_l+x_r+\frac{\widehat\mu_r-\widehat\mu_l}{L}
+\right),
+\qquad
+s_c
+=
+\frac12\left(
+\widehat\mu_l+\widehat\mu_r+L(x_r-x_l)
+\right)
+\]
+を作る。
+ノイズのないLipschitz整合的な関数値では、この候補は大域包絡線の対応する山と一致する。
+しかし、経験平均は\(|\widehat\mu_i-\widehat\mu_j|\le L|x_i-x_j|\)を満たすとは限らない。
+そのため、保存された候補\((x_c,s_c)\)は、後で全経験平均から再構成した\(U_{\mathrm{all}}\)の上にあるとは限らない。
+
+Algorithm~1の更新規則の下では、この被覆性の喪失から次の連鎖が起こり得る。
+\begin{enumerate}
+    \item 経験平均の誤差により、評価値のLipschitz整合性が失われる。
+    \item 診断用の大域包絡線\(U_{\mathrm{all}}\)が\(f\)を覆わなくなり得る。
+    \item 新しい評価が分割した区間だけに新しい候補（高々2個）が作られ、評価されなかった候補は変更されない。
+    \item スコアが、過大評価された最良経験平均を改善できない候補は、候補集合へ追加されない。
+    \item 候補集合が空になると、Algorithm~1は棄却済み区間の候補を再構築せずに終了する。
+\end{enumerate}
+
+LiP-UCBは、経験平均だけではなく、信頼上界
+\[
+\widehat\mu_t(z,m)
++\gamma_t(z,m)
++Lr_m
++L\|x-z\|
+\]
+を伝播する。
+良事象\(\mathcal E_T\)上では各伝播上界が\(f\)を覆うので、上界の逐次的な最小値を取っても被覆性は保たれる。
+また、近傍セルの観測も包絡線へ入るため、LiP-UCBは同一点を再観測せずに古い過大評価を修正できる。
+
+\subsection{不可逆な候補棄却の可視化}
+\label{app:visualizing_irreversible_pruning}
+
+図~\ref{fig:gg_plugin_fixation_four_frames}は、この連鎖を一つの実行で示す。
+目的関数は
+\[
+f(x)
+=
+\max\{1-|x-0.3|,\ 0.85-|x-0.7|\},
+\qquad x\in[0,1]
+\]
+であり、\(L=1\)、\(x^\star=0.3\)、\(f^\star=1\)である。
+観測ノイズはi.i.d. \(\mathcal N(0,1)\)であり、\(T=10{,}000\)から\(K=\lceil T^{2/3}\rceil=465\)となる。
+
+\begin{figure*}[p]
+    \centering
+    \includegraphics[width=\textwidth]{figures/gg_faithful_mechanism_aligned_grid.pdf}
+    \caption{
+    \citet[Algorithm~1、Remarks~2および4、定理~7]{gokcesu2024ps_aaai}を報酬最大化へ読み替えた一実行（seed~0）。
+    設定は付録~\ref{app:visualizing_irreversible_pruning}のとおりである。
+    \(q\)個のクエリ地点を評価した時点で、\(n=qK\)個のノイズ付き観測を用いている。
+    青点は経験平均であり、個々の観測は省略した。
+    Algorithm~1は、対\((x,s)\)からなる候補集合\(X\)と、評価済み集合\(Y\)を保持する。
+    区間\(I=[x_\ell,x_r]\)の両端点での評価から作られた各\((x,s)\in X\)について、橙線は\(U_I(u)=\min\{\widehat\mu_\ell+L(u-x_\ell),\widehat\mu_r+L(x_r-u)\}\)（\(u\in I\)）を表す。
+    記号\(U_I\)は本図だけで用いる。
+    したがって、橙線は大域包絡線ではない。
+    Step~6で選択された対は\(X\)から除かれ、その橙線も消える。
+    Steps~7--8は二つの子区間の候補を作る。
+    対は、そのスコアが\(Y\)内の最大値を上回る場合に限り、橙線とともに\(X\)へ加えられる。
+    灰色の\(\times\)は、\(X\)へ加えられなかった候補を示す。
+    評価されなかった候補とその橙線は変更されない（Remark~2）。
+    Remark~4の任意の高速化は用いず、終了後の再標本化も加えていない。
+    \textbf{(a) \(q=2\), \(n=930\):}
+    両端点での評価から、最初の対が\(X\)へ加えられる。
+    \textbf{(b) \(q=4\), \(n=1{,}860\):}
+    \(x=0.23550\)の経験平均\(0.99995\)が真値\(0.93550\)を上回る。
+    \(X\)には3個の候補が残る。
+    \textbf{(c) \(q=6\), \(n=2{,}790\):}
+    \(X\)に残る候補は\(x=0.24510\)の1個だけであり、その橙線は\(I=[0.23550,0.36596]\)だけを覆う。
+    \textbf{(d) \(q=7\), \(n=3{,}255\):}
+    Step~6がこの最後の対を\(X\)から除く。
+    二つの子区間のいずれからも候補が\(X\)へ加えられず、\(X\)は空になる。
+    Algorithm~1はここで終了し、\(Y\)のうち最大値をもつ点\(x=0.23550\)を出力する。
+    }
+    \label{fig:gg_plugin_fixation_four_frames}
+\end{figure*}
+
+\subsection{理論的な解釈と主張の限界}
+\label{app:interpretation_repeated_sampling_ps}
+
+図~\ref{fig:gg_plugin_fixation_four_frames}は、定理~7の較正\(K=465\)を用いても、単一の有限標本実現では7地点の評価後に候補集合が空になり得ることを示す。
+単一の実行から期待累積リグレット上界を反証することはできない。
+正式な反証には、三つの量を定量化し、それらを組み合わせた期待リグレット下界を示す必要がある。
+三つの量とは、この早期終了が起こる確率、出力された点のギャップ、および終了後のラウンドを累積リグレットにどう数えるかである。
+本研究は、定理~7を反証せず、そのような下界も主張しない。
+また、本研究は、累積リグレットでの経験的な優越性も示さない。
+
+両手法は、1次元で\(T^{2/3}\)指数を達成する。
+したがって、本研究は\citet{gokcesu2024ps_aaai}より良いホライズン指数を主張しない。
+両者の違いは、裾の制御と推定誤差の修正方法にある。
+LiP-UCBは、少なくとも\(1-\delta\)の確率で、包絡線の被覆性とリグレット上界を保証する。
+反復平均法が保証するのは、期待リグレットである。
+反復平均法は、経験平均を候補スコアへ直接代入し、候補集合が空になると終了する。
+LiP-UCBは、妥当な信頼上界をLipschitz連続性によって伝播する。
+そのため、近傍の観測が孤立した誤評価を修正できる。
+
+
+\section{ノイズなし解析の証明}
+\label{app:noiseless_proofs}
+
+\subsection{補題~\ref{lem:inst_regret_2L_d}の証明}
+\label{app:proof_inst_regret_2L_d}
+
+\begin{proof}
+\(t\ge1\)を固定し、
+\[
+i^\star\in\arg\min_{1\le i\le t}\|x_{t+1}-x_i\|
+\]
+とする。
+このとき、\(d_t(x_{t+1})=\|x_{t+1}-x_{i^\star}\|\)である。
+仮定~\ref{asm:lipschitz}より、\(\mathcal X\)上で\(f\le\hat f_t\)である。
+また、\(x_{t+1}\)は\(\hat f_t\)を最大化する。
+これらと、\(\hat f_t\)の定義と、同じ添字\(i^\star\)でのLipschitz連続性から、
+\[
+f(x^\star)
+\le \hat f_t(x^\star)
+\le \hat f_t(x_{t+1})
+\le f(x_{i^\star})+L\,d_t(x_{t+1})
+\le f(x_{t+1})+2L\,d_t(x_{t+1})
+\]
+を得る。
+これは\eqref{eq:inst_regret_d}である。
+\end{proof}
+
+
+\subsection{補題~\ref{lem:packing_dt_r_far}の証明}
+\label{app:proof_packing_dt_r_far}
+
+\begin{lemma}[最近傍距離が大きいラウンドに対する充填上界]
+\label{lem:packing_dt_r_far}
+\(d\ge1\)、\(T\ge2\)、\(x_1,\dots,x_T\in[0,1]^d\)とし、\(d_t\)と\(v_d\)は節~\ref{sec:preliminaries}のとおりとする。
+\(r>0\)に対して、
+\[
+N_r(T)\triangleq \#\bigl\{t\in\{1,\dots,T-1\}: d_{t}(x_{t+1}) \ge r\bigr\}
+\]
+と定義する。
+このとき、すべての\(r>0\)に対して
+\begin{equation}
+\label{eq:packing_dt_r_far}
+N_r(T)\le \frac{(1+r)^d}{v_d(r/2)^d}
+\end{equation}
+が成り立つ。
+\end{lemma}
+
+\begin{proof}
+\(m=N_r(T)\)とし、\(d_{t_k}(x_{t_k+1})\ge r\)を満たすラウンドを\(t_1<\cdots<t_m\)とする。
+また、\(z^{(k)}\triangleq x_{t_k+1}\)とおく。
+\(a<b\)ならば、点\(z^{(a)}\)は\(\{x_1,\dots,x_{t_b}\}\)に含まれる。
+よって、
+\[
+\|z^{(b)}-z^{(a)}\|
+\ge d_{t_b}(x_{t_b+1})
+\ge r
+\]
+である。
+したがって、各\(z^{(k)}\)を中心とする半径\(r/2\)の開球は、互いに交わらない。
+これらの開球は、体積\((1+r)^d\)の直方体\([-r/2,\,1+r/2]^d\)に含まれる。
+体積を比べると\(m\,v_d(r/2)^d\le(1+r)^d\)となり、これは\eqref{eq:packing_dt_r_far}である。
+\end{proof}
+
+
+\subsection{補題~\ref{lem:geom_sum_dt_layercake}の証明}
+\label{app:proof_geom_sum_dt_layercake_short}
+
+\begin{proof}
+\(N_r(T)\)を補題~\ref{lem:packing_dt_r_far}のとおりとする。
+\(d_t(x_{t+1})=\int_0^\infty\mathbf 1\{d_t(x_{t+1})\ge r\}\,dr\)であり、\(d_t(x_{t+1})\le\mathrm{diam}([0,1]^d)=\sqrt d\)である。
+これを\(t=1,\dots,T-1\)について足し合わせると、layer-cake恒等式
+\[
+\sum_{t=1}^{T-1} d_t(x_{t+1})
+=
+\int_0^{\sqrt d} N_r(T)\,dr
+\]
+を得る。
+\(C_d^0\triangleq 2^{2d}/v_d\)とおく。
+このとき、\(N_r(T)\)は次の三つの上界を満たす。
+\begin{align*}
+N_r(T)&\le T-1, && r>0,\\
+N_r(T)&\le C_d^0r^{-d}, && 0<r\le1,\\
+N_r(T)&\le\frac{2^d}{v_d}\Bigl(1+\frac1r\Bigr)^d\le C_d^0, && r\ge1.
+\end{align*}
+第一の上界は自明である。
+第二の上界は、\(0<r\le1\)では\((1+r)^d\le2^d\)なので、\eqref{eq:packing_dt_r_far}から従う。
+第三の上界は、\(r\ge1\)において\eqref{eq:packing_dt_r_far}から従う。
+ここで、
+\[
+r_0\triangleq\min\Bigl\{1,\Bigl(\frac{C_d^0}{T-1}\Bigr)^{1/d}\Bigr\}
+\]
+と定義する。
+\(r_0<1\)のとき\(C_d^0r_0^{-d}=T-1\)なので、\(r_0\)は第一と第二の上界が一致する半径である。
+三つの上界を、それぞれ区間\([0,r_0]\)、\([r_0,1]\)、\([1,\sqrt d]\)で用いると、
+\[
+\sum_{t=1}^{T-1} d_t(x_{t+1})
+\le
+(T-1)r_0
++C_d^0\int_{r_0}^{1}r^{-d}\,dr
++C_d^0(\sqrt d-1)
+\]
+を得る。
+\(d=1\)のとき、
+\[
+(T-1)r_0\le C_1^0,
+\qquad
+\int_{r_0}^1r^{-1}\,dr=\log(1/r_0)\le\log(T-1)+O(1)
+\]
+である。
+よって、上界\(C_1^{(\mathrm{geom})}(1+\log(T-1))\)を得る。
+\(d\ge2\)のとき、\(\int_{r_0}^1r^{-d}\,dr\le r_0^{1-d}/(d-1)\)である。
+また、\(r_0\)の選び方から、
+\[
+(T-1)r_0=O_d\bigl((T-1)^{(d-1)/d}\bigr),
+\qquad
+r_0^{1-d}=O_d\bigl((T-1)^{(d-1)/d}\bigr)
+\]
+である。
+\(O_d(1)\)項を定数へ吸収すると、\eqref{eq:geom_sum_dt_bound}が示される。
+\end{proof}
+\section{ノイズあり解析の証明}
+\label{app:noisy_proofs}
+
+本付録では、条件付きsub-Gaussianノイズ下のLiP-UCBについて、節~\ref{sec:noisy_ps_ucb_interval_tightening}の結果を証明する。
+本付録全体を通して、仮定~\ref{asm:lipschitz}と仮定~\ref{ass:conditional_subgaussian_noise}が成り立つとする。
+仮定~\ref{ass:scale_depth}と仮定~\ref{ass:multiscale_cover}は、有限な複数スケールの上界が必要とする箇所で明示的に用いる。
+まず記法を定め、セルの信頼区間が時間について一様に成り立つことを示す。
+この証明では、適応的に選ばれたクエリ点を扱うためにマルチンゲールの議論を用いる。
+次に、幅に基づくリグレット帰着、近傍項と遠方項の上界、累積リグレット定理を順に証明する。
+
+
+\subsection{設定と記法}
+\label{app:noisy_setup}
+
+節~\ref{sec:noisy_algorithm}とアルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}の記法を用いる。
+すなわち、セル\(C_m(z)=\mathcal X\cap B(z,r_m)\)、訪問回数\(N_t(z,m)\)、経験平均\(\hat\mu_t(z,m)\)、信頼半径\(\gamma_t(z,m)\)と信頼度配分\(\delta_{t,m,z}=6\delta/(\pi^2t^2S_M)\)、活性セルの集合\(\mathcal A_t\)、伝播した下限\(L_{t,z,m}\)と上限\(U_{t,z,m}\)、包絡線\(\underline g_t,\overline g_t\)と\(\underline f_t,\overline f_t\)（\(\underline f_0\equiv0\)、\(\overline f_0\equiv1\)）、半幅\(w_t(x)=(\overline f_t(x)-\underline f_t(x))/2\)、選択規則\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\)である。
+仮定~\ref{ass:scale_depth}の\(\varepsilon_m=2^{-m}\)と\(r_m=\varepsilon_m/(8L)\)も用いる。
+ただし、\(\varepsilon_m\)は\(m=M+1\)まで定義を延ばす。
+定義~\ref{def:local_threshold_nmloc}の\(\Lambda_T\)、\(\bar\gamma_T\)、\(n_m^{\mathrm{loc}}\)も用いる。
+さらに、最近傍距離を\(d_t(x)=\min_{1\le i\le t}\|x-x_i\|\)、ギャップを\(\Delta(x)=f(x^\star)-f(x)\)と書く。
+
+\(N_t(z,m)\ge1\)のとき、セルにおけるノイズなしの値の平均を
+\[
+\bar f_t(z,m)
+\triangleq
+\frac{1}{N_t(z,m)}\sum_{s=1}^{t}f(x_s)\,\mathbf 1\{x_s\in C_m(z)\}
+\]
+と定義する。
+このとき、
+\[
+\hat\mu_t(z,m)-\bar f_t(z,m)
+=
+\frac{1}{N_t(z,m)}
+\sum_{s=1}^{t}
+\eta_s\,\mathbf 1\{x_s\in C_m(z)\}
+\]
+が成り立つ。
+ラウンド\(t\)までの良事象を
+\[
+\mathcal E_t
+\triangleq
+\left\{
+\left|\hat\mu_s(z,m)-\bar f_s(z,m)\right|\le\gamma_s(z,m)
+\ \text{がすべての } s\in\{1,\dots,t\}\text{ と }(z,m)\in\mathcal A_s\text{ で成り立つ}
+\right\}
+\]
+と定義する。
+ただし、\(\mathcal E_0\)は全確率空間とする。
+
+\paragraph{セル数.}
+仮定~\ref{ass:scale_depth}と仮定~\ref{ass:multiscale_cover}のもとで、\(a_T\triangleq\min\{1,\epsilon_T^\star\}\)とする。
+\(M\)を最小の深さに選んだので、\(2^{-M}>a_T/4\)である。
+\(r_m=\varepsilon_m/(8L)\)は\(m\)について減少するので、保持した各スケールで
+\[
+c r_m\ge c r_M>\frac{c\,a_T}{32L}
+\]
+が成り立つ。
+\(c r_m>\sqrt d\)のときは、\([0,1]^d\)の二点間の距離が\(\sqrt d\)を超えないので、\(\mathrm{Pack}(\mathcal X,c r_m)=1\)である。
+それ以外のときは\(c r_m\in(0,\sqrt d]\)であり、補題~\ref{lem:cube_packing_bound}より
+\[
+\mathrm{Pack}(\mathcal X,c r_m)
+\le C_d^{\mathrm{pack}}(c r_m)^{-d}
+\le C_d^{\mathrm{pack}}\left(\frac{32L}{c\,a_T}\right)^{d}
+\]
+となる。
+式~\eqref{eq:center_set_size_condition}を\(m\)について足し合わせると、
+\[
+S_M
+\le
+C_{\mathcal Z}(M+1)
+\left[
+1+
+C_d^{\mathrm{pack}}
+\left(\frac{32L}{c\,a_T}\right)^d
+\right]
+\]
+を得る。
+したがって、\(d\)、\(L\)、\(\sigma\)、\(c\)、\(C_{\mathcal Z}\)を固定すると、\(\log S_M=O(\log T)\)である。
+
+\paragraph{二進集合.}
+\(m\in\{0,\dots,M\}\)と\(\epsilon\in(2^{-M},1)\)に対して、幅の二進スライス、そのうちギャップが大きい部分、近傍ラウンドと遠方ラウンドを
+\begin{align*}
+\mathcal T_m
+&\triangleq
+\left\{
+t\in\{1,\dots,T-1\}:
+\varepsilon_{m+1}<w_t(x_{t+1})\le\varepsilon_m
+\right\},
+\qquad
+\mathcal T_{m,\ge\epsilon}
+\triangleq
+\left\{
+t\in\mathcal T_m:\Delta(x_{t+1})\ge\epsilon
+\right\},
+\\
+\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}
+&\triangleq
+\left\{
+t\in\mathcal T_{m,\ge\epsilon}:d_t(x_{t+1})\le r_m
+\right\},
+\qquad
+\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}
+\triangleq
+\left\{
+t\in\mathcal T_{m,\ge\epsilon}:d_t(x_{t+1})>r_m
+\right\}
+\end{align*}
+と定義する。
+\(\mathcal T_{m,\ge\epsilon}\)は、近傍部分と遠方部分の互いに素な和集合である。
+
+
+\subsection{良事象と伝播包絡線の妥当性}
+\label{app:proof_clean_event_and_validity}
+
+\begin{lemma}[良事象の確率]
+\label{lem:clean_event_probability}
+仮定~\ref{ass:conditional_subgaussian_noise}のもとで、任意の\(\delta\in(0,1)\)、ホライズン\(T\ge2\)、および信頼度配分\(\delta_{t,m,z}=6\delta/(\pi^2t^2S_M)\)をもつ任意の有限な複数スケールのセル族に対して、
+\[
+\mathbb P(\mathcal E_T)\ge 1-\delta.
+\]
+\end{lemma}
+
+\begin{proof}
+方針を述べる。
+各セルと各訪問回数\(n\)について、最初の\(n\)回の訪問でのノイズの和を、停止した指数型優マルチンゲールで抑える。
+その後、セルと訪問回数について合併上界をとる。
+
+\emph{優マルチンゲール.}
+セル\((z,m)\)を固定する。
+\(x_t\)は\(\mathcal F_{t-1}\)-可測なので、指示変数\(\mathbf 1\{x_t\in C_m(z)\}\in\{0,1\}\)も\(\mathcal F_{t-1}\)-可測である。
+すなわち、この指示変数は予測可能である。
+したがって、任意の\(\lambda\in\mathbb R\)に対して、仮定~\ref{ass:conditional_subgaussian_noise}よりほとんど確実に
+\begin{align}
+&\mathbb E\!\left[
+\exp\!\left(
+\lambda\mathbf 1\{x_t\in C_m(z)\}\eta_t
+-\tfrac{\lambda^2\sigma^2}{2}\mathbf 1\{x_t\in C_m(z)\}
+\right)
+\,\middle|\,\mathcal F_{t-1}
+\right]
+\notag\\
+&\quad=
+1-\mathbf 1\{x_t\in C_m(z)\}
++\mathbf 1\{x_t\in C_m(z)\}\,
+e^{-\lambda^2\sigma^2/2}\,
+\mathbb E\!\left[e^{\lambda\eta_t}\,\middle|\,\mathcal F_{t-1}\right]
+\le1
+\label{eq:predictable_subgaussian_increment}
+\end{align}
+が成り立つ。
+指数過程を
+\[
+M_t(\lambda)
+\triangleq
+\exp\left(
+\lambda\sum_{s=1}^{t}\eta_s\mathbf 1\{x_s\in C_m(z)\}
+-\frac{\lambda^2\sigma^2}{2}N_t(z,m)
+\right),
+\qquad
+M_0(\lambda)\triangleq1
+\]
+と定義する。
+\(N_t(z,m)=N_{t-1}(z,m)+\mathbf 1\{x_t\in C_m(z)\}\)なので、\(M_t(\lambda)\)は\(M_{t-1}(\lambda)\)と式~\eqref{eq:predictable_subgaussian_increment}の指数関数との積である。
+\(M_{t-1}(\lambda)\)は\(\mathcal F_{t-1}\)-可測なので、\(\mathbb E[M_t(\lambda)\mid\mathcal F_{t-1}]\le M_{t-1}(\lambda)\)である。
+ゆえに、\(\{M_t(\lambda)\}_{t\ge0}\)は非負の優マルチンゲールである。
+
+\emph{訪問時刻.}
+\(j\)回目の訪問時刻を\(\tau_j(z,m)\triangleq\inf\{t\ge1:N_t(z,m)=j\}\)と定義する（\(\inf\emptyset=\infty\)）。
+\(t\ge1\)に対して
+\[
+\{\tau_j(z,m)=t\}
+=\{N_{t-1}(z,m)=j-1\}\cap\{x_t\in C_m(z)\}
+\in\mathcal F_{t-1}
+\]
+なので、\(\tau_j(z,m)\)は停止時刻である。
+\(\tau_j(z,m)<\infty\)のとき\(\xi_j^{z,m}\triangleq\eta_{\tau_j(z,m)}\)、それ以外のとき\(\xi_j^{z,m}\triangleq0\)と定義する。
+事象\(\{\tau_n(z,m)\le T\}\)上では\(N_{\tau_n(z,m)}(z,m)=n\)であり、
+\begin{equation}
+\sum_{s=1}^{\tau_n(z,m)}\eta_s\mathbf 1\{x_s\in C_m(z)\}
+=
+\sum_{j=1}^{n}\xi_j^{z,m}
+\label{eq:stopped_noise_sum}
+\end{equation}
+が成り立つ。
+したがって、この事象上で\(M_{\tau_n(z,m)}(\lambda)
+=\exp(\lambda\sum_{j=1}^{n}\xi_j^{z,m}-\lambda^2\sigma^2n/2)\)である。
+
+\emph{固定した訪問回数での偏差.}
+\(n\ge1\)を固定し、\(\sigma>0\)とする。
+\(\tau_n(z,m)\wedge T\)は有界停止時刻なので、選択停止定理より
+\[
+\mathbb E\bigl[M_{\tau_n(z,m)\wedge T}(\lambda)\bigr]\le M_0(\lambda)=1
+\]
+が成り立つ。
+\(a>0\)と\(\lambda>0\)を固定する。
+事象\(\{\tau_n(z,m)\le T,\ \sum_{j=1}^{n}\xi_j^{z,m}\ge a\}\)上では\(\tau_n(z,m)\wedge T=\tau_n(z,m)\)である。
+よって、この事象上で\(M_{\tau_n(z,m)\wedge T}(\lambda)\ge\exp(\lambda a-\lambda^2\sigma^2n/2)\)が成り立つ。
+Markovの不等式でこの事象の確率を抑え、\(\lambda=a/(n\sigma^2)\)と選ぶと、
+\[
+\mathbb P\left(\tau_n(z,m)\le T,\ \sum_{j=1}^{n}\xi_j^{z,m}\ge a\right)
+\le\exp\left(-\lambda a+\frac{\lambda^2\sigma^2n}{2}\right)
+=\exp\left(-\frac{a^2}{2n\sigma^2}\right)
+\]
+を得る。
+ノイズ\(-\eta_t\)も同じ\(\sigma\)で仮定~\ref{ass:conditional_subgaussian_noise}を満たすので、同じ議論で下側の裾も抑えられる。
+そこで、
+\[
+\delta_{n,m,z}^{\mathrm{vis}}\triangleq\frac{6\delta}{\pi^2n^2S_M}
+\qquad\text{とし、}\qquad
+a=\sigma\sqrt{2n\log\bigl(2/\delta_{n,m,z}^{\mathrm{vis}}\bigr)}
+\]
+と選ぶ。
+このとき\(2\exp(-a^2/(2n\sigma^2))=\delta_{n,m,z}^{\mathrm{vis}}\)なので、
+\begin{equation}
+\mathbb P\left(
+\tau_n(z,m)\le T,\
+\left|\sum_{j=1}^{n}\xi_j^{z,m}\right|
+>\sigma\sqrt{2n\log\bigl(2/\delta_{n,m,z}^{\mathrm{vis}}\bigr)}
+\right)
+\le
+\delta_{n,m,z}^{\mathrm{vis}}
+\label{eq:stopped_two_sided_subgaussian_tail}
+\end{equation}
+を得る。
+\(\sigma=0\)のときは、任意の\(\lambda\in\mathbb R\)に対して、条件付きJensen不等式より
+\[
+1=\exp\bigl(\lambda\mathbb E[\eta_t\mid\mathcal F_{t-1}]\bigr)
+\le\mathbb E\bigl[e^{\lambda\eta_t}\mid\mathcal F_{t-1}\bigr]\le1
+\]
+が成り立つ。
+指数関数の狭義凸性より、\(\eta_t=0\)がほとんど確実に成り立つ。
+よって、すべての\(\xi_j^{z,m}\)は\(0\)であり、式~\eqref{eq:stopped_two_sided_subgaussian_tail}の確率は\(0\)である。
+
+\emph{訪問回数からラウンドへ.}
+\(N_t(z,m)=n\ge1\)を満たす\(t\le T\)を固定する。
+このとき\(\tau_n(z,m)\le t\le T\)であり、区間\((\tau_n(z,m),t]\)には訪問が起きない。
+よって、式~\eqref{eq:stopped_noise_sum}より
+\[
+\hat\mu_t(z,m)-\bar f_t(z,m)=\frac1n\sum_{j=1}^{n}\xi_j^{z,m}
+\]
+が成り立つ。
+さらに\(n=N_t(z,m)\le t\)なので、
+\[
+\delta_{t,m,z}=\frac{6\delta}{\pi^2t^2S_M}\le\delta_{n,m,z}^{\mathrm{vis}}
+\]
+が成り立つ。
+ゆえに、\(\sigma\sqrt{2\log(2/\delta_{n,m,z}^{\mathrm{vis}})/n}\le\gamma_t(z,m)\)が成り立つ。
+したがって、式~\eqref{eq:stopped_two_sided_subgaussian_tail}の余事象がすべての\(n\in\{1,\dots,T\}\)で成り立つなら、\((z,m)\in\mathcal A_t\)を満たすすべての\(t\le T\)で\(|\hat\mu_t(z,m)-\bar f_t(z,m)|\le\gamma_t(z,m)\)が成り立つ。
+
+\emph{合併上界.}
+式~\eqref{eq:stopped_two_sided_subgaussian_tail}をすべてのセルとすべての\(n\le T\)に適用する。
+\(\sum_{m=0}^{M}|\mathcal Z_m|=S_M\)と\(\sum_{n\ge1}n^{-2}=\pi^2/6\)を用いると、
+\[
+\mathbb P(\mathcal E_T^c)
+\le
+\sum_{m=0}^{M}\sum_{z\in\mathcal Z_m}\sum_{n=1}^{\infty}
+\frac{6\delta}{\pi^2n^2S_M}
+=
+\delta
+\qedhere
+\]
+を得る。
+\end{proof}
+
+
+\begin{lemma}[縮小包絡線の妥当性と単調性]
+\label{lem:validity_interval_tightening}
+\(f:\mathcal X\to[0,1]\)は仮定~\ref{asm:lipschitz}を満たすとし、アルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}のclip付き再帰更新を考える。
+任意の\(t\in\{1,\dots,T\}\)に対して、良事象\(\mathcal E_t\)上で
+\[
+\underline g_t(x)\le f(x)\le \overline g_t(x)
+\quad\text{かつ}\quad
+\underline f_t(x)\le f(x)\le \overline f_t(x),
+\qquad \forall x\in\mathcal X
+\]
+が成り立ち、したがって\(w_t(x)\ge0\)である。
+また、良事象とは無関係に、すべての\(x\in\mathcal X\)と\(t\ge0\)に対して\(w_t(x)\le1/2\)と
+\[
+\overline f_{t+1}(x)\le \overline f_t(x),
+\qquad
+\underline f_{t+1}(x)\ge \underline f_t(x)
+\]
+が成り立つ。
+したがって、\(w_t(x)\)は\(t\)について非増加である。
+\end{lemma}
+
+\begin{proof}
+\emph{現在のラウンドの包絡線.}
+\(t\in\{1,\dots,T\}\)を固定し、\(\mathcal E_t\)が成り立つとする。
+さらに、\(x\in\mathcal X\)と\((z,m)\in\mathcal A_t\)を固定する。
+\(x_s\in C_m(z)\)を満たす各\(x_s\)は\(\|x_s-z\|\le r_m\)を満たす。
+よって、\(|f(x_s)-f(z)|\le Lr_m\)をこれらの\(s\le t\)について平均すると、\(|\bar f_t(z,m)-f(z)|\le Lr_m\)を得る。
+この不等式、\(\mathcal E_t\)、および\(z\)と\(x\)の間のLipschitz連続性より、
+\begin{align*}
+|f(x)-\hat\mu_t(z,m)|
+&\le
+|f(x)-f(z)|+|f(z)-\bar f_t(z,m)|+|\bar f_t(z,m)-\hat\mu_t(z,m)|
+\\
+&\le
+L\|x-z\|+Lr_m+\gamma_t(z,m)
+\end{align*}
+が成り立つ。
+これは\(L_{t,z,m}(x)\le f(x)\le U_{t,z,m}(x)\)を意味する。
+\((z,m)\in\mathcal A_t\)について下限の最大値と上限の最小値をとると、\(\underline g_t(x)\le f(x)\le\overline g_t(x)\)を得る。
+
+\emph{縮小した包絡線.}
+\(t\)に関する帰納法を用いる。
+\(t=0\)の場合は、\(f\)が\([0,1]\)に値をとることから従う。
+\(\mathcal E_{t-1}\)上で\(\underline f_{t-1}\le f\le\overline f_{t-1}\)が成り立つと仮定する。
+\(\mathcal E_t\subseteq\mathcal E_{t-1}\)なので、\(\mathcal E_t\)上ではこの仮定と現在のラウンドの上下界がともに成り立つ。
+これらと\(0\le f\le1\)より
+\[
+\max\{0,\underline f_{t-1},\underline g_t\}\le f
+\le\min\{1,\overline f_{t-1},\overline g_t\}
+\]
+であり、これは\(\underline f_t\le f\le\overline f_t\)にほかならない。
+特に、\(\mathcal E_t\)上で\(w_t(x)\ge0\)である。
+
+\emph{決定論的な主張.}
+clip付き更新より\(\underline f_t\ge0\)かつ\(\overline f_t\le1\)なので、すべての\(t\)と\(x\)に対して\(w_t(x)\le1/2\)である。
+再帰更新より
+\begin{align*}
+\overline f_{t+1}&=\min\{1,\overline f_t,\overline g_{t+1}\}\le\overline f_t,\\
+\underline f_{t+1}&=\max\{0,\underline f_t,\underline g_{t+1}\}\ge\underline f_t
+\end{align*}
+なので、\(w_{t+1}(x)\le w_t(x)\)である。
+これらの議論はいずれも良事象を用いない。
+\end{proof}
+\subsection{幅に基づくリグレットへの帰着}
+\label{app:noisy_width_reduction}
+
+\begin{lemma}[幅による瞬時リグレットの制御]
+\label{lem:inst_regret_by_width}
+節~\ref{sec:problem_setting}の問題設定と、
+アルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}の
+再帰的に縮小した包絡線のもとで、\(t\in\{1,\dots,T-1\}\)を固定する。
+\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\)、
+\(x^\star\in\arg\max_{x\in\mathcal X} f(x)\)とする。
+このとき、良事象\(\mathcal E_t\)上で次が成り立つ。
+\[
+f(x^\star)-f(x_{t+1})
+\le
+2\,w_t(x_{t+1}).
+\]
+\end{lemma}
+
+\begin{proof}
+\(\mathcal E_t\)上では、補題~\ref{lem:validity_interval_tightening}により包絡線は妥当である。
+また、\(x_{t+1}\)は\(\overline f_t\)を最大化する。したがって、
+\[
+f(x^\star)-f(x_{t+1})
+\le
+\overline f_t(x^\star)-\underline f_t(x_{t+1})
+\le
+\overline f_t(x_{t+1})-\underline f_t(x_{t+1})
+=
+2w_t(x_{t+1}).
+\]
+\end{proof}
+
+\begin{lemma}[累積幅による累積リグレット上界]
+\label{lem:cum_regret_by_width}
+補題~\ref{lem:inst_regret_by_width}の設定のもとで、\(t=1,\dots,T-1\)について
+\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\)と仮定する。
+\(\Delta_t\)と\(R_T\)は節~\ref{sec:problem_setting}のとおりとする。
+良事象\(\mathcal E_T\)が成り立つなら、次が成り立つ。
+\[
+\begin{aligned}
+0&\le\Delta_1\le\min\{1,L\sqrt d\},\\
+R_T
+&\le
+\Delta_1
++
+2\sum_{t=1}^{T-1} w_t(x_{t+1})
+\le
+\min\{1,L\sqrt d\}
++
+2\sum_{t=1}^{T-1} w_t(x_{t+1}).
+\end{aligned}
+\]
+\end{lemma}
+
+\begin{proof}
+\(R_T=\Delta_1+\sum_{t=1}^{T-1}\Delta_{t+1}\)と書く。
+すべての\(t\le T\)について\(\mathcal E_T\subseteq\mathcal E_t\)なので、
+補題~\ref{lem:inst_regret_by_width}から、\(t=1,\dots,T-1\)について
+\(\Delta_{t+1}\le2w_t(x_{t+1})\)を得る。これを足し合わせると、最初の不等式を得る。
+\(f\)は\([0,1]\)に値をとる\(L\)-Lipschitz関数であり、
+\(\operatorname{diam}(\mathcal X)=\sqrt d\)である。
+ゆえに、次が成り立つ。
+\[
+0
+\le
+\Delta_1
+\le
+\min\{1,L\|x^\star-x_1\|\}
+\le
+\min\{1,L\sqrt d\}.
+\qedhere
+\]
+\end{proof}
+
+
+\subsection{単位立方体に対する充填上界}
+\label{app:cube_packing}
+
+\begin{lemma}[\(\lbrack 0,1\rbrack^d\)に対する充填上界]
+\label{lem:cube_packing_bound}
+\(d\ge1\)、\(\mathcal X=[0,1]^d\)とし、
+\(\mathrm{Pack}(\mathcal X,r)\)を定義~\ref{def:packing_number}のとおりとする。
+このとき、\(d\)のみに依存する定数\(C_d^{\mathrm{pack}}>0\)が存在し、
+\[
+\mathrm{Pack}(\mathcal X,r)\le C_d^{\mathrm{pack}} r^{-d},
+\qquad
+\forall r\in(0,\sqrt d].
+\]
+\end{lemma}
+
+\begin{proof}
+点間距離が\(r\)より大きい集合\(S\subseteq[0,1]^d\)を取る。
+補題~\ref{lem:packing_dt_r_far}の証明と同様に、球\(B(x,r/2)\)（\(x\in S\)）の内部は互いに交わらず、
+各球は\([-r/2,1+r/2]^d\)に含まれる。
+ゆえに、次が成り立つ。
+\[
+|S|\,v_d\left(\frac r2\right)^d\le(1+r)^d.
+\]
+ここで、\(v_d\)は\(d\)次元ユークリッド単位球の体積である。
+\(1+r\le1+\sqrt d\)を用いて\(S\)について上限を取ると、次の定数で主張を得る。
+\[
+C_d^{\mathrm{pack}}
+\triangleq
+\frac{2^d(1+\sqrt d)^d}{v_d}.
+\]
+\end{proof}
+
+
+\subsection{遠方項の上界}
+\label{app:proof_far_term_bound_covering}
+
+遠方寄与は、ユークリッド充填の議論で上から抑える。
+スケール\(m\)において、過去のすべての点から\(r_m\)より遠いクエリ点どうしは、
+互いに\(r_m\)-分離されている。
+
+\begin{lemma}[充填による遠方項の上界]
+\label{lem:far_term_bound_covering}
+付録~\ref{app:noisy_setup}のノイズあり設定と二進集合のもとで、
+\(\varepsilon_m\)と\(r_m\)を仮定~\ref{ass:scale_depth}のとおりとする。
+良事象\(\mathcal E_T\)が成り立つと仮定し、\(\epsilon\in(2^{-M},1)\)を固定する。
+このとき、
+\[
+2\sum_{m=0}^{M}\varepsilon_m
+\bigl|\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}\bigr|
+\le
+\begin{cases}
+O\!\bigl(L(1+\log(1/\epsilon))\bigr), & d=1,\\[1mm]
+O_d\!\bigl(L^d\epsilon^{-(d-1)}\bigr), & d\ge 2.
+\end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+\(m\in\{0,\dots,M\}\)を固定する。
+\(r_m>\sqrt d\)なら、すべての\(x\)と\(t\)について次が成り立つ。
+\[
+d_t(x)\le\operatorname{diam}(\mathcal X)=\sqrt d<r_m.
+\]
+したがって、\(\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}=\varnothing\)である。
+以下、\(r_m\le\sqrt d\)とする。
+\(\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}\)の二元\(s<t\)を取ると、点\(x_{s+1}\)は\(x_1,\dots,x_t\)の一つである。
+ゆえに、次が成り立つ。
+\[
+\|x_{t+1}-x_{s+1}\|\ge d_t(x_{t+1})>r_m.
+\]
+よって、スケール\(m\)の遠方クエリ点は互いに\(r_m\)-分離されている。
+補題~\ref{lem:cube_packing_bound}と\(r_m=\varepsilon_m/(8L)\)から、
+\[
+2\varepsilon_m
+\bigl|\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}\bigr|
+\le
+2\varepsilon_m\,\mathrm{Pack}(\mathcal X,r_m)
+\le
+2C_d^{\mathrm{pack}}\varepsilon_m\left(\frac{8L}{\varepsilon_m}\right)^d
+=
+O_d\!\left(L^d\varepsilon_m^{-(d-1)}\right).
+\]
+この上界はすべてのスケールで成り立つ。
+
+残るのは、寄与し得るスケールの限定である。
+\(t\in\mathcal T_{m,\ge\epsilon}\)なら、\(\mathcal E_T\)上で\(\mathcal E_t\)が成り立つ。
+補題~\ref{lem:inst_regret_by_width}と\(t\in\mathcal T_m\)から、次を得る。
+\[
+\epsilon\le\Delta(x_{t+1})\le2w_t(x_{t+1})\le2\varepsilon_m.
+\]
+ゆえに、\(\mathcal T_{m,\ge\epsilon}\)が空でないのは、\(m\)が次を満たすときに限る。
+\[
+m\le m_\epsilon\triangleq\lfloor\log_2(2/\epsilon)\rfloor.
+\]
+また、\(\epsilon>2^{-M}\)から\(m_\epsilon\le M\)が従う。
+等比級数の和から、
+\begin{equation}
+\label{eq:dyadic_sum_orders}
+\sum_{m=0}^{m_\epsilon}\varepsilon_m^{-a}
+=
+O_a\!\left(\epsilon^{-a}\right)
+\quad(a>0),
+\qquad
+\sum_{m=0}^{m_\epsilon}1
+=
+m_\epsilon+1
+=
+O\!\left(1+\log(1/\epsilon)\right).
+\end{equation}
+スケールごとの上界を\(m\le m_\epsilon\)について足し合わせる。
+\(a=d-1\)として式~\eqref{eq:dyadic_sum_orders}を適用すると
+（\(d=1\)では項数の式を用いる）、補題を得る。
+\end{proof}
+
+
+\subsection{近傍観測による局所的な幅の制御}
+\label{app:noisy_local_width_control}
+
+訪問を繰り返すと、セルの信頼半径は縮小する。
+その結果得られた上界は、Lipschitz連続性によって近傍点へ伝播する。
+\(\gamma_t(z,m)\)と\(\delta_{t,m,z}\)は付録~\ref{app:noisy_setup}のとおりとし、
+\(\Lambda_T\)と\(\bar\gamma_T\)は定義~\ref{def:local_threshold_nmloc}のとおりとする。
+\(t\le T\)なので、次が成り立つ。
+\[
+\log(2/\delta_{t,m,z})=\log\bigl(\pi^2t^2S_M/(3\delta)\bigr)\le\Lambda_T.
+\]
+したがって、すべての活性セル\((z,m)\in\mathcal A_t\)について
+\begin{equation}
+\label{eq:gamma_le_gamma_bar}
+\gamma_t(z,m)
+\le
+\bar\gamma_T\!\bigl(N_t(z,m)\bigr)
+\end{equation}
+が成り立つ。また、写像\(n\mapsto\bar\gamma_T(n)\)は非増加である。
+
+\begin{lemma}[活性セルが導く幅の上界]
+\label{lem:width_to_neighbor}
+付録~\ref{app:noisy_setup}のセル統計量と再帰的に縮小した包絡線のもとで、
+任意の\(t\in\{1,\dots,T\}\)、\(x\in\mathcal X\)、活性セル\((z,m)\in\mathcal A_t\)について、
+\[
+w_t(x)
+\le
+\gamma_t(z,m)+Lr_m+L\|x-z\|
+\le
+\bar\gamma_T\!\bigl(N_t(z,m)\bigr)
++Lr_m+L\|x-z\|.
+\]
+\end{lemma}
+
+\begin{proof}
+再帰的縮小の構成により、次が成り立つ。
+\[
+\begin{aligned}
+\overline f_t(x)&\le U_{t,z,m}(x),
+\qquad
+\underline f_t(x)\ge L_{t,z,m}(x),\\
+U_{t,z,m}(x)-L_{t,z,m}(x)&=2\gamma_t(z,m)+2Lr_m+2L\|x-z\|.
+\end{aligned}
+\]
+両辺を\(2\)で割ると最初の不等式を得る。
+二番目の不等式は式~\eqref{eq:gamma_le_gamma_bar}から従う。
+\end{proof}
+
+
+\subsection{近傍項の上界}
+\label{app:near_term_bound}
+
+\begin{lemma}[局所閾値\(n_m^{\mathrm{loc}}\)による近傍項上界]
+\label{lem:near_term_bound_local_threshold}
+節~\ref{sec:noisy_algorithm}のノイズあり設定のもとで、
+良事象\(\mathcal E_T\)と仮定~\ref{asm:lipschitz}、\ref{ass:scale_depth}、
+\ref{ass:multiscale_cover}が成り立つと仮定し、\(\epsilon\in(2^{-M},1)\)を固定する。
+\(n_m^{\mathrm{loc}}\)は定義~\ref{def:local_threshold_nmloc}のとおりとし、
+\(\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}\)は付録~\ref{app:noisy_setup}のとおりとする。
+\(D_{\mathcal X}\triangleq\operatorname{diam}(\mathcal X)=\sqrt d\)とおき、
+\[
+\mathcal M_{\mathrm{fine}}
+\triangleq
+\{m\in\{0,\dots,M\}:c r_m\le D_{\mathcal X}\},
+\qquad
+\mathcal M_{\mathrm{coarse}}
+\triangleq
+\{0,\dots,M\}\setminus\mathcal M_{\mathrm{fine}}
+\]
+と定義する。近傍寄与を
+\[
+R_T^{\mathrm{near}}
+\triangleq
+\epsilon T
++
+\sum_{m=0}^{M}
+\sum_{t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}}
+\Delta(x_{t+1})
+\]
+と定義する。このとき、
+\[
+R_T^{\mathrm{near}}
+\le
+\epsilon T
++
+2C_{\mathcal Z}
+\sum_{\substack{
+m\in\mathcal M_{\mathrm{fine}}\\
+\varepsilon_m\ge\epsilon/2
+}}
+\varepsilon_m\,n_m^{\mathrm{loc}}\,
+\mathrm{Pack}(\mathcal X,c r_m)
++
+\min\left\{
+D_{\mathcal X}LT,\,
+C_{\mathcal Z}D_{\mathcal X}L
+\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+n_m^{\mathrm{loc}}
+\right\}.
+\]
+さらに、\(d\)、\(c\)、\(C_{\mathcal Z}\)のみに依存する定数\(C_{d,c,C_{\mathcal Z}}>0\)が存在し、
+\[
+R_T^{\mathrm{near}}
+\le
+\epsilon T
++
+C_{d,c,C_{\mathcal Z}}
+\begin{cases}
+\displaystyle
+L\!\left(1+\log(1/\epsilon)+\log_+(1/L)\right)
++
+\Lambda_T\!\left(
+L\sigma^2\epsilon^{-2}
++
+\min\{LT,\sigma^2/L\}
+\right),
+& d=1,
+\\[2mm]
+\displaystyle
+L^d\epsilon^{-(d-1)}
++
+L\!\left(1+\log_+(1/L)\right)
++
+\Lambda_T\!\left(
+L^d\sigma^2\epsilon^{-(d+1)}
++
+\min\{LT,\sigma^2/L\}
+\right),
+& d\ge2.
+\end{cases}
+\]
+\end{lemma}
+
+\(\varepsilon_m\)と\(r_m\)は仮定~\ref{ass:scale_depth}のとおりであり、
+\(\Lambda_T\)、\(\bar\gamma_T\)、\(n_m^{\mathrm{loc}}\)は定義~\ref{def:local_threshold_nmloc}のとおりである。
+\(\bar\gamma_T(n)\le\varepsilon_m/8\)は\(n\ge128\sigma^2\Lambda_T/\varepsilon_m^2\)と同値である。
+したがって、
+\begin{align}
+n_m^{\mathrm{loc}}
+&=
+\max\left\{1,\left\lceil\frac{128\sigma^2\Lambda_T}{\varepsilon_m^2}\right\rceil\right\}
+\le
+1+\frac{128\sigma^2\Lambda_T}{\varepsilon_m^2},
+\label{eq:def_n_m_loc_appendix}
+\\
+\bar\gamma_T(n_m^{\mathrm{loc}})
+&\le
+\frac{\varepsilon_m}{8}.
+\label{eq:gamma_nmloc_eps8}
+\end{align}
+各\(t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}\)について、
+\(x_{t+1}\in C_m(z_t)\)を満たす中心\(z_t\in\mathcal Z_m\)を一つ選ぶ。
+仮定~\ref{ass:multiscale_cover}によりスケール\(m\)のセルは\(\mathcal X\)を被覆するので、
+このような中心は存在する。
+近傍集合を、次のように閾値到達前のラウンドと閾値到達後のラウンドに分ける。
+\[
+\mathcal T_{m,\ge\epsilon,\mathrm{pre}}^{\mathrm{near}}
+\triangleq
+\left\{
+t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}:\;
+N_t(z_t,m)< n_m^{\mathrm{loc}}
+\right\},
+\qquad
+\mathcal T_{m,\ge\epsilon,\mathrm{post}}^{\mathrm{near}}
+\triangleq
+\left\{
+t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}:\;
+N_t(z_t,m)\ge n_m^{\mathrm{loc}}
+\right\}.
+\]
+
+\begin{lemma}[閾値到達前の近傍ラウンド数]
+\label{lem:pre_near_counting}
+\(\epsilon\in(2^{-M},1)\)を固定し、
+\(\mathcal T_{m,\ge\epsilon,\mathrm{pre}}^{\mathrm{near}}\)と割り当てた中心\(z_t\)を
+上のとおりとする。個数条件~\eqref{eq:center_set_size_condition}のもとで、
+すべての\(m\in\{0,\dots,M\}\)について、
+\[
+\left|
+\mathcal T_{m,\ge\epsilon,\mathrm{pre}}^{\mathrm{near}}
+\right|
+\le
+C_{\mathcal Z}\,
+n_m^{\mathrm{loc}}\,
+\mathrm{Pack}(\mathcal X,c r_m).
+\]
+\end{lemma}
+
+\begin{proof}
+\(z\in\mathcal Z_m\)を固定する。
+\(z_t=z\)である閾値到達前の近傍ラウンド\(t\)は、\(N_t(z,m)<n_m^{\mathrm{loc}}\)を満たす。
+そのクエリ\(x_{t+1}\in C_m(z)\)は、セル\(C_m(z)\)の訪問回数を一つ増やす。
+したがって、これらのラウンドにおける\(N_t(z,m)\)は、
+\(\{0,\dots,n_m^{\mathrm{loc}}-1\}\)の相異なる値をとる。
+ゆえに、\(z\)に割り当てられるラウンドは高々\(n_m^{\mathrm{loc}}\)個である。
+\(z\)について足し合わせ、式~\eqref{eq:center_set_size_condition}を用いると、
+\[
+\left|
+\mathcal T_{m,\ge\epsilon,\mathrm{pre}}^{\mathrm{near}}
+\right|
+\le
+n_m^{\mathrm{loc}}|\mathcal Z_m|
+\le
+C_{\mathcal Z}\,
+n_m^{\mathrm{loc}}\,
+\mathrm{Pack}(\mathcal X,c r_m).
+\]
+\end{proof}
+
+\paragraph{補題~\ref{lem:near_term_bound_local_threshold}の証明}
+\label{app:proof_near_term_bound_local_threshold}
+\(\mathcal E_T\)を仮定し、\(\epsilon\in(2^{-M},1)\)を固定する。
+\(D_{\mathcal X}\)、\(\mathcal M_{\mathrm{fine}}\)、\(\mathcal M_{\mathrm{coarse}}\)、
+\(R_T^{\mathrm{near}}\)は補題の主張のとおりとする。
+
+\begin{proof}
+二つの段階に分けて示す。
+
+\paragraph{段階1：閾値到達後の近傍ラウンドは存在しない}
+\(m\in\{0,\dots,M\}\)を固定し、\(t\in\mathcal T_{m,\ge\epsilon,\mathrm{post}}^{\mathrm{near}}\)と仮定する。
+\(N_t(z_t,m)\ge n_m^{\mathrm{loc}}\ge1\)なので、セル\((z_t,m)\)は活性である。
+このセルに補題~\ref{lem:width_to_neighbor}を適用する。
+さらに、\(\|x_{t+1}-z_t\|\le r_m\)、\(\bar\gamma_T\)の単調性、
+式~\eqref{eq:gamma_nmloc_eps8}、\(2Lr_m=\varepsilon_m/4\)を用いると、
+\[
+w_t(x_{t+1})
+\le
+\bar\gamma_T\!\bigl(N_t(z_t,m)\bigr)+2Lr_m
+\le
+\bar\gamma_T(n_m^{\mathrm{loc}})+\frac{\varepsilon_m}{4}
+\le
+\frac{3\varepsilon_m}{8}
+<
+\frac{\varepsilon_m}{2}
+=
+\varepsilon_{m+1}.
+\]
+一方、\(t\in\mathcal T_m\)は\(w_t(x_{t+1})>\varepsilon_{m+1}\)を要請するので、これは矛盾である。
+ゆえに、\(\mathcal T_{m,\ge\epsilon,\mathrm{post}}^{\mathrm{near}}=\varnothing\)であり、
+\(\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}
+=\mathcal T_{m,\ge\epsilon,\mathrm{pre}}^{\mathrm{near}}\)である。
+補題~\ref{lem:pre_near_counting}により、
+\[
+\left|
+\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}
+\right|
+\le
+C_{\mathcal Z}\,
+n_m^{\mathrm{loc}}\,
+\mathrm{Pack}(\mathcal X,c r_m).
+\]
+
+細スケール\(m\in\mathcal M_{\mathrm{fine}}\)では、
+補題~\ref{lem:inst_regret_by_width}と\(t\in\mathcal T_m\)から、
+各近傍ラウンドは次を満たす。
+\[
+\Delta(x_{t+1})\le2w_t(x_{t+1})\le2\varepsilon_m.
+\]
+また、補題~\ref{lem:far_term_bound_covering}の証明より、
+寄与するのは\(\varepsilon_m\ge\epsilon/2\)を満たすスケールだけである。
+したがって、細スケールの近傍寄与は高々
+\[
+2C_{\mathcal Z}
+\sum_{\substack{
+m\in\mathcal M_{\mathrm{fine}}\\
+\varepsilon_m\ge\epsilon/2
+}}
+\varepsilon_m\,n_m^{\mathrm{loc}}\,
+\mathrm{Pack}(\mathcal X,c r_m)
+\]
+である。
+粗スケール\(m\in\mathcal M_{\mathrm{coarse}}\)では、\(c r_m>D_{\mathcal X}\)である。
+\(\mathcal X\)の二点間距離は\(D_{\mathcal X}\)を超えないので、\(\mathrm{Pack}(\mathcal X,c r_m)=1\)である。
+また、すべての\(x\in\mathcal X\)について次が成り立つ。
+\[
+\Delta(x)\le L\|x^\star-x\|\le LD_{\mathcal X}.
+\]
+ゆえに、粗スケールの近傍寄与は
+\(C_{\mathcal Z}LD_{\mathcal X}\sum_{m\in\mathcal M_{\mathrm{coarse}}}n_m^{\mathrm{loc}}\)以下である。
+スライス\(\mathcal T_m\)は\(\{1,\dots,T-1\}\)の互いに素な部分集合なので、
+この寄与は\(LD_{\mathcal X}T\)以下でもある。
+したがって、
+\[
+\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+\sum_{t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}}
+\Delta(x_{t+1})
+\le
+\min\left\{
+L D_{\mathcal X}T,\,
+C_{\mathcal Z}L D_{\mathcal X}
+\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+n_m^{\mathrm{loc}}
+\right\}.
+\]
+二つの寄与を足し合わせると、補題の一つ目の上界を得る。
+
+\paragraph{段階2：スケールにわたる和の評価}
+\(m\in\mathcal M_{\mathrm{fine}}\)では\(c r_m\le\sqrt d\)である。
+補題~\ref{lem:cube_packing_bound}を半径\(c r_m\)で適用すると、下の一つ目の上界を得る。
+これと式~\eqref{eq:def_n_m_loc_appendix}から、二つ目の上界を得る。
+\[
+\begin{aligned}
+\mathrm{Pack}(\mathcal X,c r_m)
+&\le
+C_d^{\mathrm{pack}}\left(\frac{8L}{c\varepsilon_m}\right)^d,
+\\
+\varepsilon_m\,n_m^{\mathrm{loc}}\,\mathrm{Pack}(\mathcal X,c r_m)
+&\le
+K_{d,c}
+\left[
+L^d\varepsilon_m^{-(d-1)}
++
+L^d\sigma^2\Lambda_T\varepsilon_m^{-(d+1)}
+\right].
+\end{aligned}
+\]
+ここで、\(K_{d,c}>0\)は\(d\)と\(c\)のみに依存する。
+条件\(\varepsilon_m\ge\epsilon/2\)は\(m\le m_\epsilon\)と同値である。
+ここで、\(m_\epsilon\)は補題~\ref{lem:far_term_bound_covering}の証明で定めたものである。
+これらのスケールについて和をとり、式~\eqref{eq:dyadic_sum_orders}を\(a=d+1\)と\(a=d-1\)で適用する
+（\(d=1\)では項数の式を用いる）。
+その結果、細スケールの近傍寄与は高々
+\[
+K'_{d,c,C_{\mathcal Z}}
+\begin{cases}
+\displaystyle
+L\!\left(1+\log(1/\epsilon)\right)
++
+L\sigma^2\Lambda_T\epsilon^{-2},
+& d=1,
+\\[2mm]
+\displaystyle
+L^d\epsilon^{-(d-1)}
++
+L^d\sigma^2\Lambda_T\epsilon^{-(d+1)},
+& d\ge2
+\end{cases}
+\]
+である。ここで、\(K'_{d,c,C_{\mathcal Z}}>0\)は\(d\)、\(c\)、\(C_{\mathcal Z}\)のみに依存する。
+
+残るのは粗スケールの和の評価である。
+\(m\in\mathcal M_{\mathrm{coarse}}\)について、次の同値が成り立つ。
+\[
+c r_m>D_{\mathcal X}
+\iff
+\varepsilon_m>\frac{8D_{\mathcal X}L}{c}.
+\]
+\(\varepsilon_m\le1\)なので、粗スケールが存在するのは\(L<c/(8D_{\mathcal X})<1\)のときに限る。
+このとき、二進構造から
+\[
+|\mathcal M_{\mathrm{coarse}}|
+\le
+K_{d,c}^{(1)}
+\left(1+\log_+(1/L)\right),
+\qquad
+\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+\varepsilon_m^{-2}
+\le
+K_{d,c}^{(2)}L^{-2}
+\]
+を得る。ここで、\(K_{d,c}^{(1)}\)と\(K_{d,c}^{(2)}\)は\(d\)と\(c\)のみに依存する。
+式~\eqref{eq:def_n_m_loc_appendix}を用いると、
+\[
+\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+n_m^{\mathrm{loc}}
+\le
+K_{d,c}^{(3)}
+\left(
+1+\log_+(1/L)
++
+\frac{\sigma^2\Lambda_T}{L^2}
+\right)
+\]
+を得る。ここで、\(K_{d,c}^{(3)}\)は\(d\)と\(c\)のみに依存する。
+\(T\ge2\)、\(S_M\ge1\)、\(\delta\in(0,1)\)なので、\(\Lambda_T>1\)である。
+\(\min\{p,q+s\}\le q+\min\{p,s\}\)を用いると、粗スケールの近傍寄与は
+\[
+K_{d,c,C_{\mathcal Z}}^{(4)}
+\left[
+L\!\left(1+\log_+(1/L)\right)
++
+\Lambda_T\min\left\{LT,\frac{\sigma^2}{L}\right\}
+\right]
+\]
+以下である。ここで、\(K_{d,c,C_{\mathcal Z}}^{(4)}\)は\(d\)、\(c\)、\(C_{\mathcal Z}\)のみに依存する。
+\(\epsilon T\)と細スケール・粗スケールの上界を足し合わせると、補題の二つ目の上界を得る。
+\end{proof}
+\subsection{ノイズあり設定における詳細な\texorpdfstring{\(\epsilon\)}{epsilon}形式と主定理の証明}
+\label{app:proof_thm_regret_bound_local_threshold}
+
+まず近傍項と遠方項の上界を\(\epsilon\)形式にまとめる。
+次に、この形式を\(\epsilon\)について最適化し、定理~\ref{thm:regret_bound_local_threshold_maintext}を証明する。
+
+\begin{proposition}[詳細な\(\epsilon\)形式]
+\label{prop:noisy_regret_epsilon_form}
+\(\delta\in(0,1)\)を固定し、付録~\ref{app:noisy_setup}のノイズあり設定を考える。
+\(\varepsilon_m\)と\(r_m\)は仮定~\ref{ass:scale_depth}のとおりとし、\(n_m^{\mathrm{loc}}\)は定義~\ref{def:local_threshold_nmloc}のとおりとする。
+\(f:[0,1]^d\to[0,1]\)が\(L\)-Lipschitz連続であり、良事象\(\mathcal E_T\)、
+仮定~\ref{ass:scale_depth}、仮定~\ref{ass:multiscale_cover}が成り立つと仮定する。
+このとき、\(d\)、\(c\)、\(C_{\mathcal Z}\)のみに依存する定数
+\(C_{d,c,C_{\mathcal Z}}>0\)が存在し、すべての
+\(\epsilon\in(2^{-M},1)\)について、
+\begin{equation}
+\label{eq:noisy_regret_eps_form_appendix}
+R_T
+\le
+\begin{cases}
+\begin{aligned}
+&\min\{1,L\}+\epsilon T\\
+&\quad+
+C_{d,c,C_{\mathcal Z}}
+\left[
+L\!\left(1+\log(1/\epsilon)+\log_+(1/L)\right)\right.\\
+&\hspace{29mm}\left.+
+\Lambda_T\!\left(
+L\sigma^2\epsilon^{-2}
++
+\min\{LT,\sigma^2/L\}
+\right)
+\right],
+\end{aligned}
+& d=1,
+\\[3mm]
+\begin{aligned}
+&\min\{1,L\sqrt d\}+\epsilon T\\
+&\quad+
+C_{d,c,C_{\mathcal Z}}
+\left[
+L^d\epsilon^{-(d-1)}
++
+L\!\left(1+\log_+(1/L)\right)\right.\\
+&\hspace{29mm}\left.+
+\Lambda_T\!\left(
+L^d\sigma^2\epsilon^{-(d+1)}
++
+\min\{LT,\sigma^2/L\}
+\right)
+\right],
+\end{aligned}
+& d\ge 2.
+\end{cases}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\(\mathcal E_T\)上で考え、\(\epsilon\in(2^{-M},1)\)を固定する。
+まず、ギャップが\(\epsilon\)以上のラウンドがすべて二進スライスに含まれることを確かめる。
+アルゴリズムは包絡線を\([0,1]\)へclipする。
+\(\mathcal E_T\)上では包絡線が\(f\)を挟む（補題~\ref{lem:validity_interval_tightening}）ので、
+\(0\le w_t(x)\le1/2<\varepsilon_0\)である。
+\(\Delta(x_{t+1})\ge\epsilon\)ならば、補題~\ref{lem:inst_regret_by_width}より
+\[
+2w_t(x_{t+1})\ge\epsilon>2^{-M}=2\varepsilon_{M+1},
+\qquad\text{したがって}\qquad
+w_t(x_{t+1})>\varepsilon_{M+1}
+\]
+である。
+二進スライス\(\mathcal T_m\)は\(\varepsilon_{m+1}<w_t(x_{t+1})\le\varepsilon_m\)で定義される。
+したがって、初回クエリを除くこのような各ラウンドは、ある\(m\in\{0,\dots,M\}\)について
+\(\mathcal T_m\)に属する。
+ギャップが\(\epsilon\)未満のラウンドの寄与は高々\(\epsilon T\)である。
+また、\(f\)は\([0,1]\)値であり、直径\(\sqrt d\)の集合上で\(L\)-Lipschitzである。
+したがって、\(\Delta_1\le\min\{1,L\sqrt d\}\)である。
+以上から、
+\begin{equation}
+\label{eq:regret_eps_split_dyadic_appendix}
+R_T
+\le
+\min\{1,L\sqrt d\}
++
+\epsilon T
++
+\sum_{m=0}^{M}
+\sum_{t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}}
+\Delta(x_{t+1})
++
+\sum_{m=0}^{M}
+\sum_{t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}}
+\Delta(x_{t+1})
+\end{equation}
+を得る。
+右辺の第2項と第3項の和は、補題~\ref{lem:near_term_bound_local_threshold}で定義した
+\(R_T^{\mathrm{near}}\)である。
+\(d=1\)では、初回項は\(\min\{1,L\}\)である。
+スケール\(m\)の遠方ラウンドでは、補題~\ref{lem:inst_regret_by_width}より
+\(\Delta(x_{t+1})\le2\varepsilon_m\)である。
+よって、補題~\ref{lem:far_term_bound_covering}より、遠方項は高々
+\[
+2\sum_{m=0}^{M}
+\varepsilon_m
+|\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}|
+\le
+\begin{cases}
+O\!\bigl(L(1+\log(1/\epsilon))\bigr),
+& d=1,
+\\[1mm]
+O_d\!\bigl(L^d\epsilon^{-(d-1)}\bigr),
+& d\ge 2
+\end{cases}
+\]
+である。
+補題~\ref{lem:near_term_bound_local_threshold}は、\(R_T^{\mathrm{near}}\)を、
+\(\epsilon T\)と式~\eqref{eq:noisy_regret_eps_form_appendix}の
+\(C_{d,c,C_{\mathcal Z}}[\cdots]\)の項との和で上から抑える。
+遠方項の上界は、この項にすでに現れる幾何項と同じオーダーである。
+よって、\(C_{d,c,C_{\mathcal Z}}\)を大きく取り直せば遠方項を吸収でき、
+式~\eqref{eq:noisy_regret_eps_form_appendix}を得る。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:regret_bound_local_threshold_maintext}の証明]
+補題~\ref{lem:clean_event_probability}より、\(\mathbb P(\mathcal E_T)\ge1-\delta\)である。
+以下、\(\mathcal E_T\)上で考え、
+\begin{align*}
+\mathsf S_T
+&\triangleq
+\left(L^d\sigma^2\right)^{1/(d+2)}
+T^{(d+1)/(d+2)},
+\\
+\epsilon_{\mathrm{geo}}&\triangleq LT^{-1/d},
+\qquad
+\epsilon_{\mathrm{stat}}\triangleq
+\left(\frac{L^d\sigma^2}{T}\right)^{1/(d+2)},
+\qquad
+\epsilon_T^\star=\max\{\epsilon_{\mathrm{geo}},
+\epsilon_{\mathrm{stat}}\}
+\end{align*}
+とおく。
+最後の等式は、仮定~\ref{ass:scale_depth}における\(\epsilon_T^\star\)の定義である。
+証明全体で、次の二つの事実を用いる。
+第一に、\(\min\{LT,\sigma^2/L\}\le\mathsf S_T\)である。
+実際、\(L\le\sigma/\sqrt T\)なら\(LT\le\mathsf S_T\)であり、
+そうでなければ\(\sigma^2/L\le\mathsf S_T\)である。
+どちらの不等式も、両辺を\(d+2\)乗すれば従う。
+第二に、\(T\ge2\)、\(S_M\ge1\)、\(\delta\in(0,1)\)から\(\Lambda_T>1\)が従い、
+したがって\(\Lambda_T\le\ell_T\)である。
+
+\(\epsilon_{\mathrm{geo}}\ge1\)なら\(LT^{(d-1)/d}\ge T\)であり、
+\(\epsilon_{\mathrm{stat}}\ge1\)なら\(\mathsf S_T\ge T\)である。
+どちらの場合も、自明な上界\(R_T\le T\)から主張が従う。
+それ以外の場合は、\(\epsilon=\epsilon_T^\star<1\)とおく。
+仮定~\ref{ass:scale_depth}より\(2^{-M}\le\epsilon/2\)なので、
+この\(\epsilon\)は命題~\ref{prop:noisy_regret_epsilon_form}の範囲に入る。
+式~\eqref{eq:noisy_regret_eps_form_appendix}の各項を評価する。
+\(\epsilon\le\epsilon_{\mathrm{geo}}+\epsilon_{\mathrm{stat}}\)、
+\(\epsilon\ge\epsilon_{\mathrm{geo}}\)、
+\(\epsilon\ge\epsilon_{\mathrm{stat}}\)から、
+\begin{align*}
+\epsilon T&\le LT^{(d-1)/d}+\mathsf S_T,
+\\
+L^d\epsilon^{-(d-1)}&\le LT^{(d-1)/d},
+\\
+\Lambda_TL^d\sigma^2\epsilon^{-(d+1)}
+&\le
+\ell_T\mathsf S_T
+\end{align*}
+が成り立つ。
+\(\sigma>0\)の場合、最後の不等式は
+\(L^d\sigma^2\epsilon_{\mathrm{stat}}^{-(d+1)}=\mathsf S_T\)と
+\(\Lambda_T\le\ell_T\)から従う。
+\(\sigma=0\)の場合は、両辺がともにゼロである。
+対数項については、
+\begin{align*}
+\log_+(1/L)&\le\log_+(T/L)\le\ell_T,
+\\
+\log(1/\epsilon)&\le\log(T/L)=\log_+(T/L)
+\qquad(d=1)
+\end{align*}
+が成り立つ。
+\(d=1\)の場合、この不等式は\(\epsilon\ge L/T\)から従い、等式は\(L/T\le\epsilon<1\)から従う。
+よって、すべての\(d\ge1\)について、式~\eqref{eq:noisy_regret_eps_form_appendix}の
+角括弧内の項のうち\(\Lambda_T\)を含まない項の和は、高々\(2\ell_TLT^{(d-1)/d}\)である。
+最後に、
+\begin{align*}
+\min\{1,L\sqrt d\}&\le\sqrt d\,LT^{(d-1)/d},
+\\
+\Lambda_T\min\{LT,\sigma^2/L\}&\le\ell_T\mathsf S_T
+\end{align*}
+が成り立つ。第1の不等式は、\(d=1\)では\(\min\{1,L\}\le L\)にほかならない。
+以上をまとめ、\(C_{d,c,C_{\mathcal Z}}\)を大きく取り直すと、
+\[
+R_T
+\le
+C_{d,c,C_{\mathcal Z}}\,\ell_T
+\left[
+L\,T^{(d-1)/d}
++
+\left(
+L^d\sigma^2
+\right)^{1/(d+2)}
+T^{(d+1)/(d+2)}
+\right]
+\]
+を得る。
+\(\mathcal E_T\)は少なくとも\(1-\delta\)の確率で成り立つので、
+定理~\ref{thm:regret_bound_local_threshold_maintext}が示された。
+\end{proof}
+
+\begin{proof}[系~\ref{cor:fixed_positive_noise_rate}の証明]
+\(d\)、\(L\)、\(\sigma>0\)を\(T\)と独立に固定する。
+このとき、
+\[
+\frac{d+1}{d+2}-\frac{d-1}{d}=\frac{2}{d(d+2)}>0
+\]
+なので、定理~\ref{thm:regret_bound_local_threshold_maintext}における統計項に対する幾何項の比は
+\[
+\left(\frac{L}{\sigma}\right)^{2/(d+2)}T^{-2/(d(d+2))}
+\]
+であり、\(T\to\infty\)で\(0\)に収束する。
+よって、十分大きいすべての\(T\)について、幾何項は統計項以下となる。
+このとき定理から、少なくとも\(1-\delta\)の確率で
+\[
+R_T
+\le
+2C_{d,c,C_{\mathcal Z}}\,\ell_T
+\left(
+L^d\sigma^2
+\right)^{1/(d+2)}
+T^{(d+1)/(d+2)}
+\]
+を得る。
+\end{proof}
+
+
+
+\subsection{有限格子上での包絡線最大化}
+\label{app:finite_grid_maximization}
+
+実験で用いる選択規則を扱う系~\ref{cor:finite_grid_maximization}を証明する。
+以下、\(\rho\triangleq\rho(\mathcal G)\)を候補集合のユークリッド被覆半径とし、\eqref{eq:grid_compatibility}のとおり\(\rho\le\varepsilon_M/(4L)\)を仮定する。
+
+\begin{proof}[系~\ref{cor:finite_grid_maximization}の証明]
+\emph{手順1：再帰的に縮小した上側包絡線は\(L\)-Lipschitzである。}
+各活性セル\((z,m)\in\mathcal A_t\)について、伝播された上界
+\[
+U_{t,z,m}(x)
+=
+\hat\mu_t(z,m)+\gamma_t(z,m)+Lr_m+L\|x-z\|
+\]
+は\(x\)について\(L\)-Lipschitzである。最初の3項は\(x\)に依存せず、\(x\mapsto L\|x-z\|\)が\(L\)-Lipschitzだからである。
+伝播包絡線\(\overline g_t=\min_{(z,m)\in\mathcal A_t}U_{t,z,m}\)は有限個の\(L\)-Lipschitz関数の各点最小値なので\(L\)-Lipschitzである。
+\(\overline f_0\equiv1\)は定数であり\(\overline f_t=\min\{1,\overline f_{t-1},\overline g_t\}\)であるから、\(t\)に関する帰納法により、すべての\(t\)で\(\overline f_t\)は\(L\)-Lipschitzである。
+
+\emph{手順2：近似最大化の下での瞬時リグレット。}
+\(t\in\{1,\dots,T-1\}\)を固定し、良事象\(\mathcal E_t\)が成り立つとする。
+\(x^\star\in\arg\max_{x\in\mathcal X}f(x)\)とする。被覆半径の定義より\(\|x^\star-g^\star\|\le\rho\)を満たす\(g^\star\in\mathcal G\)が存在するので、手順1から
+\[
+\overline f_t(g^\star)
+\ge
+\overline f_t(x^\star)-L\rho .
+\]
+\(x_{t+1}\)は\(\mathcal G\)上で\(\overline f_t\)を最大化し、\(g^\star\in\mathcal G\)であるから、
+\[
+\overline f_t(x_{t+1})
+\ge
+\overline f_t(g^\star)
+\ge
+\overline f_t(x^\star)-L\rho .
+\]
+補題~\ref{lem:validity_interval_tightening}より\(\mathcal E_t\)上で包絡線は妥当なので、\(f(x^\star)\le\overline f_t(x^\star)\)かつ\(\underline f_t(x_{t+1})\le f(x_{t+1})\)である。したがって、
+\[
+f(x^\star)-f(x_{t+1})
+\le
+\overline f_t(x_{t+1})+L\rho-\underline f_t(x_{t+1})
+=
+2\,w_t(x_{t+1})+L\rho
+\]
+となり、これが\eqref{eq:inst_regret_grid}である。
+補題~\ref{lem:inst_regret_by_width}の厳密最大化の仮定を用いるのは、この箇所だけである。
+付録~\ref{app:noisy_setup}以降の妥当性・単調性・充填数・局所訪問回数に関する主張は、任意のクエリ列に対して成立するので影響を受けない。
+
+\emph{手順3：ギャップ閾値を\(\epsilon\ge2^{-M+1}\)に限ってよいこと。}
+定理~\ref{thm:regret_bound_local_threshold_maintext}の証明において、\(\epsilon_{\mathrm{geo}}\ge1\)または\(\epsilon_{\mathrm{stat}}\ge1\)の自明な場合は選択規則に依存しない。
+それ以外の場合、その証明は\(\epsilon=\epsilon_T^\star\)を用いる。このとき仮定~\ref{ass:scale_depth}から\(2^{-M}\le\epsilon/2\)、すなわち\(\epsilon\ge2^{-M+1}\)が従う。
+よって、命題~\ref{prop:noisy_regret_epsilon_form}の\(\epsilon\)形式を\(\epsilon\in[2^{-M+1},1)\)について導き直せば十分である。
+
+\emph{手順4：二進分類が保たれること。}
+\(\epsilon\in[2^{-M+1},1)\)を固定する。仮定\(\rho\le\varepsilon_M/(4L)\)と\(\varepsilon_M=2^{-M}\le\epsilon/2\)から、1ラウンドあたりの超過について
+\begin{equation}
+\label{eq:grid_surplus}
+L\rho
+\le
+\frac{\varepsilon_M}{4}
+\le
+\frac{\epsilon}{8}
+\end{equation}
+が成り立つ。\(f(x^\star)-f(x_{t+1})\ge\epsilon\)なるラウンドを考えると、手順2と\eqref{eq:grid_surplus}より
+\[
+2\,w_t(x_{t+1})
+\ge
+\epsilon-L\rho
+\ge
+\frac{7\epsilon}{8},
+\qquad\text{したがって}\qquad
+w_t(x_{t+1})
+\ge
+\frac{7\epsilon}{16}
+\ge
+\frac{7}{8}\,\varepsilon_M
+>
+\varepsilon_{M+1}.
+\]
+ゆえに、初回クエリ以外のギャップの大きいラウンドはすべて、厳密最大化の場合と同様に、二進スライス\(\mathcal T_m\)（\(m\in\{0,\dots,M\}\)）のいずれかに属する。
+したがって、\eqref{eq:regret_eps_split_dyadic_appendix}のラウンド分解は依然として全ラウンドを扱う。
+
+\emph{手順5：スケールの限定と超過項。}
+遠方項および近傍項の解析では、寄与しうるスケールの限定を
+\(\epsilon\le\Delta(x_{t+1})\le2w_t(x_{t+1})\le2\varepsilon_m\)から導き、\(\varepsilon_m\ge\epsilon/2\)を得ていた。
+近似最大化の下では、手順2と\eqref{eq:grid_surplus}から代わりに
+\[
+\epsilon
+\le
+2\varepsilon_m+\frac{\epsilon}{8},
+\qquad\text{すなわち}\qquad
+\varepsilon_m\ge\frac{7\epsilon}{16}
+\]
+となる。したがって、打ち切りスケール指標は
+\[
+\left\lfloor\log_2\frac{16}{7\epsilon}\right\rfloor
+\le\left\lfloor\log_2\frac{2}{\epsilon}\right\rfloor+1
+\]
+を満たす。よって、許容スケールの範囲の増加は高々1つの二進レベルである。
+補題~\ref{lem:far_term_bound_covering}と補題~\ref{lem:near_term_bound_local_threshold}はいずれも\(\varepsilon_m\)に関する等比和を評価しており、その主要項は最細の許容スケールである。よって、1レベル増やしても、これらの上界は高々\(2^{d+1}\)倍になるだけである。この倍率は\(d\)のみに依存する。
+
+最後に、ギャップの大きいラウンドについて\eqref{eq:inst_regret_grid}を総和すると、累積超過は高々\((T-1)L\rho\le\epsilon T/8\)である。この超過は、命題~\ref{prop:noisy_regret_epsilon_form}の\(\epsilon T\)項の係数を\(9/8\)倍すれば吸収できる。初回クエリの項\(\min\{1,L\sqrt d\}\)は変わらない。
+以上の倍率をまとめると、\(\epsilon\)形式はすべての\(\epsilon\in[2^{-M+1},1)\)について、\(C_{d,c,C_{\mathcal Z}}\)を\(\kappa_dC_{d,c,C_{\mathcal Z}}\)（\(\kappa_d\ge1\)は\(d\)のみに依存）へ置き換えた形で成立する。
+手順3より、定理~\ref{thm:regret_bound_local_threshold_maintext}の証明における最適化はこの範囲にとどまり、主張の上界が従う。
+\end{proof}
+
+\begin{remark}[実験における具体化]
+\label{rem:grid_instantiation}
+付録~\ref{app:experimental_implementation_details}に記す実装は、\(Lh\sqrt d\le\varepsilon_M/4\)となるように各軸間隔\(h=1/(q-1)\)を選んだ一様テンソル格子を用いる。
+その被覆半径は\(\rho(\mathcal G)=h\sqrt d/2\le\varepsilon_M/(8L)\)であり、表~\ref{tab:lipucb_implementation_parameters}に示すすべての設定において、系~\ref{cor:finite_grid_maximization}の仮定を2倍の余裕をもって満たす。
+付録~\ref{app:grid}では、この既定の格子を、より粗い格子とともに調べる。
+既定の格子では、\texttt{triangle\_peak08}において\(4L\rho(\mathcal G)/\varepsilon_M=1/2\)である。
+付録~\ref{app:grid}の実験では、実際に生じた包絡線最大化の誤差は、検査したすべてのラウンドで\(L\rho(\mathcal G)\)以下であった。
+また、実装が用いる逐次的な包絡線更新は、アルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}の再帰的な区間縮小そのものである。
+ラウンド\(t\)で訪問されないセルでは統計量が変わらない一方で、\(\delta_{t,m,z}\)は\(t\)について減少する。したがって、各点で\(U_{t,z,m}\ge U_{t-1,z,m}\ge\overline f_{t-1}\)となり、これらの項がrunning minimumを下げることはない。
+ゆえに、保存された値は\(\mathcal G\)上で\(\overline f_t\)と厳密に一致する。
+\end{remark}
+
+\subsection{Near-optimality dimensionによる精緻化}
+\label{app:near_optimality_dimension}
+
+定理~\ref{thm:regret_bound_local_threshold_maintext}の一様上界は、入力次元に依存する。
+本小節では、この上界を目的関数のnear-optimality dimensionで精緻化する。
+この精緻化は主定理を置き換えるものではなく、追加の局所被覆条件を満たす問題インスタンスに対する補足である。
+
+\(\Delta\)を節~\ref{sec:problem_setting}のとおりとし、
+\(\epsilon\)-near-optimal集合を
+\[
+\mathcal X_\epsilon\triangleq\{x\in\mathcal X:\Delta(x)\le\epsilon\}
+\]
+とする。
+定数\(\kappa\ge17/8\)を固定し、Euclidean距離に関するnear-optimality dimensionを
+\[
+d_{\mathrm{near}}
+\triangleq
+\inf\!\left\{
+q\ge0:
+\begin{array}{l}
+\text{ある\(C_q,\epsilon_0>0\)が存在し、すべての\(\epsilon\in(0,\epsilon_0]\)について}\\[1mm]
+\displaystyle
+\operatorname{Pack}\!\left(\mathcal X_{\kappa\epsilon},\epsilon/(8L)\right)
+\le C_q(L/\epsilon)^q
+\end{array}
+\right\}
+\]
+とする。
+この量は、空間解像度\(\epsilon/L\)においてnear-optimal集合内で区別できる点の個数が、
+どのように増えるかを表す。
+この解像度は、関数値の精度\(\epsilon\)に対応する
+\citep{bubeck2011xarmed,kleinberg2019metric}。
+以下では任意の\(d'>d_{\mathrm{near}}\)を固定する。
+\(d'\)はアルゴリズムへの入力ではなく、有限スケールの個数評価に余裕を持たせる解析上の指数である。
+
+証明には、大域的な仮定~\ref{ass:multiscale_cover}に加えて、
+near-optimal集合と交わるセルの個数の局所的な上界が必要である。
+そこで、
+\[
+\mathcal Z_m^{\mathrm{near}}
+\triangleq
+\left\{
+z\in\mathcal Z_m:
+C_m(z)\cap\mathcal X_{2\varepsilon_m}\ne\varnothing
+\right\}
+\]
+とおき、ある定数\(C_{\mathrm{loc}}>0\)について
+\begin{equation}
+\label{eq:localized_center_count_near_dimension}
+\left|\mathcal Z_m^{\mathrm{near}}\right|
+\le
+C_{\mathrm{loc}}
+\left(\frac{L}{\varepsilon_m}\right)^{d'}
+\end{equation}
+が、すべての十分細かい保持スケールで成り立つと仮定する。
+実際、\(x\in C_m(z)\cap\mathcal X_{2\varepsilon_m}\)ならば、Lipschitz連続性と
+\(Lr_m=\varepsilon_m/8\)から\(z\in\mathcal X_{(17/8)\varepsilon_m}\)である。
+したがって、中心が\(r_m\)に比例する間隔で分離された正則なネットをなすとき、
+式~\eqref{eq:localized_center_count_near_dimension}は上の局所的な充填数の上界から従う。
+仮定~\ref{ass:multiscale_cover}は中心の大域的な個数だけを制御し、この局所条件を導かない。
+
+証明で変更するのは個数評価だけである。
+良事象上では、\(t\in\mathcal T_m\)について補題~\ref{lem:inst_regret_by_width}より
+\(\Delta(x_{t+1})\le2w_t(x_{t+1})\le2\varepsilon_m\)が成り立つ。
+よって、遠方ラウンドの選択点は\(\mathcal X_{2\varepsilon_m}\)に属する。
+これらの点は依然として\(r_m\)-分離されており、
+大域的な評価\(\operatorname{Pack}(\mathcal X,r_m)\)だけを
+\[
+\operatorname{Pack}(\mathcal X_{2\varepsilon_m},r_m)
+\le
+\operatorname{Pack}(\mathcal X_{\kappa\varepsilon_m},\varepsilon_m/(8L))
+\le
+C_{d'}\left(\frac{L}{\varepsilon_m}\right)^{d'}
+\]
+に置き換えればよい。
+近傍ラウンドについても、割り当てられる中心を\(\mathcal Z_m^{\mathrm{near}}\)に限定できる。
+よって、補題~\ref{lem:pre_near_counting}の評価は
+\[
+\left|
+\mathcal T_{m,\ge\epsilon,\mathrm{pre}}^{\mathrm{near}}
+\right|
+\le
+C_{\mathrm{loc}}n_m^{\mathrm{loc}}
+\left(\frac{L}{\varepsilon_m}\right)^{d'}
+\]
+となる。
+また、式~\eqref{eq:def_n_m_loc_appendix}から
+\[
+n_m^{\mathrm{loc}}
+=
+O\!\left(1+\Lambda_T\sigma^2\varepsilon_m^{-2}\right)
+\]
+である。
+したがって、スケール\(m\)の幾何的寄与は
+\(O(L^{d'}\varepsilon_m^{1-d'})\)、統計的寄与は
+\(O(\Lambda_TL^{d'}\sigma^2\varepsilon_m^{-(d'+1)})\)となる。
+
+これらの上界を近傍項と遠方項に代入すると、粗スケール項を除いて
+\begin{equation}
+\label{eq:near_dimension_refined_epsilon_form}
+R_T
+\le
+O_{d',C_{\mathrm{loc}}}\!\left(
+\epsilon T
++
+\mathcal G_{d'}(\epsilon)
++
+\Lambda_TL^{d'}\sigma^2\epsilon^{-(d'+1)}
+\right)
+\end{equation}
+を得る。ここで
+\[
+\mathcal G_{d'}(\epsilon)
+\triangleq
+L^{d'}
+\sum_{\substack{m:\,\varepsilon_m\gtrsim\epsilon\\
+r_m\le\operatorname{diam}(\mathcal X)}}
+\varepsilon_m^{1-d'}
+\]
+は、初回訪問と遠方ラウンドによる幾何的寄与を表す。
+\(d'\)に応じて、
+\[
+\mathcal G_{d'}(\epsilon)
+\ \text{は}\
+\begin{cases}
+O\!\bigl(L^{d'}\epsilon^{-(d'-1)}\bigr),
+& d'>1,
+\\[1mm]
+O\!\bigl(L(1+\log(1/\epsilon))\bigr),
+& d'=1,
+\\[1mm]
+\text{\(\epsilon\)に依存しない量で有界},
+& 0<d'<1
+\end{cases}
+\]
+である。\(d'>1\)の場合、この和は最も細かい寄与スケールに支配される。
+
+式~\eqref{eq:near_dimension_refined_epsilon_form}の線形項と統計項を均衡させると、
+\[
+\epsilon_{\mathrm{stat}}^{(d')}
+\triangleq
+\left(\frac{L^{d'}\sigma^2}{T}\right)^{1/(d'+2)}
+\]
+を得る。
+したがって、\(L\)と\(\sigma>0\)を固定すると、同じ良事象上で、対数因子と固定された局所被覆定数を除いて
+\begin{equation}
+\label{eq:near_dimension_refined_rate}
+R_T
+=
+\widetilde O_{d'}\!\left(
+\left(L^{d'}\sigma^2\right)^{1/(d'+2)}
+T^{(d'+1)/(d'+2)}
+\right)
+\end{equation}
+となる。
+この良事象は少なくとも\(1-\delta\)の確率で成立する。
+この精緻化は、主定理の入力次元\(d\)を、near-optimal集合の局所的な複雑さ\(d'\)で置き換える。
+ノイズなし幾何項も、同じ個数評価で精緻化できる。
+特に、\(d'>1\)では\(\epsilon T\)と\(L^{d'}\epsilon^{-(d'-1)}\)を均衡させることで
+\(\widetilde O_{d'}(L T^{(d'-1)/d'})\)を得る。
+\(d'=1\)では対数的な幾何項が残り、\(0<d'<1\)では細スケール和は有界である。
+
+アルゴリズムは、near-optimality dimensionの値を知る必要がない。
+ただし、現在の深さは、入力次元\(d\)から定まる\(\epsilon_T^\star\)に合わせて較正されている。
+このため、\(d'<d\)に対応する、より細かい統計スケールまで到達するとは限らない。
+そこまで到達する方法として、例えば次の二つが考えられる。
+一つ目は、\(2^{-M}\le1/(2T)\)を満たすより深いスケール族を用いる方法である。
+この方法では、統計的な追加費用は\(S_M\)を通じて対数の中にだけ現れる。
+ただし、メモリと大域最大化のコストは増える。
+二つ目は、適応的な被覆を用いる方法である。
+この方法には、別途計算量の解析が必要である。
+\FloatBarrier
+\section{実験の実装と詳細な結果}
+\label{app:experimental_implementation_details}
+
+本付録では、節~\ref{sec:experiments}のベンチマークと観測モデルを定義し、LiP-UCBと比較手法の実装を示し、統計的手法を述べる。
+さらに、35条件の実験の詳細な結果を報告する。この実験では、\(T=10^4\)とし、手法と条件の各組について40回実行した。
+付録~\ref{app:matched}--\ref{app:grid}でも、特に断らない限り同じ実装を用いる。
+
+\subsection{ベンチマークと観測モデル}
+\label{app:benchmarks_observation_models}
+
+\paragraph{目的関数}
+1次元の領域は\([0,1]\)、2次元の領域は\([0,1]^2\)とし、\(\boldsymbol{x}=(x_1,x_2)\)と書く。
+\(\|\cdot\|_2\)はユークリッドノルムを表す。
+七つの目的関数は次のとおりである。
+\begin{align*}
+\texttt{triangle\_1d}:\quad & f(x)=1-|x-0.3|,\\
+\texttt{sine\_1d}:\quad & f(x)=0.5+0.5\sin(4\pi x),\\
+\texttt{triangle\_peak08}:\quad & f(x)=0.8-|x-0.3|,\\
+\texttt{sine\_peak08}:\quad & f(x)=0.4+0.4\sin(4\pi x),\\
+\texttt{single\_peak\_2d\_mid}:\quad &
+ f(\boldsymbol{x})=0.25+0.5\max\{0,1-\|\boldsymbol{x}-(0.3,0.7)\|_2\},\\
+\texttt{multi\_peak\_2d}:\quad &
+ f(\boldsymbol{x})=\max\{0,1-\min_{j\in\{1,2,3\}}\|\boldsymbol{x}-\boldsymbol{c}_j\|_2\},\\
+\texttt{ridge\_2d}:\quad & f(\boldsymbol{x})=0.8-|x_1-0.5|.
+\end{align*}
+多峰性の2次元問題の中心は、\(\boldsymbol{c}_1=(0.25,0.25)\)、\(\boldsymbol{c}_2=(0.75,0.70)\)、\(\boldsymbol{c}_3=(0.40,0.85)\)である。
+\texttt{ridge\_2d}の目的関数は\(x_2\)に依存せず、直線\(x_1=0.5\)上で最大となる。
+
+near-optimality dimension \(d_{\mathrm{near}}\)は数値的に推定した。
+理論値が既知の問題では、推定値は理論値と一致した。
+表~\ref{tab:prod-setup}に、推定値と推定に用いた回帰を示す。
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{\textbf{ベンチマーク問題。}問題の集合は、入力次元$d$、near-optimality dimension $d_{\mathrm{near}}$、および$f^\star$が包絡線の上限$1$に達するかどうかにわたって異なる。$f^\star=1$のとき、楽観事象の上では$\overline f_t$の最大値が$1$にとどまるので、選択規則は上界値が同点の点の間で選ぶことになる。このため、$f^\star=1$の問題と$f^\star<1$の問題の両方を含めた。$d_{\mathrm{near}}$は、$2\varepsilon$-最適集合と交わる辺の長さ$\varepsilon/(8L)$のセルの個数を$1/\varepsilon$に対して両対数回帰したときの傾きである。$\varepsilon$には、1次元では$2^{-2},\ldots,2^{-10}$、2次元では$2^{-8}$までの値を用いた。最後の列は、解析が予測するレートの指数$(d_{\mathrm{near}}+1)/(d_{\mathrm{near}}+2)$である。}
+\label{tab:prod-setup}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+問題 & $d$ & $L$ & $f^\star$ & $d_{\mathrm{near}}$ & \shortstack{予測レート\\の指数} \\
+\midrule
+\texttt{triangle\_1d} & $1$ & $1$ & $1$ & $0.023$ & $0.506$ \\
+\texttt{sine\_1d} & $1$ & $6.283$ & $1$ & $0.483$ & $0.597$ \\
+\texttt{triangle\_peak08} & $1$ & $1$ & $0.8$ & $0.023$ & $0.506$ \\
+\texttt{sine\_peak08} & $1$ & $5.027$ & $0.8$ & $0.477$ & $0.596$ \\
+\texttt{single\_peak\_2d\_mid} & $2$ & $0.5$ & $0.75$ & $0.198$ & $0.545$ \\
+\texttt{multi\_peak\_2d} & $2$ & $1$ & $1$ & $0.145$ & $0.534$ \\
+\texttt{ridge\_2d} & $2$ & $1$ & $0.8$ & $0.984$ & $0.665$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{観測モデル}
+すべての観測は\(Y_t=f(x_t)+\eta_t\)の形をもち、各ラウンドでは、過去の履歴で条件付けて新しいノイズ値または報酬を生成する。
+クエリ点\(x_t\)は\(\mathcal F_{t-1}\)-可測である。
+このため、以下の五つのモデルはいずれも、表~\ref{tab:observation_models}に示すパラメータ\(\sigma\)で仮定~\ref{ass:conditional_subgaussian_noise}を満たす。
+Gaussianノイズ\(\eta_t\sim\mathcal N(0,\tau^2)\)では、パラメータは\(\sigma=\tau\)である。
+
+\emph{Rademacherノイズ。}
+ノイズ\(\eta_t\)は、値\(+\tau\)と\(-\tau\)をそれぞれ確率\(1/2\)でとる。
+したがって、その条件付き平均は\(0\)、条件付き分散は\(\tau^2\)である。
+条件付き積率母関数は
+\[
+\mathbb E\!\left[\exp(\lambda\eta_t)\mid\mathcal F_{t-1}\right]
+=\cosh(\lambda\tau)
+\le\exp\!\left(\frac{\lambda^2\tau^2}{2}\right)
+\]
+を満たす。
+よって、\(\sigma=\tau\)は妥当な条件付きsub-Gaussianパラメータである。
+
+\emph{一様ノイズ。}
+ノイズは\(\eta_t\sim\operatorname{Unif}[-\sqrt3\tau,\sqrt3\tau]\)に従う。
+したがって、その条件付き平均は\(0\)、条件付き分散は\(\tau^2\)である。
+\(u=\sqrt3\tau\lambda\)とする。
+\(\sinh(u)/u\)の冪級数と不等式\((2k+1)!\ge6^kk!\)から、
+\[
+\mathbb E\!\left[\exp(\lambda\eta_t)\mid\mathcal F_{t-1}\right]
+=\frac{\sinh(u)}{u}
+=\sum_{k=0}^{\infty}\frac{u^{2k}}{(2k+1)!}
+\le\sum_{k=0}^{\infty}\frac{(u^2/6)^k}{k!}
+=\exp\!\left(\frac{\lambda^2\tau^2}{2}\right)
+\]
+が得られる。
+ゆえに、\(\sigma=\tau\)は妥当な条件付きsub-Gaussianパラメータである。
+任意のsub-Gaussianパラメータは標準偏差以上であり、ここでの標準偏差は\(\tau\)である。
+したがって、この値は最小のパラメータでもある。
+
+\emph{Bernoulli観測。}
+独立なノイズを加える代わりに、\(Y_t\mid\mathcal F_{t-1}\sim\operatorname{Bernoulli}(f(x_t))\)として観測を生成し、\(\eta_t\triangleq Y_t-f(x_t)\)とおく。
+このとき\(\mathbb E[\eta_t\mid\mathcal F_{t-1}]=0\)である。
+条件付き分散\(f(x_t)(1-f(x_t))\le1/4\)はクエリ位置に依存する。
+\(\eta_t\)は長さ\(1\)の区間\([-f(x_t),1-f(x_t)]\)に値をとる。
+よって、Hoeffdingの補題により、\(\sigma=1/2\)はすべての\(x_t\)に対して妥当な条件付きsub-Gaussianパラメータである。
+\(f(x_t)=1/2\)のとき条件付き分散は\(1/4\)に等しい。
+したがって、この値は\(f(x_t)\in[0,1]\)について一様なパラメータとして鋭い。
+
+\emph{非対称有界零平均ノイズ。}
+ノイズは、確率\(1/3\)で値\(+2\tau\)を、確率\(2/3\)で値\(-\tau\)をとる。
+このとき、
+\[
+\mathbb E[\eta_t\mid\mathcal F_{t-1}]
+=\frac13(2\tau)+\frac23(-\tau)=0,
+\qquad
+\operatorname{Var}(\eta_t\mid\mathcal F_{t-1})
+=\frac13(2\tau)^2+\frac23\tau^2=2\tau^2
+\]
+である。
+\(\eta_t\in[-\tau,2\tau]\)なので、Hoeffdingの補題から、\(\sigma=3\tau/2\)は妥当な条件付きsub-Gaussianパラメータである。
+この値は有界な台から得られる扱いやすいパラメータであり、この分布に対する最小のパラメータであるとは主張しない。
+このモデルは、平均を零に保ちながら、正の側に負の側より大きな偏差を生じる。
+
+\begin{table}[htbp]
+\centering
+\caption{観測モデル。
+最後の列は、仮定~\ref{ass:conditional_subgaussian_noise}を満たす妥当な条件付きsub-Gaussianパラメータである。
+すべての手法は、この値を信頼半径に用いた。
+Gaussian、Rademacher、一様、非対称有界零平均の各モデルでは\(\tau=0.1\)とした。
+一様モデルでは、積率母関数の直接評価から得られる鋭い値\(\sigma=\tau\)を用いた。
+非対称有界零平均モデルでは、Hoeffdingの補題から得られる値を用いた。}
+\label{tab:observation_models}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llll}
+\toprule
+観測モデル & 分布 & 条件付き分散 & 全手法が用いた\(\sigma\) \\
+\midrule
+Gaussian & \(\eta_t\sim\mathcal N(0,\tau^2)\) & \(\tau^2\) & \(\tau=0.10\) \\
+Rademacher & \(\eta_t\in\{-\tau,+\tau\}\)、各々確率\(1/2\) & \(\tau^2\) & \(\tau=0.10\) \\
+一様 & \(\eta_t\sim\operatorname{Unif}[-\sqrt{3}\tau,\sqrt{3}\tau]\) & \(\tau^2\) & \(\tau=0.10\) \\
+Bernoulli & \(Y_t\sim\operatorname{Bernoulli}(f(x_t))\)、\(\eta_t=Y_t-f(x_t)\) & \(f(x_t)(1-f(x_t))\le1/4\) & \(1/2=0.50\) \\
+非対称有界零平均 & \(\eta_t=2\tau\)（確率\(1/3\)）、\(\eta_t=-\tau\)（確率\(2/3\)） & \(2\tau^2\) & \(3\tau/2=0.15\) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\subsection{LiP-UCBと比較手法の実装}
+\label{app:implementation_methods}
+
+\paragraph{LiP-UCBの有限実装}
+実験では、アルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}に対応する固定した複数スケール被覆を用いる。
+\(\varepsilon_m=2^{-m}\)、\(r_m=2^{-m}/(8L)\)とし、深さには仮定~\ref{ass:scale_depth}を満たす最小の整数
+\[
+M=\left\lceil\log_2\frac{2}{\min\{1,\epsilon_T^\star\}}\right\rceil
+\]
+を選ぶ。
+各スケールでは、格子中心
+\[
+k_m=\left\lceil\frac{\sqrt d}{2r_m}\right\rceil,
+\qquad
+\mathcal Z_m=\left\{
+\left(\frac{j_1+1/2}{k_m},\ldots,\frac{j_d+1/2}{k_m}\right):
+j_i\in\{0,\ldots,k_m-1\}
+\right\}
+\]
+を用いる。
+したがって、保持するセルの総数\(S_M\)と、各セルに配分する信頼度\(\delta_{t,m,z}\)は
+\[
+S_M=\sum_{m=0}^M k_m^d,
+\qquad
+\delta_{t,m,z}=\frac{6\delta}{\pi^2t^2S_M}
+\]
+である。
+観測値そのものはclipしない。
+上側包絡線は、初期値1からの逐次的な最小値として更新することで、1でclipする。
+クエリ規則は上側包絡線だけに依存するので、実装では下側包絡線を保持しない。
+この省略は、報告するリグレットにもクエリの軌跡にも影響しない。
+
+連続領域上の最大化を、各軸\(q\)点（両端点を含む）の一様格子上で包絡線を最大化することによって近似する。
+各軸の点数を
+\[
+q=\left\lceil\frac{4L\sqrt d}{\varepsilon_M}\right\rceil+1
+\]
+とする。
+このとき、格子間隔\(h=1/(q-1)\)は\(Lh\sqrt d\le\varepsilon_M/4\)を満たす。
+対応するユークリッド被覆半径は
+\[
+\rho(\mathcal G)=\frac{h\sqrt d}{2}\le\frac{\varepsilon_M}{8L}
+\]
+である。
+よって、すべての設定において、系~\ref{cor:finite_grid_maximization}の仮定~\eqref{eq:grid_compatibility}が2倍の余裕をもって成り立つ。
+実装はこの不等式を構築時に検査し、\(h\)と\(\rho(\mathcal G)\)を実行記録（manifest）に保存する。
+最初のクエリは領域の中心とする。
+それ以降は、\(\overline f_t\)の格子上の最大化点が複数あるとき、その中から一様ランダムに選ぶ。
+表~\ref{tab:lipucb_implementation_parameters}に、各設定で用いた\(M,S_M,q\)と\(\rho(\mathcal G)\)を示す。
+\eqref{eq:inst_regret_grid}の1ラウンドあたりの超過をホライズン全体で総和すると、粗い上界\(L(T-1)\rho(\mathcal G)\)が得られる。
+これらの設定では、この値は1次元で\(4.88\)から\(19.53\)、2次元で\(9.74\)から\(38.85\)の範囲にある。
+35条件のいずれでも、この値は、\(T=10{,}000\)における40回の実行で求めたLiP-UCBの平均累積リグレットの5.1\%未満である。
+この量は、各ラウンドの最大化誤差による超過の総和を抑える。独立に実行した格子上の最大化と厳密最大化のリグレット差を抑える量ではない。格子条件のもとでは、系~\ref{cor:finite_grid_maximization}の解析がこの超過をリグレットの次数に吸収するため、最終的な上界にこの粗い総和を別途加える必要はない。
+格子上の最大化と厳密最大化の直接の比較は、付録~\ref{app:grid}で行う。
+
+\begin{table}[htbp]
+\centering
+\caption{LiP-UCB実装の有限被覆とargmax格子。
+すべての行で\(T=10{,}000\)、\(\delta=0.05\)、\(r_m=2^{-m}/(8L)\)、\(m=0,\ldots,M\)である。
+\(\sigma=0.10\)はGaussian、Rademacher、一様の各モデルに、\(\sigma=0.15\)は非対称有界零平均モデルに、\(\sigma=0.50\)はBernoulliモデルに対応する。
+\(\sigma=0.10\)と\(\sigma=0.15\)は同じ値を与える。
+格子間隔は\(h=1/(q-1)\)、被覆半径は\(\rho(\mathcal G)=h\sqrt d/2\)である。
+この被覆半径は、表~\ref{tab:baseline_implementation_parameters}の木構造手法の平滑性パラメータ\(\rho\)とは無関係である。
+Lipschitz定数は表~\ref{tab:prod-setup}に示す。}
+\label{tab:lipucb_implementation_parameters}
+\small
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+ベンチマーク & \(\sigma\) & \(M\) & \(S_M\) & \(q\) & \(\rho(\mathcal G)\) \\
+\midrule
+\texttt{triangle\_1d}, \texttt{triangle\_peak08} & 0.10, 0.15 & 8 & 2,044 & 1,025 & \(4.88\times10^{-4}\) \\
+ & 0.50 & 7 & 1,020 & 513 & \(9.77\times10^{-4}\) \\
+\texttt{sine\_1d} & 0.10, 0.15 & 7 & 6,414 & 3,218 & \(1.55\times10^{-4}\) \\
+ & 0.50 & 6 & 3,197 & 1,610 & \(3.11\times10^{-4}\) \\
+\texttt{sine\_peak08} & 0.10, 0.15 & 7 & 5,131 & 2,575 & \(1.94\times10^{-4}\) \\
+ & 0.50 & 6 & 2,557 & 1,288 & \(3.89\times10^{-4}\) \\
+\texttt{single\_peak\_2d\_mid} & 0.10, 0.15 & 7 & 176,008 & 364 & \(1.95\times10^{-3}\) \\
+ & 0.50 & 6 & 44,239 & 183 & \(3.89\times10^{-3}\) \\
+\texttt{multi\_peak\_2d}, \texttt{ridge\_2d} & 0.10, 0.15 & 6 & 175,999 & 364 & \(1.95\times10^{-3}\) \\
+ & 0.50 & 5 & 44,230 & 183 & \(3.89\times10^{-3}\) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{比較手法の信頼度の較正}
+主実験では、各手法に、それ自身の解析が定める定数を用いた。
+各信頼半径のノイズスケールには、表~\ref{tab:observation_models}のsub-Gaussianパラメータ\(\sigma\)を設定した。
+各ベースラインは、それ自身の和集合上界の構造を保つ。
+すなわち、信頼限界が何を被覆するか、および失敗確率をどのように分割するかは、各手法の解析に従う。
+主要なパラメータを表~\ref{tab:baseline_implementation_parameters}にまとめる。
+HOO~\citep{bubeck2011xarmed}、HCT~\citep{azar2014hct}、POO~\citep{grill2015poo}、PCT~\citep{shang2019general_parallel_optimization}、StoSOO~\citep{valko2013stoso}は、PyXAB 0.3.0~\citep{li2023pyxab}に基づき、同じ決定論的な最長辺二分を用いる。
+1次元では分割軸が一意なので、この選択による差はない。
+
+\paragraph{GridUCBの実装}
+GridUCBは、端点を含む正則なテンソル格子上に\(K\)個の点を置く。
+まず全格子点を索引順に1回ずつ評価し、その後、格子点\(i\)について
+\[
+\hat\mu_i
++
+\sigma\sqrt{\frac{2}{N_i}\log\frac{\pi^2KN_i^2}{3\delta}},
+\qquad \delta=0.05
+\]
+を最大化する。
+ここで、\(\hat\mu_i\)と\(N_i\)は、それぞれ格子点\(i\)での標本平均と観測数である。
+同点の場合は、索引が最小の点を選ぶ。
+二つの変種は\(K\)だけが異なる。
+粗い格子の変種は、離散化誤差\(LTK^{-1/d}\)と\(\sqrt{KT}\)を釣り合わせて\(K=(L^dT^{d/2})^{2/(d+2)}\)とする。
+腕数をそろえた変種は、同じ離散化誤差と\(\sigma\sqrt{KT}\)を釣り合わせて\(K=(L\sqrt T/\sigma)^{2d/(d+2)}\)とする。
+どちらの変種でも、各軸の点数は\(K^{1/d}\)を最も近い整数に丸めた値とする。
+
+\paragraph{木構造手法の幾何的な較正}
+HOOとHCTが用いる平滑性項\(\nu\rho^h\)を、深さ\(h\)のセル\(C_h\)内での関数値の変動の上界に合わせる。
+具体的には、
+\[
+L\operatorname{diam}(C_h)\leq \nu\rho^h
+\]
+を満たすようにパラメータを選ぶ。
+1次元の二分木では\(\operatorname{diam}(C_h)=2^{-h}\)なので、\((\nu,\rho)=(L,1/2)\)である。
+\(d\geq2\)の最長辺二分では、深さ\(h\)までに各座標が少なくとも\(\lfloor h/d\rfloor\)回二分される。
+よって、
+\[
+\operatorname{diam}(C_h)
+\leq \sqrt d\,2^{-\lfloor h/d\rfloor}
+\leq 2\sqrt d\,2^{-h/d}
+\]
+が成り立つ。
+したがって、\((\nu,\rho)=(2\sqrt dL,2^{-1/d})\)を用いる。
+この較正は、報酬を観測する前に、既知のLipschitz定数と分割の幾何だけから定まる。
+POOとPCTでは、\(\nu_{\max}=\nu\)かつ\(\rho_{\max}=0.9\ge\rho\)なので、探索範囲がこの値を含む。
+
+\paragraph{木構造手法}
+HOOは、PyXABの\texttt{T\_HOO}の\(u\)値と\(b\)値の更新式を、信頼項\(\sigma\sqrt{2\log T/N}\)とともに用いる。
+ここで、\(N\)はノードでの観測数である。
+計算量を減らすため、木の走査は選択パス上に限定する。
+HCTは、PyXABの信頼項\(c\sqrt{\log(1/\tilde\delta)/N}\)を用いる。
+ここで、\(\tilde\delta\)はHCT内部の信頼水準である。
+\(c=\sqrt2\sigma\)とし、この項を\(\sigma\sqrt{2\log(1/\tilde\delta)/N}\)に等しくする。
+また\(\delta=0.05\)とする。
+POOとPCTは、同じ\(c\)と\(\delta\)をもつHCTを基礎アルゴリズムとして実行する。
+StoSOOの信頼項\(\sqrt{\log(nk/\delta)/(2N)}\)は、\(n=T\)のとき、\(\sigma=1/2\)において\(\sigma\sqrt{2\log(nk/\delta)/N}\)に等しい。
+そこで、この項に\(2\sigma\)を掛け、\(\delta=0.05\)とする。\(h_{\max}=100\)は木の最大深さであり、\(k\)はノードを分割する前にそのノードで行う観測の上限回数である。PyXABの既定値\(k=\lceil T/(\log T)^3\rceil\)を用いる。
+
+\paragraph{Zoomingの実装と信頼度の較正}
+\label{par:zooming-implementation}
+\citet{kleinberg2008metric}のAlgorithm~2.3の活性化規則と選択規則を実装した。
+フェーズ\(i\)は\(2^i\)ラウンド続き、活性な腕も観測もない状態から始まる。
+距離には\(\mathrm{d}(x,y)=\min\{1,L\|x-y\|_2\}\)を用いた。
+この距離のもとで、各ベンチマークの平均関数は1-Lipschitzである。
+各ラウンドでは、被覆オラクルが被覆されていない点を一つ追加する（そのような点が存在する場合）。
+その後、アルゴリズムは、標本平均に信頼半径の2倍を加えた値が最大の活性な腕を選ぶ。
+同点の場合は、活性化の順で先の腕を選ぶ。
+オラクルは連続な区間または長方形の上で動作し、腕を固定格子に制限しない。
+1次元では区間を併合する。
+2次元では、領域に切り詰めたpower diagramの頂点を、領域境界上の頂点も含めて調べる。
+幾何計算は浮動小数点演算で行う。
+
+元の定理は有界な観測を仮定する。
+本実験の五つの観測モデルには、次のsub-Gaussianへの拡張を用いた。
+\(n\)を、現在のフェーズにおけるある腕の観測数とする。
+その腕の半径は、観測前には\(r_i(0)=2\sqrt{i}\)とし、観測後には
+\[
+ r_i(n)=2\sigma\sqrt{\frac{8i}{n+2}},\qquad n\ge1
+\]
+とする。
+初期半径は距離空間全体を被覆する。
+\(\sigma=1/2\)では、この半径は\(n=0\)も含めて元の半径に一致する。
+本実験で用いた値は\(0.1\le\sigma\le0.5\)を満たす。
+
+任意の活性化スロットと標本数\(n\ge1\)について、sub-Gaussianの裾確率の評価から
+\(\Pr\{|\widehat f_n-f(x)|>r_i(n)\}\le2\exp(-16in/(n+2))\)が得られる。
+ここで、\(\widehat f_n\)は\(n\)回の観測後の腕の標本平均である。
+高々\(2^i\)個の活性化された腕と\(2^i\)通りの標本数にわたる和集合上界により、このような失敗が一つでも起こる確率は\(2\cdot4^i\exp(-16i/3)\le4^{-i}\)で抑えられる。
+失敗のないフェーズでは、被覆性により、選択した腕の指標が楽観的になる。
+\(\sigma\)の上記の範囲全体で\(4r_i(1)>1\)なので、ギャップの上界\(\Delta(x)\le4r_i(n)\)は最初の観測の後でも成り立つ。
+2回目以降の観測の後では、この上界は連続する半径の比から従う。
+これらの事実により、元の証明の分離の議論とリグレット総和の議論が保たれ、期待累積リグレットについて同じzooming dimensionの指数が得られる。
+これは有界観測の解析を明示的に拡張したものであり、元の定理をGaussian観測にそのまま適用したものではない。
+
+\begin{table}[htbp]
+\centering
+\caption{比較手法の実装設定。
+\(L\)と\(d\)は各ベンチマークの値（表~\ref{tab:prod-setup}）、\(\sigma\)は観測モデルのsub-Gaussianパラメータ（表~\ref{tab:observation_models}）であり、すべての手法で\(T=10{,}000\)とする。
+HOO、HCT、POO、PCT、StoSOOは、決定論的な最長辺二分を用いる。
+腕数をそろえたGridUCBの各軸の点数は、\(\sigma=0.10/0.15/0.50\)の順に示す。}
+\label{tab:baseline_implementation_parameters}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}p{0.15\textwidth}p{0.19\textwidth}X@{}}
+\toprule
+手法 & 実装 & 主要パラメータ \\
+\midrule
+GridUCB coarse & 本研究の実装 & \(K=(L^dT^{d/2})^{2/(d+2)}\)；各軸の点数：\texttt{triangle\_1d}, \texttt{triangle\_peak08}: 22；\texttt{sine\_1d}: 73；\texttt{sine\_peak08}: 63；\texttt{single\_peak\_2d\_mid}: 7；\texttt{multi\_peak\_2d}, \texttt{ridge\_2d}: 10 \\
+GridUCB matched & 本研究の実装 & \(K=(L\sqrt T/\sigma)^{2d/(d+2)}\)；各軸の点数：\texttt{triangle\_1d}, \texttt{triangle\_peak08}: 100/76/34；\texttt{sine\_1d}: 341/260/116；\texttt{sine\_peak08}: 293/224/100；\texttt{single\_peak\_2d\_mid}: 22/18/10；\texttt{multi\_peak\_2d}, \texttt{ridge\_2d}: 32/26/14 \\
+HOO & 高速化した\texttt{T\_HOO}（PyXAB 0.3.0） & \(d=1\): \((\nu,\rho)=(L,1/2)\)；\(d\ge2\): \((\nu,\rho)=(2\sqrt dL,2^{-1/d})\)；信頼項\(\sigma\sqrt{2\log T/N}\) \\
+Zooming & 本研究の実装 & 距離\(\min\{1,L\|x-y\|_2\}\)；付録~\ref{par:zooming-implementation}のフェーズ依存の半径\(r_i(n)\) \\
+HCT & PyXAB 0.3.0 & HOOと同じ\((\nu,\rho)\)；\(c=\sqrt2\sigma\)；\(\delta=0.05\) \\
+POO, PCT & PyXAB 0.3.0 & \(\nu_{\max}=\nu\)；\(\rho_{\max}=0.9\)；基礎アルゴリズムは\(c=\sqrt2\sigma\)、\(\delta=0.05\)のHCT \\
+StoSOO & PyXAB 0.3.0 & 信頼項に\(2\sigma\)を乗じる；\(h_{\max}=100\)；\(\delta=0.05\)；\(k\)はPyXABの既定値 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{乱数と実行環境}
+各シード\(s\)について、NumPyの\texttt{SeedSequence}から、アルゴリズム用と観測用の独立な子乱数列を生成した。
+PyXABが内部で用いる大域的なNumPy乱数状態もシードから決定論的に生成し、各実行のmanifestに保存した。
+実験は、Apple M1プロセッサ（8コア、16 GBメモリ）を搭載したMacBook Pro上で、macOS 14.5、Python 3.13.12、NumPy 2.4.6、PyXAB 0.3.0を用いて行った。
+各manifestには、設定、解決後の主要パラメータ、乱数シード、ソフトウェアのバージョンを記録した。
+実行したコードを特定するため、各実験では、Gitのcommit、\texttt{git describe --always --dirty}の出力、ローカルな変更を含むファイル、および全ソースファイルのSHA-256ダイジェストも記録し、ソースツリーのスナップショットを保存した。
+commitの識別子だけでは、実行したソースツリーにローカルな変更や未追跡の変更があったかどうかが分からない。
+このため、ダイジェストを記録する必要がある。
+
+\FloatBarrier
+\subsection{統計的手法}
+\label{app:statistics}
+
+実験全体を通じて、IQRは第25百分位点から第75百分位点までの区間を、\(p_{95}\)は第95百分位点を表す。
+シードは乱数生成器を初期化する値であり、手法を比較するときは同じシードの実行を対にする。
+特に断らない限り、比はLiP-UCBの統計量を比較手法の対応する統計量で割った値である。
+ハイパーパラメータの分析では、調整用と評価用に別々のシードを用いた。
+
+累積リグレットは、中央値の比と、その95\%パーセンタイル・ブートストラップ信頼区間で比較した。
+ブートストラップでは、同じシードの実行の対を再標本化した。
+区間が\(1\)を含む場合は、表~\ref{tab:prod-suite}で勝ちにも負けにも数えなかった。
+
+付録では、評価用の実行にわたる累積リグレットの経験的な第95百分位点\(p_{95}\)も報告する。
+定理~\ref{thm:regret_bound_local_threshold_maintext}の高確率上界は、\(R_T\)の\((1-\delta)\)分位点を抑える。
+このことが、上側の分位点による性能指標を用いる動機である。
+ただし、経験的な\(p_{95}\)は理論上界そのものではない。
+また、探索係数を変更した実験は、定理の保証を検証するものではない。
+
+命題~\ref{prop:noisy_regret_epsilon_form}の\(\epsilon\)形式では、統計項は\(\Lambda_T L^d\sigma^2\epsilon^{-(d+1)}\)に比例する。
+ここで、\(\Lambda_T\)は定義~\ref{def:local_threshold_nmloc}のとおりである。
+定理~\ref{thm:regret_bound_local_threshold_maintext}の証明のように\(\epsilon=\epsilon_T^\star\)とする代わりに、この項と\(\epsilon T\)を釣り合わせるように\(\epsilon\)を選ぶ。
+すると、主要な統計項は\((\Lambda_T L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\)に比例する。
+この依存性のもとでは、LiP-UCBとHOOの和集合上界の違いだけで、HOOに対して\(d=1\)で約\(1.5\)倍、\(d=2\)で約\(1.4\)倍の係数が生じる。
+\(f^\star<1\)の四つの問題では、HOOに対する11の負けのうち9で、中央値の比は\(1.54\)以下だった。
+最も大きな不利（比\(2.6\)--\(3.4\)）は、\(f^\star=1\)である\texttt{triangle\_1d}と\texttt{sine\_1d}で生じた。
+この比較は上界が定数にどう依存するかに関するものであり、観測された性能差の因果的な説明を切り分けるものではない。
+
+\FloatBarrier
+\subsection{詳細な結果}
+\label{app:detailed_results}
+
+表~\ref{tab:prod-suite}に、問題と観測モデルの35通りの組合せの結果をまとめる。
+LiP-UCBは、StoSOOに35条件すべてで勝ち、POOに34条件で勝った。
+腕数をそろえたGridUCBとHCTに対しては、いずれも20勝15敗だった。
+Zoomingに対しては、35勝0敗、未決0だった。
+HOOと粗い格子のGridUCBに対しては、いずれも9勝26敗で負け越し、PCTに対しても12勝20敗で負け越した。
+9手法の中でのLiP-UCBのリグレット中央値の順位は1位から7位にわたり、1位となったのは4条件だった。
+これらの結果は、この問題の集合全体で一様に優れることを示すものではない。
+また、解析の定数の寄与とアルゴリズムの設計の寄与を切り分けるものでもない。
+
+\begin{table}[htbp]
+\centering\small
+\caption{\textbf{各手法の解析に基づく定数を用いた35条件の比較。}七つの問題と五つの観測モデルを用い、\(T=10^4\)として、手法と条件の各組について40回実行した。
+LiP-UCBの勝ちは、比較手法に対するLiP-UCBのリグレット中央値の比が\(1\)未満であり、かつ95\%の対応のあるパーセンタイル・ブートストラップ信頼区間が\(1\)を含まないことを意味する。
+負けは、比が\(1\)を超える場合について同様に定める。
+区間が\(1\)を含む場合は未決とする。
+最後の列は、条件間での中央値の比の範囲である。
+Zoomingには、付録~\ref{par:zooming-implementation}に示すsub-Gaussianへの拡張を用いた。}
+\label{tab:prod-suite}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrl}
+\toprule
+比較手法 & LiP-UCBの勝ち & 負け & 未決 & 中央値の比の範囲 \\
+\midrule
+GridUCB coarse & 9 & 26 & 0 & 0.807--3.752 \\
+GridUCB matched & 20 & 15 & 0 & 0.553--1.864 \\
+HOO & 9 & 26 & 0 & 0.857--3.379 \\
+Zooming & 35 & 0 & 0 & 0.208--0.843 \\
+HCT & 20 & 15 & 0 & 0.616--2.045 \\
+POO & 34 & 1 & 0 & 0.110--1.222 \\
+PCT & 12 & 20 & 3 & 0.401--2.301 \\
+StoSOO & 35 & 0 & 0 & 0.060--0.960 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+表~\ref{tab:prod-gaussian-absolute}に、Gaussianノイズ下の累積リグレットの平均と標本標準偏差を、七つの問題と9手法のすべてについて示す。
+図~\ref{fig:gaussian-remaining}に、残りの三つの目的関数\texttt{triangle\_1d}、\texttt{sine\_1d}、\texttt{multi\_peak\_2d}の結果を示す。
+観測モデル、ホライズン、シード、手法の設定、および要約統計量は、本文の比較と同じである。
+図~\ref{fig:gaussian-comparison}と合わせると、主実験の七つの目的関数すべてについて、Gaussianノイズ下の軌跡が示される。
+
+\clearpage
+\begin{sidewaystable}[p]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Gaussianノイズ下の七つの問題における累積リグレットの絶対値。}各手法には、それ自身の解析に基づく定数を用い、$\sigma=0.1$のGaussianノイズと$T=10^4$で実行した。各セルは40回の実行にわたる平均$\pm$標本標準偏差（分母$n-1$）であり、小さいほどよい。標準偏差は実行間のばらつきを表し、標準誤差や信頼区間ではない。太字は各問題について9手法中で平均が最小のものを示し、有意差を意味しない。これらの統計量は、表~\ref{tab:prod-suite}の五つの観測モデルにわたる中央値に基づく比較とは異なる。Zoomingには、付録~\ref{par:zooming-implementation}に示すsub-Gaussianへの拡張を用いた。}
+\label{tab:prod-gaussian-absolute}
+\par\medskip
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+問題 & LiP-UCB & \shortstack{GridUCB\\coarse} & \shortstack{GridUCB\\matched} & HOO & Zooming & HCT & POO & PCT & StoSOO \\
+\midrule
+\texttt{triangle\_1d} & $295.0 \pm 12.2$ & $180.1 \pm 5.1$ & $215.8 \pm 12.2$ & $\boldsymbol{113.6 \pm 9.3}$ & $766.2 \pm 18.2$ & $261.1 \pm 15.0$ & $847.8 \pm 11.3$ & $168.2 \pm 13.3$ & $2439.4 \pm 2.7$ \\[4pt]
+\texttt{sine\_1d} & $441.5 \pm 8.9$ & $\boldsymbol{120.0 \pm 7.2}$ & $363.6 \pm 6.5$ & $154.3 \pm 8.5$ & $869.5 \pm 13.2$ & $222.4 \pm 9.6$ & $2178.7 \pm 11.0$ & $402.5 \pm 37.7$ & $4000.0 \pm 2.1$ \\[4pt]
+\texttt{triangle\_peak08} & $167.5 \pm 9.1$ & $180.0 \pm 6.1$ & $213.8 \pm 11.6$ & $\boldsymbol{113.6 \pm 9.3}$ & $766.2 \pm 18.2$ & $261.1 \pm 15.0$ & $847.8 \pm 11.3$ & $168.2 \pm 13.3$ & $2439.4 \pm 2.7$ \\[4pt]
+\texttt{sine\_peak08} & $195.6 \pm 7.4$ & $\boldsymbol{108.9 \pm 8.0}$ & $306.5 \pm 7.3$ & $143.8 \pm 6.0$ & $830.9 \pm 13.3$ & $227.3 \pm 9.6$ & $1767.5 \pm 12.9$ & $358.7 \pm 31.3$ & $3216.8 \pm 1.8$ \\[4pt]
+\texttt{single\_peak\_2d\_mid} & $538.7 \pm 24.7$ & $\boldsymbol{307.6 \pm 5.2}$ & $838.7 \pm 18.6$ & $627.8 \pm 12.9$ & $1373.3 \pm 27.8$ & $841.8 \pm 38.5$ & $1339.7 \pm 10.7$ & $527.0 \pm 25.9$ & $2044.9 \pm 2.5$ \\[4pt]
+\texttt{multi\_peak\_2d} & $1359.0 \pm 13.7$ & $\boldsymbol{557.3 \pm 8.6}$ & $1257.6 \pm 13.4$ & $955.3 \pm 14.5$ & $1764.7 \pm 36.3$ & $1140.3 \pm 26.7$ & $1750.2 \pm 9.3$ & $623.5 \pm 42.9$ & $2302.2 \pm 2.4$ \\[4pt]
+\texttt{ridge\_2d} & $\boldsymbol{512.1 \pm 10.4}$ & $632.4 \pm 4.1$ & $910.7 \pm 9.2$ & $590.7 \pm 9.9$ & $940.8 \pm 22.2$ & $730.5 \pm 20.6$ & $1589.7 \pm 9.1$ & $1277.7 \pm 20.6$ & $2167.3 \pm 2.2$ \\[4pt]
+\bottomrule
+\end{tabular}
+\end{sidewaystable}
+\clearpage
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.98\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/experiments_v16/gaussian_remaining_core.pdf}
+  \caption{主要比較。}
+  \label{fig:gaussian-remaining-core}
+\end{subfigure}
+
+\vspace{2mm}
+
+\begin{subfigure}[t]{0.98\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/experiments_v16/gaussian_remaining_extended.pdf}
+  \caption{拡張比較。}
+  \label{fig:gaussian-remaining-additional}
+\end{subfigure}
+\caption{Gaussian観測ノイズ下の累積リグレット（\(\sigma=0.1\)、ホライズン\(T=10{,}000\)、シード\(0,\ldots,39\)）。
+(a)は主要比較、(b)は拡張比較である。
+各行の三つの列は、左から\texttt{triangle\_1d}、\texttt{sine\_1d}、\texttt{multi\_peak\_2d}である。
+各曲線は40回の実行の平均を表す。
+各陰影領域はその平均の周りの1標本標準偏差を表し、信頼区間ではない。
+すべての手法に、それぞれの解析に基づく定数を用いた。
+縦軸の範囲はプロットごとに異なる。}
+\label{fig:gaussian-remaining}
+\end{figure}
+
+\FloatBarrier
+\clearpage
+\section{探索係数をそろえた比較}
+\label{app:matched}
+
+探索係数をそろえたうえで実用上の性能を調べるため、LiP-UCB、GridUCB、HOOに共通のスケジュール\(\beta_t=C\log(t+1)\)を与え、\(T=10^4\)における累積リグレット\(R_T\)を比較した。
+この設定は探索係数をそろえるものであり、定理で用いる信頼半径とは異なる。
+LiP-UCBでは、アルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}のセル半径\(\gamma_t(z,m)\)に含まれる\(\log(2/\delta_{t,m,z})\)を\(\beta_t\)で置き換える。
+\(t=T\)では、この対数は定義~\ref{def:local_threshold_nmloc}の\(\Lambda_T\)に等しい。
+対象は、\(C\)が信頼半径だけを変えるLiP-UCB、GridUCB、HOOの3手法とした。
+Zoomingでは、信頼半径が、どの点を被覆済みとするか、およびいつ新しい腕を活性化するかも決める。
+HCT、PCT、POO、StoSOOでは、信頼半径が分割の細分化にも影響する。
+したがって、これらの手法では、係数を変えると選択のボーナス以外も変わる。
+各手法と各問題について、\(C^\star\)は、試した13候補のうち、調整用の実行における\(R_T\)の中央値を最小にした係数を表す。
+選んだ係数は、別の実行で評価した。
+
+ここで、\(p_{95}\)は、同じ問題、手法、係数による評価用の実行にわたる累積リグレットの第95百分位点である。
+この統計量は、\(R_T\)の分布のうちリグレットが大きい上側の裾を特徴づける。
+一方、理論的な高確率上界は、確率\(1-\delta\)以上で累積リグレットを抑える。
+\(\delta=0.05\)のとき、両者は同じ確率水準に関わるが、経験的な\(p_{95}\)は理論上界ではない。
+本付録では定理と異なる探索係数を用いるので、これらの実験は理論保証を検証するものではない。
+
+\paragraph{1次元の問題}
+\texttt{triangle\_1d}（\(d_{\mathrm{near}}\approx0\)）と\texttt{sine\_1d}（\(d_{\mathrm{near}}\approx0.5\)）で、\(C\)を13通りに変えた（図~\ref{fig:matched}）。
+調整用の実行でリグレット中央値を最小にする係数は、手法によって異なると予想した。
+その場合、一つの共通な\(C\)での比較は、特定の手法に有利になりうる。
+観測された比は\(C\)によって大きく変わり、手法の順序も入れ替わった。
+\texttt{triangle\_1d}では、GridUCBに対するLiP-UCBのリグレット中央値の比は、\(C=0.002\)で\(3.47\)、\(C=1\)で\(0.71\)だった。
+
+次に、各手法をそれぞれの\(C^\star\)で実行し、\(n=400\)回の評価用の実行で比較した（表~\ref{tab:tuned}）。
+near-optimality dimensionの異なる二つの問題の間でGridUCBとの優劣が入れ替わるという予想は、中央値では支持された。
+LiP-UCB／GridUCBの中央値の比は、\texttt{sine\_1d}で\(0.26\)、\texttt{triangle\_1d}で\(1.56\)だった。
+対応する\(p_{95}\)の比は\(1.40\)と\(2.74\)であり、両問題でLiP-UCBの上側分位点の方が大きかった。
+LiP-UCBの中央値はHOOより大きく、その比はそれぞれ\(1.59\)と\(2.27\)だった。
+LiP-UCBの\(p_{95}\)もHOOより大きかった。
+このように、探索係数を調整した後も、評価用の実行にわたる累積リグレットの上側の裾を含めて、差が残った。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/matched_beta_ja.pdf}
+\caption{\textbf{探索係数と累積リグレット。}3手法には、$\sigma\sqrt{2\beta_t/N}$の形の信頼半径で、共通のスケジュール$\beta_t=C\log(t+1)$を用いた。$N$は該当する観測数である。曲線は、40回の評価用の実行における$T=10^4$での累積リグレットの中央値を示す。帯はIQRであり、信頼区間ではない。菱形は各手法の$C^\star$を示す。$C^\star$は、調整用の実行における累積リグレットの中央値を最小にするように、13候補から選んだ。これらの選んだ係数での比較を表~\ref{tab:tuned}に示す。Zoomingは、信頼半径が被覆と腕の活性化も決めるので除外した。HCT、POO、PCT、StoSOOでは、半径を変えると分割の細分化も変わる。最小値を与える係数は手法と問題によって異なった。このことは、一つの共通な$C$での比較が特定の手法に有利になりうることを示す。}
+\label{fig:matched}
+\end{figure}
+
+\FloatBarrier
+\paragraph{2次元の問題}
+Gaussianノイズ下の\texttt{single\_peak\_2d\_mid}でも、\(T=10^4\)における累積リグレットを比較した。
+各手法について、13候補のうち、40回の調整用の実行で\(R_T\)の中央値を最小にした係数\(C^\star\)を選んだ。
+その後、異なるシードによる400回の評価用の実行で、\(R_T\)の中央値と第95百分位点を推定した（表~\ref{tab:tuned}）。
+
+GridUCBに対するLiP-UCBの累積リグレット中央値の比は\(1.04\)であり、その95\%信頼区間は\([0.99,1.08]\)だった。
+したがって、両者の中央値の差は検出されなかった。
+両者の\(p_{95}\)の比は\(1.84\)であり、LiP-UCBの値の方が大きかった。
+HOOに対するLiP-UCBの比は、中央値で\(1.64\)、\(p_{95}\)で\(2.25\)だった。
+
+これらの結果は、各手法の探索係数を調整すればLiP-UCBの中央値と\(p_{95}\)がいずれも比較手法以下になる、という仮説を支持しなかった。
+中央値の累積リグレットに対して調整した後も、評価用の実行にわたるリグレットの上側の裾には差が残った。
+両比較手法に対して、LiP-UCBの比は、中央値よりも\(p_{95}\)で大きかった。
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\caption{\textbf{探索係数を調整した後の累積リグレット。}各手法と各問題について、$R_T$の中央値を最小にするように、13候補から$C^\star$を選んだ。調整用の実行は、1次元の問題で16回、2次元の問題で40回である。各選択を、別の400回の実行で、Gaussianノイズ（$\sigma=0.1$）、$T=10^4$のもとで評価した。GridUCBは腕数をそろえた格子のベースラインである。手法の行には、評価用リグレットの平均、中央値[IQR]、$p_{95}$を示す。太字は各問題内で最小の統計量を示し、統計的有意性を示すものではない。比の行は、LiP-UCBの中央値または$p_{95}$を、名前を記した手法の対応する統計量で割った値である。角括弧は、同じシードの評価用の実行の対を再標本化して求めた95\%パーセンタイル・ブートストラップ信頼区間である。$1$を含まない区間は差があることを示し、星印でこれを示す。比が$1$未満であればLiP-UCBに有利である。}
+\label{tab:tuned}
+\begin{tabular}{lrlll}
+\toprule
+手法 & $C^\star$ & 平均 & \shortstack{中央値 [IQR]\\比 [95\% 信頼区間]} & \shortstack{$p_{95}$\\比 [95\% 信頼区間]} \\
+\midrule
+
+\multicolumn{5}{l}{\texttt{triangle\_1d}} \\
+\quad LiP-UCB & $1$ & 169.2 & 120.0 [95.7, 204.9] & 421.9 \\
+\quad GridUCB & $0.125$ & 90.6 & 77.1 [71.9, 108.2] & \textbf{154.1} \\
+\quad HOO & $0.25$ & \textbf{75.9} & \textbf{52.9} [35.9, 84.1] & 203.0 \\
+\addlinespace
+\quad \emph{LiP-UCB / GridUCB} & &  & 1.56\,$^\ast$ [1.48, 1.67] & 2.74\,$^\ast$ [2.40, 3.77] \\
+\quad \emph{LiP-UCB / HOO} & &  & 2.27\,$^\ast$ [2.07, 2.53] & 2.08\,$^\ast$ [1.90, 2.66] \\
+\midrule
+\multicolumn{5}{l}{\texttt{sine\_1d}} \\
+\quad LiP-UCB & $0.004$ & 90.5 & 48.0 [14.2, 120.1] & 334.8 \\
+\quad GridUCB & $0.002$ & 190.9 & 183.5 [179.4, 195.5] & 238.6 \\
+\quad HOO & $0.004$ & \textbf{38.2} & \textbf{30.1} [21.5, 45.2] & \textbf{90.5} \\
+\addlinespace
+\quad \emph{LiP-UCB / GridUCB} & &  & 0.26\,$^\ast$ [0.21, 0.31] & 1.40\,$^\ast$ [1.16, 1.70] \\
+\quad \emph{LiP-UCB / HOO} & &  & 1.59\,$^\ast$ [1.27, 1.92] & 3.70\,$^\ast$ [3.00, 4.54] \\
+\midrule
+\multicolumn{5}{l}{\texttt{single\_peak\_2d\_mid}} \\
+\quad LiP-UCB & $1$ & 328.1 & 259.6 [223.0, 385.5] & 686.1 \\
+\quad GridUCB & $0.0625$ & 281.6 & 248.7 [238.7, 317.9] & 372.4 \\
+\quad HOO & $0.0156$ & \textbf{167.9} & \textbf{158.4} [116.8, 199.2] & \textbf{305.6} \\
+\addlinespace
+\quad \emph{LiP-UCB / GridUCB} & & & 1.044 [0.99, 1.08] & 1.842\,$^\ast$ [1.60, 2.15] \\
+\quad \emph{LiP-UCB / HOO} & & & 1.638\,$^\ast$ [1.54, 1.74] & 2.245\,$^\ast$ [1.90, 2.70] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{アルゴリズムの構成要素の寄与}
+\label{app:components}
+
+LiP-UCBの各構成要素が、累積リグレット\(R_T\)、上界関数、および選択点に与える影響を調べた。
+基準手法は、Lipschitz伝播、多重スケール包絡線、再帰的な区間縮小の三つの構成要素をすべて用いるLiP-UCBである。
+問題には\texttt{triangle\_peak08}と\texttt{sine\_peak08}を用い、以下ではそれぞれ\texttt{triangle}、\texttt{sine}と略す。
+観測ノイズはGaussianとした。
+
+特に断らない限り、リグレットの比は、評価用の実行にわたる基準手法の\(R_T\)の中央値を、変種の中央値で割った値である。
+比が\(1\)未満であれば基準手法に有利である。
+統計量\(p_{95}\)は評価用リグレットの第95百分位点であり、\(p_{95}\)の比も分子と分母を同じ順にとる。
+比に添えた角括弧は、同じシードの実行の対を再標本化して求めた95\%ブートストラップ信頼区間である。
+星印は区間が\(1\)を含まないことを示し、太字は表示した値のうち最小のものを示すだけである。
+
+上界関数の診断には、基準手法が得た観測履歴を用いた。
+これらの診断は、同じ観測から計算した上界どうしを比較する。
+この点で、各変種が自ら観測点を選ぶリグレットの実験とは異なる。
+固定スケールは、20回の調整用の実行における\(R_T\)の中央値を最小にするように選び、評価用の実行は選択に用いなかった。
+付録~\ref{app:components_multiscale}の、表示した中で最悪の固定スケールとの比較は、評価結果に基づく別の記述的な比較である。
+
+再帰的な区間縮小は、各点で、新たに計算した上界とそれまでのラウンドで保持した上界の小さい方を採る。
+伝播の実験を除き、ノイズの標準偏差は\(\sigma=0.1\)とし、候補格子は\(T=3\times10^4\)での既定値に固定した。
+評価のホライズン\(T\)を変えても、格子点の位置と個数は変えなかった。
+
+\subsection{Lipschitz伝播}
+
+Lipschitz伝播は、あるセル内の観測から得た上界を、そのセルの外の点にも適用する。
+基準手法を、伝播をセル境界で打ち切る変種と比較し、\(T=10^4\)におけるリグレット中央値の変化を測った。
+ノイズの標準偏差\(\sigma\)を\(0.01\)から\(0.32\)まで変え、各条件で150回実行した。
+観測数などのパラメータを固定すれば、信頼半径は\(\sigma\)に比例する。
+そこで、ノイズが大きいほど、伝播による上界と累積リグレットの減少は小さくなると予想した。
+
+図~\ref{fig:ablation42-propagation}の上段は、伝播ありの\(R_T\)の中央値を伝播なしの中央値で割った比を示す。
+\(\sigma=0.01\)では、この比は\texttt{triangle}で\(0.94\)、\texttt{sine}で\(0.83\)だった。
+\texttt{triangle}の\(\sigma\ge0.1\)と\texttt{sine}の\(\sigma\ge0.18\)では、95\%信頼区間が\(1\)を含み、リグレット中央値の差は検出されなかった。
+
+下段は、基準手法の最初の20回の実行の観測履歴を用いる。
+各実行について、伝播なしの上界から基準手法の上界を引き、その差を各更新後に全候補格子点で平均し、さらに時間について平均した。
+この診断量は、\(\sigma\)の増加に伴って2--3桁減少した。
+試した条件の中で、リグレットの改善が検出されたのは低ノイズの場合だけだった。
+最大スケール\(M\)と格子の大きさも\(\sigma\)とともに変わるため、この実験はノイズだけの効果を切り分けるものではない。
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/ablation42_propagation_ja.pdf}
+\caption{\textbf{ノイズ水準に対する伝播の効果。}左列は\texttt{triangle\_peak08}、右列は\texttt{sine\_peak08}であり、$T=10^4$とした。(a,b) 伝播ありのLiP-UCBと、伝播をセル境界で打ち切る変種について、累積リグレット中央値の比を示す。各手法150回実行した。帯は、シードで対にした実行による比の95\%ブートストラップ信頼区間であり、破線は比$1$を示す。(c,d) 基準手法の最初の20回の実行と同じ観測履歴のもとでの上界の差を示す。各実行について、伝播なしの上界から基準手法の上界を引いた値を、各更新後に格子点で平均し、さらに時間について平均した。曲線と帯は、この診断量の20回の実行にわたる中央値とIQRであり、帯は信頼区間ではない。横軸はGaussianノイズの標準偏差$\sigma$である。}
+\label{fig:ablation42-propagation}
+\end{figure}
+
+\FloatBarrier
+\subsection{多重スケール包絡線}
+\label{app:components_multiscale}
+
+多重スケール包絡線は、各点で複数のスケールから得た上界の最小値を採る。
+これにより、実行前にスケールを一つに決める必要がなくなる。
+その累積リグレットが、適切に選んだ固定スケールの累積リグレット以下になるかを調べた。
+比較には、20回の調整用の実行で\(R_T\)の中央値を最小にした固定スケールを用いた。
+\emph{選択した固定スケール}とは、この候補を指し、評価用の実行でリグレットが最小だったスケールではない。
+
+まず、各変種の解析に基づく定数を用い、各\(T\in\{10^3,3\times10^3,10^4,3\times10^4\}\)で、調整用とは別の55回の評価用の実行により比較した（表~\ref{tab:ablation42-multiscale}の上段）。
+問題とホライズンの8通りの組合せすべてで、LiP-UCBのリグレット中央値は、選択した固定スケールの中央値より有意に大きかった。
+LiP-UCB／固定スケールの中央値の比は、\texttt{triangle}で\(1.04\)から\(1.42\)の範囲にあった。
+\texttt{sine}では、この比は\(T\)とともに単調に増え、\(1.30\)、\(1.67\)、\(2.19\)、\(3.07\)となった。
+\texttt{triangle}には、これに対応する単調な傾向は見られなかった。
+したがって、これらの条件は、解析に基づく定数のもとで多重スケールの手法が選択した固定スケール以下のリグレット中央値を達成する、という仮説を支持しなかった。
+
+この比較には、包絡線の構成の違いと信頼半径の違いの両方が含まれる。
+複数のスケールにわたる和集合上界は、信頼半径の定数を大きくする。
+この定数の違いを取り除くため、全変種に共通のスケジュール\(\beta_t=C\log(t+1)\)を与え、\(T=10^4\)で\(C\)を10通りに変えた。
+各\(C\)について、20回の調整用の実行で固定スケールを選び、別の40回の実行で評価した（表~\ref{tab:ablation42-multiscale}の下段と図~\ref{fig:ablation42-multiscale}）。
+この実験は探索係数をそろえるものであり、定理の信頼半径は用いない。
+
+\(C<1\)では、12条件のうち10条件で、選択した固定スケールに対する中央値の比の95\%信頼区間が\(1\)を含んだ。
+例外は\texttt{sine}の\(C=0.0625\)と\(C=0.5\)であり、固定スケールのリグレット中央値が有意に小さく、比は\(2.32\)と\(2.35\)だった。
+\(C\ge1\)の試したすべての条件でも、固定スケールのリグレット中央値が有意に小さかった。
+この範囲では、比は\texttt{triangle}で\(1.06\)--\(1.25\)、\texttt{sine}で\(1.55\)--\(2.51\)だった。
+差の大きさは\(C\)に依存したが、共通の係数のもとでも差は残った。
+したがって、解析の定数の違いだけでは、固定スケールの優位を説明できない。
+この比較は、元の差のうちどれだけが和集合上界に由来するかを決めるものではない。
+
+多重スケールの手法は、性能の悪い固定スケールに対しては優位を示した。
+各\(C\)について、表示した固定スケールのうち評価用リグレットの中央値が最大のものを特定した。
+\(C\ge0.0625\)の試したすべての条件で、LiP-UCBのリグレット中央値はこのスケールより有意に小さかった。
+比は、\texttt{triangle}で\(0.22\)から\(0.62\)、\texttt{sine}で\(0.25\)から\(0.60\)の範囲にあった。
+この比較相手は、スケールの選択を誤ったときの損失を記述するために、評価結果から選んだものである。
+より小さい\(C\)では、優位は一貫して有意ではなく、有意な差を示したのは\(C=0.0156\)の\texttt{triangle}だけだった。
+
+試した条件の範囲では、これらの結果は、多重スケール包絡線の利点を、調整で選んだスケールを上回る性能ではなく、性能の悪い固定スケールに固定することへの防御として解釈することを支持する。
+この解釈は、二つの問題、表示した固定スケール、および\(T=10^4\)で試した探索係数に限られる。
+解析に基づく定数のもとでは、選択した固定スケールに対するリグレット中央値の比は\texttt{sine}で\(T\)とともに増えた。
+ただし、この有限範囲での観測は、漸近的な増加率を確立するものではない。
+
+\begin{table}[p]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{多重スケールの手法と固定スケールの手法の累積リグレットの平均と標準偏差。}各セルは、評価用リグレット$R_T$の平均$\pm$標本標準偏差（分母$n-1$）であり、小さいほどよい。標準偏差は実行間のばらつきを表し、標準誤差や信頼区間ではない。太字は各行で表示した中で平均が最小のものを示し、有意性を示すものではない。すべての実験で、$\sigma=0.1$のGaussianノイズと、$T=3\times10^4$での既定の候補格子を用いた。上段は各変種の解析に基づく定数と55回の評価用の実行を用いる。下段は$T=10^4$、共通の$\beta_t=C\log(t+1)$、40回の評価用の実行を用い、定理の信頼半径は用いない。「選択$m$」は、独立な20回の調整用の実行で累積リグレットの中央値を最小にしたスケールであり、下段では各$C$について選択をやり直した。選択は平均ではなく中央値に基づく。本文の中央値の比に関する議論は、本表の平均による順位とは別である。}
+\label{tab:ablation42-multiscale}
+\begin{tabular}{llrrr}
+\toprule
+問題 & $T$ & LiP-UCB & \shortstack{選択した\\固定スケール} & \shortstack{選択\\$m$} \\
+\midrule
+\texttt{triangle\_peak08} & 1000 & $45.9 \pm 3.6$ & $\mathbf{33.6 \pm 2.8}$ & 2 \\
+ & 3000 & $90.1 \pm 7.0$ & $\mathbf{63.4 \pm 3.2}$ & 2 \\
+ & 10000 & $164.3 \pm 12.3$ & $\mathbf{156.1 \pm 4.0}$ & 2 \\
+ & 30000 & $326.2 \pm 19.1$ & $\mathbf{262.1 \pm 12.8}$ & 4 \\
+\addlinespace
+\texttt{sine\_peak08} & 1000 & $46.3 \pm 2.9$ & $\mathbf{35.7 \pm 3.0}$ & 1 \\
+ & 3000 & $94.6 \pm 4.3$ & $\mathbf{56.3 \pm 4.6}$ & 1 \\
+ & 10000 & $195.0 \pm 7.3$ & $\mathbf{86.2 \pm 9.9}$ & 1 \\
+ & 30000 & $386.5 \pm 13.2$ & $\mathbf{126.4 \pm 14.9}$ & 1 \\
+\addlinespace
+\bottomrule\end{tabular}
+\par\medskip
+\begin{tabular}{rrrrrrr}
+\toprule
+\multicolumn{7}{l}{\texttt{triangle\_peak08}} \\
+$C$ & LiP-UCB & $m=0$ & $m=2$ & $m=4$ & $m=6$ & \shortstack{選択\\$m$} \\
+\midrule
+0.0156 & $\mathbf{317.6 \pm 268.0}$ & $869.9 \pm 843.4$ & $397.3 \pm 258.5$ & $342.0 \pm 296.7$ & $352.8 \pm 199.5$ & 4 \\
+0.0312 & $\mathbf{305.6 \pm 195.2}$ & $835.0 \pm 844.9$ & $378.7 \pm 250.2$ & $353.3 \pm 306.4$ & $370.3 \pm 292.8$ & 4 \\
+0.0625 & $\mathbf{313.3 \pm 240.5}$ & $838.2 \pm 792.7$ & $371.0 \pm 249.8$ & $333.2 \pm 214.5$ & $318.4 \pm 255.7$ & 4 \\
+0.125 & $319.0 \pm 268.8$ & $762.9 \pm 774.9$ & $341.9 \pm 246.3$ & $356.9 \pm 243.9$ & $\mathbf{293.5 \pm 222.2}$ & 6 \\
+0.25 & $\mathbf{248.9 \pm 174.8}$ & $760.9 \pm 807.9$ & $341.8 \pm 265.8$ & $262.9 \pm 260.8$ & $300.8 \pm 230.8$ & 4 \\
+0.5 & $239.5 \pm 211.9$ & $878.3 \pm 865.8$ & $291.0 \pm 255.9$ & $\mathbf{214.6 \pm 232.0}$ & $224.4 \pm 215.6$ & 6 \\
+1 & $133.3 \pm 105.4$ & $842.2 \pm 816.7$ & $226.8 \pm 205.9$ & $\mathbf{130.1 \pm 117.9}$ & $155.3 \pm 97.1$ & 4 \\
+2 & $122.6 \pm 36.1$ & $790.2 \pm 732.4$ & $165.3 \pm 99.7$ & $\mathbf{112.0 \pm 35.5}$ & $223.9 \pm 52.6$ & 4 \\
+4 & $167.9 \pm 14.7$ & $694.8 \pm 572.6$ & $\mathbf{161.6 \pm 14.1}$ & $187.2 \pm 26.0$ & $424.1 \pm 68.1$ & 2 \\
+8 & $243.7 \pm 14.9$ & $533.9 \pm 247.7$ & $\mathbf{205.1 \pm 7.2}$ & $344.8 \pm 23.7$ & $735.8 \pm 58.5$ & 2 \\
+\bottomrule\end{tabular}
+\par\medskip
+\begin{tabular}{rrrrrrr}
+\toprule
+\multicolumn{7}{l}{\texttt{sine\_peak08}} \\
+$C$ & LiP-UCB & $m=0$ & $m=1$ & $m=2$ & $m=4$ & \shortstack{選択\\$m$} \\
+\midrule
+0.0156 & $60.6 \pm 64.0$ & $94.8 \pm 119.9$ & $75.8 \pm 101.9$ & $61.0 \pm 69.3$ & $\mathbf{58.2 \pm 72.0}$ & 1 \\
+0.0312 & $64.8 \pm 68.5$ & $112.9 \pm 121.9$ & $70.4 \pm 95.0$ & $59.8 \pm 57.2$ & $\mathbf{55.0 \pm 59.2}$ & 4 \\
+0.0625 & $68.1 \pm 52.2$ & $136.8 \pm 141.6$ & $61.9 \pm 85.4$ & $51.7 \pm 52.1$ & $\mathbf{37.8 \pm 52.7}$ & 2 \\
+0.125 & $46.6 \pm 37.1$ & $125.2 \pm 89.0$ & $52.9 \pm 61.9$ & $\mathbf{38.9 \pm 40.8}$ & $43.7 \pm 59.5$ & 1 \\
+0.25 & $49.0 \pm 40.1$ & $130.3 \pm 63.4$ & $37.3 \pm 43.6$ & $\mathbf{35.3 \pm 29.5}$ & $42.0 \pm 29.4$ & 1 \\
+0.5 & $64.1 \pm 15.4$ & $163.7 \pm 53.4$ & $\mathbf{35.7 \pm 28.5}$ & $40.8 \pm 13.2$ & $66.8 \pm 10.1$ & 1 \\
+1 & $98.4 \pm 9.9$ & $198.7 \pm 36.1$ & $\mathbf{40.0 \pm 13.2}$ & $67.2 \pm 11.8$ & $120.9 \pm 13.3$ & 1 \\
+2 & $140.1 \pm 8.5$ & $240.3 \pm 39.3$ & $\mathbf{58.5 \pm 11.0}$ & $103.6 \pm 7.7$ & $190.9 \pm 17.3$ & 1 \\
+4 & $189.1 \pm 10.1$ & $309.9 \pm 30.2$ & $\mathbf{100.1 \pm 12.1}$ & $157.4 \pm 10.8$ & $300.8 \pm 22.8$ & 1 \\
+8 & $264.7 \pm 10.8$ & $373.7 \pm 11.3$ & $\mathbf{168.7 \pm 10.3}$ & $258.2 \pm 14.3$ & $475.0 \pm 28.3$ & 1 \\
+\bottomrule\end{tabular}
+\par\medskip
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/ablation42_multiscale_ja.pdf}
+\caption{\textbf{探索係数を変えたときの多重スケールの手法と固定スケールの手法の累積リグレット。}全変種で$\beta_t=C\log(t+1)$、$T=10^4$、$\sigma=0.1$を用いた。曲線は40回の評価用の実行における累積リグレット$R_T$の中央値を示し、帯はIQRであり、信頼区間ではない。凡例の$m$は固定スケールを表す。各菱形は、その曲線上で評価用の中央値が最小となる$C$を示す。この表示上の最小値は、調整用の実行で選んだ係数やスケールとは異なる。調整用の実行で選んだ固定スケールとの比較には、評価用の中央値の比を用いる。統計的有意性は、曲線の見た目からは判断しない。}
+\label{fig:ablation42-multiscale}
+\end{figure}
+
+\FloatBarrier
+\subsection{再帰的な区間縮小}
+
+再帰的な区間縮小の効果を、過去の上界との各点での最小値を保持せず、各ラウンドで活性セルから上界を計算し直す変種との比較で評価した。
+各手法55回の実行で、各手法は自ら観測点を選んだ。
+区間縮小なしの変種に対するLiP-UCBのリグレット中央値の比は、\texttt{sine}で\(0.90\)--\(0.97\)、\texttt{triangle}で約\(0.98\)だった（表~\ref{tab:ablation42-recursion}の上段）。
+
+基準手法の最初の20回の実行それぞれについて、同じ観測から、再帰的な区間縮小を行わない上界を再構成した。下段は、この上界と基準手法の上界を比較する診断量を示す。
+基準手法の選択点がこの代わりの上界の最大化点でもあったラウンドは、全体の\(0.2\)--\(35\%\)にとどまった。
+代わりの上界の最大化点のうち基準手法の選択点に最も近い点では、真の目的関数値が基準手法の選択点より\(0.3\)--\(0.7\)低かった。
+これらの診断は、共通の履歴のもとで次の選択を比較するものであり、独立に実行した二つの手法の一致を測るものではない。
+
+結果は、リグレット中央値がわずかに改善するという予想を支持したが、区間縮小が選択点をほとんど変えないという予想は支持しなかった。
+共通の履歴を用いた診断と、独立に実行した手法間のリグレット比較は、異なる量を測っている。したがって、この診断だけから累積リグレットの差は決まらない。差が小さい理由としては、各変種が自ら選択した点で得た観測に応じて上界を更新することが考えられるが、これは一つの解釈である。
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{再帰的な区間縮小が累積リグレットと上界に与える影響。}$\sigma=0.1$とし、$T=3\times10^4$での既定の候補格子を用いた。上段は、区間縮小ありのLiP-UCBと、区間縮小を行わず各ラウンドで活性セルから上界を再構成する変種を、各手法55回の実行で比較する。各手法は自ら観測点を選んだ。各セルは$R_T$の平均$\pm$標本標準偏差（分母$n-1$）と$p_{95}$であり、小さいほどよい。標準偏差は実行間のばらつきを表し、標準誤差や信頼区間ではない。太字は各条件で平均または$p_{95}$が小さい方を示し、有意性を意味しない。中央値の比較は本文で別に行う。下段は、基準手法の最初の20回の実行にわたる診断量の中央値であり、両方の上界を同じ観測から計算した。最大化点の一致率は、基準手法の選択点が区間縮小なしの上界も最大化するラウンドの割合である。目的関数値の差は、そのような最大化点のうち最も近い点での目的関数値から基準手法の選択点での値を引いた差の時間平均である。どちらの診断量も初期ラウンドを除く。}
+\label{tab:ablation42-recursion}
+\par\smallskip\textbf{累積リグレットの比較}\par\smallskip
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+ & & \multicolumn{2}{c}{LiP-UCB（区間縮小あり）} & \multicolumn{2}{c}{区間縮小なし} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+問題 & $T$ & 平均 $\pm$ 標準偏差 & $p_{95}$ & 平均 $\pm$ 標準偏差 & $p_{95}$ \\
+\midrule
+\texttt{triangle\_peak08} & 1000 & $\mathbf{45.9 \pm 3.6}$ & $51.9$ & $46.5 \pm 3.3$ & $\mathbf{51.8}$ \\
+ & 3000 & $\mathbf{90.1 \pm 7.0}$ & $\mathbf{103.2}$ & $92.3 \pm 7.5$ & $106.2$ \\
+ & 10000 & $\mathbf{164.3 \pm 12.3}$ & $\mathbf{183.9}$ & $167.9 \pm 9.9$ & $184.6$ \\
+ & 30000 & $\mathbf{326.2 \pm 19.1}$ & $356.0$ & $330.4 \pm 16.7$ & $\mathbf{355.4}$ \\
+\texttt{sine\_peak08} & 1000 & $\mathbf{46.3 \pm 2.9}$ & $\mathbf{50.0}$ & $52.1 \pm 2.9$ & $56.4$ \\
+ & 3000 & $\mathbf{94.6 \pm 4.3}$ & $\mathbf{100.1}$ & $101.0 \pm 4.2$ & $109.1$ \\
+ & 10000 & $\mathbf{195.0 \pm 7.3}$ & $\mathbf{205.9}$ & $204.8 \pm 7.9$ & $218.3$ \\
+ & 30000 & $\mathbf{386.5 \pm 13.2}$ & $\mathbf{406.8}$ & $398.2 \pm 11.9$ & $415.4$ \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\textbf{共通の履歴のもとでの選択の診断}\par\smallskip
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llrr}
+\toprule
+問題 & $T$ & \shortstack{最大化点の\\一致率} & \shortstack{目的関数値\\の差} \\
+\midrule
+\texttt{triangle\_peak08} & 1000 & 0.056 & -0.377 \\
+ & 3000 & 0.019 & -0.520 \\
+ & 10000 & 0.006 & -0.638 \\
+ & 30000 & 0.002 & -0.674 \\
+\texttt{sine\_peak08} & 1000 & 0.345 & -0.265 \\
+ & 3000 & 0.120 & -0.499 \\
+ & 10000 & 0.036 & -0.597 \\
+ & 30000 & 0.013 & -0.681 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\section{有限格子の影響}
+\label{app:grid}
+
+LiP-UCBの実装は、上側包絡線\(\overline f_t\)を有限格子\(\mathcal G\)上で最大化して点を選ぶ（系~\ref{cor:finite_grid_maximization}）。
+選択点の包絡線の不足量を
+\[
+e_t\triangleq\sup_{x\in\mathcal X}\overline f_t(x)-\overline f_t(x_{t+1})
+\]
+とおく。
+系の証明（付録~\ref{app:finite_grid_maximization}）は、格子を上界\(e_t\le\zeta\)を通じてのみ用いる。
+ここで\(\zeta\triangleq L\rho(\mathcal G)\)である。
+\(\overline f_t\)は\(L\)-Lipschitzなので、格子上の最大化点の損失は高々\(L\rho(\mathcal G)\)であり、この損失が\eqref{eq:inst_regret_grid}の1ラウンドあたりの超過である。
+同じ解析は、\(e_t\le\zeta\)を満たす他の選択規則にも適用できる。ただし、\(\zeta\le\varepsilon_M/4\)と、系~\ref{cor:finite_grid_maximization}の残りの仮定を満たすことが必要である。実験では最大化誤差の不等式を確認し、この保証の対象となる範囲と、それを超える許容誤差の範囲の両方で、累積リグレット\(R_T\)を調べた。
+
+最大化点が\(x^\star=0.3\)である\texttt{triangle\_peak08}を用い、\(T=10^4\)、標準偏差\(\sigma=0.1\)のGaussianノイズのもとで、各条件120回実行した。
+格子の粗さの指標\(\chi\triangleq4L\rho(\mathcal G)/\varepsilon_M\)を、\(0.5,1,2,4,8,16,32,64\)と変えた。
+ここで、\(\rho(\mathcal G)\)は系~\ref{cor:finite_grid_maximization}の被覆半径、すなわち領域の点から最も近い格子点までの距離の最大値である。
+また、\(\varepsilon_M=2^{-M}\)は、仮定~\ref{ass:scale_depth}で保持する最も細かい二進幅である。
+条件~\eqref{eq:grid_compatibility}は\(\chi\le1\)と同値である。
+実装の既定格子は\(\chi=1/2\)に対応する（注意~\ref{rem:grid_instantiation}）。
+
+各\(\chi\)で、等間隔格子、シフト格子、許容誤差オラクルの三つの最大化方法を、包絡線の厳密最大化と比較した。
+シフト格子は、等間隔格子の間隔を保ったまま格子をランダムにずらし、領域の両端点を加えたものである。
+したがって、シフト格子は等間隔格子より1点多い。
+許容誤差オラクルは、包絡線の値が最大値から\(\zeta\)以内にある点の許容集合から点を選ぶ。
+三つの方法は共通の誤差の上限\(\zeta=L\rho(\mathcal G)\)をもつが、選択点と観測履歴はそれぞれ異なる。
+以下では、ある方法のリグレット中央値を厳密最大化のもとでの中央値で割った値を、\emph{厳密最大化に対する比}と呼ぶ。
+
+\(e_t\)は、各実行が自ら得た観測履歴から求めた包絡線\(\overline f_t\)を用いて測った。
+すべての実行のすべての計測ラウンドで、不等式\(e_t\le\zeta\)が成り立った（表~\ref{tab:oracle-merged}）。
+初期ラウンドを除き、オラクルは毎ラウンド、二つの格子による方法は10ラウンドごとに計測した。
+正規化した誤差\(e_t/\zeta\)の平均は、オラクルで約\(0.6\)、等間隔格子で\(0.76\)--\(0.96\)、シフト格子で\(0.81\)--\(0.99\)だった。
+このように、誤差の上限が共通でも、実際に生じた最大化誤差は等しくならなかった。
+
+既定の格子の粗さ（\(\chi=1/2\)）では、厳密最大化に対する比は、シフト格子で\(1.005\)、オラクルで\(1.003\)だった。
+どちらの比較でも、リグレット中央値の差は検出されなかった。
+一方、等間隔格子の比は\(0.939\)であり、有意に\(1\)を下回った（図~\ref{fig:oracle}(a)と表~\ref{tab:oracle-merged}）。
+シフト格子では、これに対応する優位は見られなかった。
+等間隔格子の点が二進分割の点にそろうことがこの優位に寄与している可能性はある。
+ただし、格子の点数も異なるので、この比較は原因を特定しない。
+
+格子を粗くすると、累積リグレットの変化は最大化の方法によって異なった。
+\(\chi=4\)では、シフト格子とオラクルのいずれでも、厳密最大化に対する比が有意に\(1\)を上回った。
+オラクルの比はその後も増え続け、\(\chi=64\)で\(2.89\)に達した。
+正規化した最大化誤差の平均が小さいことは、累積リグレットが小さいことに一貫しては対応しなかった。
+例えば\(\chi=64\)では、誤差の平均はオラクル、等間隔格子、シフト格子の順に\(0.59\)、\(0.96\)、\(0.99\)だった。
+これに対し、リグレット中央値の比は、同じ順に\(2.89\)、\(3.03\)、\(1.74\)だった。
+したがって、誤差の平均だけでは累積リグレットの順序を説明できない。
+最大化誤差が生じる位置や時刻の影響は切り分けていない。
+
+図~\ref{fig:oracle}(b)は、許容誤差と、許容集合が真の最大化点を含んだ計測ラウンドの割合との関係を示す。
+許容集合は包絡線の最大化点を必ず含むが、目的関数の最大化点\(x^\star\)を含むとは限らない。
+オラクルの各実行について、\(x^\star\)が許容集合に入った計測ラウンドの割合を求めた。
+\(\chi=1/2\)では、120回の実行にわたるこの割合の中央値は約\(0.12\)だった。
+等間隔格子の実行について対応する中央値は約\(0.09\)だった。
+したがって、許容誤差の条件を満たしても、真の最大化点が選択可能であるとは限らない。
+これらの比較は最大化の方法による性能差を記述するものであり、近似最大化に対する累積リグレット上界を検証するものではない。
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/oracle_gradation_camera_ja.pdf}
+\caption{\textbf{最大化の方法と許容誤差が累積リグレットと許容集合に与える影響。}\texttt{triangle\_peak08}、$T=10^4$、$\sigma=0.1$のGaussianノイズを用い、各条件120回実行した。(a) 各方法の累積リグレット$R_T$の中央値とIQR。厳密最大化の水平線と帯は、すべての許容誤差に共通の基準である。(b) オラクルの各実行について、$x^\star$が許容集合$\{x:\overline f_t(x)\ge\sup_u\overline f_t(u)-\zeta\}$に属した計測ラウンドの割合を求めた。曲線と帯は、120回の実行にわたるこの割合の中央値とIQRである。初期ラウンドは除いた。両パネルの帯は実行間のばらつきを表し、信頼区間ではない。厳密最大化との中央値の比較には、表~\ref{tab:oracle-merged}の比の95\%信頼区間を用いる。}
+\label{fig:oracle}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{正規化した最大化誤差と累積リグレット。}\texttt{triangle\_peak08}、$T=10^4$、$\sigma=0.1$を用い、各行$n=120$回実行した。粗さの指標は$\chi=4L\rho(\mathcal G)/\varepsilon_M$であり、既定の格子は$\chi=1/2$である。各$\chi$で三つの方法が共有するのは誤差の\emph{上限}$\zeta=L\rho(\mathcal G)$であり、実際の誤差、選択の分布、観測履歴は共有しない。実際の誤差は$e_t=\sup_x\overline f_t(x)-\overline f_t(x_{t+1})$である。$e_t/\zeta$の平均は、各実行内の計測ラウンドで平均した値を、さらに120回の実行で平均したものである。すべての実行の計$11{,}519{,}040$の計測ラウンドで、不等式$e_t\le\zeta$が成り立った（$e_t/\zeta$の最大値$1.000$、違反$0$件）。初期ラウンドを除き、オラクルは毎ラウンド、格子による方法は10ラウンドごとに計測した。シフト格子は両端点を保持し、等間隔格子より1点多い。リグレットの欄は120回の実行にわたる中央値とIQRである。比は、各方法の中央値を厳密最大化の中央値で割った値である。95\%信頼区間は、シードで対にした実行によるパーセンタイル・ブートストラップで求めた。星印は、丸める前の区間が$1$を含まないことを示す。多重比較の補正は行っていない。比は性能を記述するものであり、近似最大化に対する累積リグレット上界を検証するものではない。}
+\label{tab:oracle-merged}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{rrlrll}
+\toprule
+ & & & 正規化誤差 & \multicolumn{2}{c}{累積リグレット} \\
+\cmidrule(lr){4-4}\cmidrule(lr){5-6}
+$\chi$ & $\zeta$ & 方法 & $e_t/\zeta$の平均 & 中央値 [IQR] & \shortstack{厳密最大化に対する比\\{}[95\% 信頼区間]} \\
+\midrule
+\multicolumn{3}{l}{厳密最大化} & $0$ & 174.1 [167.1, 179.9] & --- \\
+\midrule
+$0.5$ & $0.00049$ & 等間隔格子 & 0.760 & 163.5 [156.4, 168.1] & 0.939\,$^{*}$ [0.92, 0.95] \\
+ &  & シフト格子 & 0.812 & 175.0 [167.3, 181.5] & 1.005 [0.99, 1.01] \\
+ &  & 許容誤差オラクル & 0.619 & 174.6 [167.3, 182.8] & 1.003 [0.99, 1.01] \\
+\addlinespace
+$1$ & $0.00098$ & 等間隔格子 & 0.789 & 159.5 [152.7, 166.3] & 0.916\,$^{*}$ [0.90, 0.93] \\
+ &  & シフト格子 & 0.857 & 173.6 [166.8, 180.7] & 0.997 [0.98, 1.01] \\
+ &  & 許容誤差オラクル & 0.641 & 176.3 [169.7, 182.8] & 1.013 [1.00, 1.03] \\
+\addlinespace
+$2$ & $0.00195$ & 等間隔格子 & 0.815 & 164.3 [156.7, 171.9] & 0.943\,$^{*}$ [0.92, 0.96] \\
+ &  & シフト格子 & 0.888 & 174.3 [168.0, 185.2] & 1.001 [0.98, 1.02] \\
+ &  & 許容誤差オラクル & 0.652 & 177.4 [171.2, 183.9] & 1.019\,$^{*}$ [1.00, 1.04] \\
+\addlinespace
+$4$ & $0.00391$ & 等間隔格子 & 0.839 & 159.7 [155.1, 166.0] & 0.917\,$^{*}$ [0.90, 0.93] \\
+ &  & シフト格子 & 0.916 & 186.8 [177.2, 191.9] & 1.073\,$^{*}$ [1.05, 1.09] \\
+ &  & 許容誤差オラクル & 0.648 & 188.0 [177.9, 196.0] & 1.079\,$^{*}$ [1.06, 1.09] \\
+\addlinespace
+$8$ & $0.00781$ & 等間隔格子 & 0.809 & 151.3 [145.2, 158.8] & 0.869\,$^{*}$ [0.85, 0.88] \\
+ &  & シフト格子 & 0.954 & 175.7 [152.8, 196.0] & 1.009 [0.96, 1.07] \\
+ &  & 許容誤差オラクル & 0.623 & 213.0 [204.8, 221.0] & 1.223\,$^{*}$ [1.20, 1.24] \\
+\addlinespace
+$16$ & $0.01562$ & 等間隔格子 & 0.803 & 205.6 [200.7, 210.5] & 1.181\,$^{*}$ [1.17, 1.19] \\
+ &  & シフト格子 & 0.976 & 157.8 [114.6, 204.9] & 0.906 [0.78, 1.00] \\
+ &  & 許容誤差オラクル & 0.603 & 253.9 [245.2, 262.2] & 1.458\,$^{*}$ [1.43, 1.48] \\
+\addlinespace
+$32$ & $0.03125$ & 等間隔格子 & 0.918 & 165.7 [162.8, 168.3] & 0.952\,$^{*}$ [0.94, 0.96] \\
+ &  & シフト格子 & 0.984 & 186.2 [99.9, 279.2] & 1.069 [0.82, 1.26] \\
+ &  & 許容誤差オラクル & 0.604 & 335.8 [327.1, 346.2] & 1.928\,$^{*}$ [1.91, 1.96] \\
+\addlinespace
+$64$ & $0.06250$ & 等間隔格子 & 0.958 & 527.9 [525.1, 530.4] & 3.031\,$^{*}$ [3.00, 3.06] \\
+ &  & シフト格子 & 0.987 & 302.7 [125.9, 483.9] & 1.739\,$^{*}$ [1.23, 2.09] \\
+ &  & 許容誤差オラクル & 0.593 & 502.5 [495.5, 513.5] & 2.886\,$^{*}$ [2.85, 2.92] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\end{document}
