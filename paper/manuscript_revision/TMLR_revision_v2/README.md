@@ -65,3 +65,23 @@ identifiers. Upload only `tmlr_anonymous/` for double-blind review.
 streams in embedded PDF figures, PNG metadata, and the compiled anonymous PDF
 for the authors' identifying strings and email addresses. Run it after
 compilation with a Python environment containing `pypdf` and Pillow.
+
+## Source archives
+
+After building the English projects, run `python3 package_sources.py`.
+It writes separate anonymous and identified source archives to
+`submission_packages/`. Each archive contains `main.tex`, its bibliography,
+the compiled bibliography, the style files, the build configuration, and only
+the referenced figures. A SHA-256 manifest records every payload file.
+Japanese sources, revision notes, build logs, backups, and unused assets are
+excluded. The archives do not contain experiment code or raw data.
+
+These ZIP files are for source transfer and rebuilding, including Overleaf
+import. For TMLR review, the manuscript upload is the compiled anonymous PDF;
+the source ZIP is not a replacement for that upload. The identified arXiv
+archive must not be uploaded as anonymous review material.
+
+The pre-disclosure manuscript is preserved in Git commit `cca77de`.
+The September 29 update adds a first-page LLM-use disclosure and relaxes float
+placement in the experimental appendices without changing scientific text,
+table values, figure contents, or the official style files.

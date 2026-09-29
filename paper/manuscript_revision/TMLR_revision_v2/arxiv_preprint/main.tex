@@ -178,6 +178,7 @@ Here, \(\widetilde O_d\) suppresses logarithmic dependence on \(T\), \(1/\delta\
 For fixed \(d\), \(L\), and \(\sigma>0\), the statistical term dominates asymptotically, and its horizon exponent matches the known minimax exponent \((d+1)/(d+2)\) up to logarithmic factors.
 This work instantiates, within a PS-type structure, the connection between statistics and geometry established in metric bandits: confidence intervals obtained from observations are propagated over the input space as Lipschitz cones, and their lower envelope is maximized directly.
 It thereby provides a direct analytical connection between PS-type Lipschitz global optimization and stochastic continuous-armed bandits while preserving the geometry of the original input space.
+\footnote{We used OpenAI Codex and Anthropic Claude to assist with manuscript drafting and language revision, code development, and checks of the mathematical exposition and experimental reporting. The authors take full responsibility for the scientific claims, results, and final content.}
 \end{abstract}
 
 \long\def\RegretComparisonTable{%
@@ -3347,7 +3348,7 @@ the estimates agreed with known theoretical values where available.
 Table~\ref{tab:prod-setup} reports the estimates and describes the regression
 used to obtain them.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \small
 \caption{\textbf{Benchmark problems.} The suite varies in input dimension $d$, near-optimality dimension $d_{\mathrm{near}}$, and whether $f^\star$ reaches the envelope cap of $1$. When $f^\star=1$, the maximum of $\overline f_t$ remains at $1$ on the optimism event, so the selection rule chooses among points with tied upper bounds. We included problems with both $f^\star=1$ and $f^\star<1$. The reported $d_{\mathrm{near}}$ is the slope from a log--log regression of the number of cells of side length $\varepsilon/(8L)$ intersecting the $2\varepsilon$-optimal set against $1/\varepsilon$. We used $\varepsilon=2^{-2},\ldots,2^{-10}$ in one dimension and up to $2^{-8}$ in two dimensions. The final column gives the rate exponent $(d_{\mathrm{near}}+1)/(d_{\mathrm{near}}+2)$ predicted by the analysis.}
@@ -3433,7 +3434,7 @@ bounded-support parameter is convenient; we do not claim that it is the
 smallest one for this distribution. The model keeps a zero mean but produces
 larger positive than negative deviations.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \caption{Observation models. The last column gives a valid conditional
 sub-Gaussian parameter satisfying
@@ -3458,7 +3459,6 @@ Asymmetric bounded & \(\eta_t=2\tau\) w.p.\ \(1/3\), \(\eta_t=-\tau\) w.p.\ \(2/
 \end{tabular}}
 \end{table}
 
-\FloatBarrier
 \subsection{Implementation of LiP-UCB and the Compared Methods}
 \label{app:implementation_methods}
 
@@ -3524,7 +3524,7 @@ Corollary~\ref{cor:finite_grid_maximization} absorbs these surpluses into the
 stated regret rate rather than adding this crude sum to the final bound.
 Appendix~\ref{app:grid} compares grid-based and exact maximization directly.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \caption{Finite cover and argmax grid for the LiP-UCB implementation.
 Every row uses \(T=10{,}000\), \(\delta=0.05\), \(r_m=2^{-m}/(8L)\), and
@@ -3670,7 +3670,7 @@ zooming-dimension exponent for expected cumulative regret. This is an explicit
 extension of the bounded-observation analysis, not a direct application of its
 theorem to Gaussian observations.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \caption{Implementation settings of the compared methods.
 Here, \(L\) and \(d\) are the values for each benchmark
@@ -3712,7 +3712,6 @@ SHA-256 digest of every source file, and it archives a snapshot of the source
 tree. The digests are needed because a commit identifier alone does not show
 whether the executed source tree had local or untracked changes.
 
-\FloatBarrier
 \subsection{Statistics}
 \label{app:statistics}
 
@@ -3754,7 +3753,6 @@ where \(f^\star=1\).
 This comparison concerns the dependence of the bound on its constants; it does
 not isolate a causal explanation of the observed performance differences.
 
-\FloatBarrier
 \subsection{Detailed Results}
 \label{app:detailed_results}
 
@@ -3769,7 +3767,7 @@ in 4 conditions. These results do not establish uniform superiority across the
 suite, and they do not isolate the contribution of analysis constants from
 that of algorithm design.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering\small
 \caption{\textbf{Comparison across 35 conditions using constants from each
 method's analysis.} We used seven problems, five observation models, and 40
@@ -3807,7 +3805,6 @@ settings, and summary statistics are the same as in the main-text comparison.
 Together with Figure~\ref{fig:gaussian-comparison}, these plots show
 Gaussian-noise trajectories for all seven objectives in the main experiment.
 
-\clearpage
 \begin{sidewaystable}[p]
 \centering\small
 \setlength{\tabcolsep}{3pt}
@@ -3828,9 +3825,8 @@ Problem & LiP-UCB & \shortstack{GridUCB\\coarse} & \shortstack{GridUCB\\matched}
 \bottomrule
 \end{tabular}
 \end{sidewaystable}
-\clearpage
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
 \centering
 \begin{subfigure}[t]{0.98\textwidth}
   \centering
@@ -3858,8 +3854,6 @@ scales vary across plots.}
 \label{fig:gaussian-remaining}
 \end{figure}
 
-\FloatBarrier
-\clearpage
 \section{Comparisons with a Common Exploration Coefficient}
 \label{app:matched}
 
@@ -3913,14 +3907,13 @@ with ratios of \(1.59\) and \(2.27\), respectively, and larger values of
 coefficients, including in the upper tail of cumulative regret across
 evaluation runs.
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/experiments_v16/matched_beta_en.pdf}
 \caption{\textbf{Exploration coefficient and cumulative regret.} The three methods used the common schedule $\beta_t=C\log(t+1)$ in confidence radii of the form $\sigma\sqrt{2\beta_t/N}$, where $N$ is the relevant observation count. Curves show median cumulative regret at $T=10^4$ over 40 evaluation runs; bands show the IQR, not a confidence interval. Diamonds mark each method's $C^\star$, selected from 13 candidates by minimizing median cumulative regret on tuning runs. Table~\ref{tab:tuned} reports comparisons at these selected coefficients. Zooming is excluded because its confidence radius also controls coverage and arm activation. For HCT, POO, PCT, and StoSOO, changing the radius also affects partition refinement. The minimizing coefficient differed across methods and problems, showing that a comparison at one common $C$ can favor a particular method.}
 \label{fig:matched}
 \end{figure}
 
-\FloatBarrier
 \paragraph{A two-dimensional problem.}
 We also compared cumulative regret at \(T=10^4\) on
 \texttt{single\_peak\_2d\_mid} with Gaussian noise. For each method, we
@@ -3942,7 +3935,7 @@ cumulative regret, differences remained in the upper tail of regret across
 evaluation runs. Against both methods, the LiP-UCB ratio was larger for
 \(p_{95}\) than for the median.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering\small
 \setlength{\tabcolsep}{5pt}
 \caption{\textbf{Cumulative regret after tuning the exploration coefficient.} For each method and problem, we selected $C^\star$ from 13 candidates by minimizing median $R_T$ on 16 tuning runs for the one-dimensional problems and 40 for the two-dimensional problem. We evaluated each choice on 400 separate runs, with Gaussian noise ($\sigma=0.1$) and $T=10^4$. GridUCB is the matched-grid baseline. Method rows report the mean, median [IQR], and $p_{95}$ of evaluation regret. Boldface marks the smallest statistic within each problem, not statistical significance. Ratio rows divide LiP-UCB's median or $p_{95}$ by the corresponding statistic for the named method; brackets are 95\% percentile-bootstrap confidence intervals from resampling pairs of evaluation runs with the same seed. Intervals excluding $1$ indicate a difference; asterisks mark these intervals. Ratios below $1$ favor LiP-UCB.}
@@ -3979,7 +3972,6 @@ Method & $C^\star$ & Mean & \shortstack{Median [IQR]\\Ratio [95\% CI]} & \shorts
 \end{tabular}
 \end{table}
 
-\FloatBarrier
 \section{Contributions of Algorithm Components}
 \label{app:components}
 
@@ -4042,13 +4034,12 @@ were detectable only at low noise levels among the tested conditions. Because
 the maximum scale \(M\) and grid size also changed with \(\sigma\), this
 experiment does not isolate the effect of noise alone.
 
-\begin{figure}[htbp]\centering
+\begin{figure}[!htb]\centering
 \includegraphics[width=\textwidth]{figures/experiments_v16/ablation42_propagation_en.pdf}
 \caption{\textbf{Effect of propagation at different noise levels.} The left column uses \texttt{triangle\_peak08} and the right column uses \texttt{sine\_peak08}, with $T=10^4$. (a,b) Ratio of median cumulative regret for LiP-UCB with propagation to that for the variant that stops propagation at cell boundaries, using 150 runs per method. Bands are 95\% bootstrap confidence intervals for the ratio, with runs paired by seed; dashed lines mark a ratio of $1$. (c,d) Upper-bound differences under the same observation histories as the first 20 reference runs. For each run, we averaged the bound without propagation minus the reference bound over grid points after each update and then over time. Curves and bands show the median and IQR of this diagnostic across 20 runs; these bands are not confidence intervals. The horizontal axis is the Gaussian noise standard deviation $\sigma$.}
 \label{fig:ablation42-propagation}
 \end{figure}
 
-\FloatBarrier
 \subsection{The Multiscale Envelope}
 \label{app:components_multiscale}
 
@@ -4082,6 +4073,12 @@ runs and evaluated it on 40 separate runs (lower blocks of
 Table~\ref{tab:ablation42-multiscale} and
 Figure~\ref{fig:ablation42-multiscale}). This experiment controls the
 exploration coefficient; it does not use the confidence radii in the theorems.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/ablation42_multiscale_en.pdf}
+\caption{\textbf{Cumulative regret of multiscale and fixed-scale methods as the exploration coefficient varies.} All variants used $\beta_t=C\log(t+1)$, $T=10^4$, and $\sigma=0.1$. Curves show median cumulative regret $R_T$ over 40 evaluation runs, and bands show the IQR, not confidence intervals. The legend's $m$ identifies the fixed scale. Each diamond marks the $C$ with the smallest evaluation median on its curve; these display minima are distinct from coefficients or scales selected on tuning runs. Comparisons against the fixed scale selected on tuning runs use ratios of evaluation medians. Statistical significance is not inferred from the appearance of the curves.}
+\label{fig:ablation42-multiscale}
+\end{figure}
 
 For \(C<1\), the 95\% confidence interval for the median ratio against the
 selected fixed scale included \(1\) in 10 of the 12 conditions. The exceptions
@@ -4171,13 +4168,8 @@ $C$ & LiP-UCB & $m=0$ & $m=1$ & $m=2$ & $m=4$ & \shortstack{Selected\\$m$} \\
 \par\medskip
 \end{table}
 
-\begin{figure}[htbp]\centering
-\includegraphics[width=\textwidth]{figures/experiments_v16/ablation42_multiscale_en.pdf}
-\caption{\textbf{Cumulative regret of multiscale and fixed-scale methods as the exploration coefficient varies.} All variants used $\beta_t=C\log(t+1)$, $T=10^4$, and $\sigma=0.1$. Curves show median cumulative regret $R_T$ over 40 evaluation runs, and bands show the IQR, not confidence intervals. The legend's $m$ identifies the fixed scale. Each diamond marks the $C$ with the smallest evaluation median on its curve; these display minima are distinct from coefficients or scales selected on tuning runs. Comparisons against the fixed scale selected on tuning runs use ratios of evaluation medians. Statistical significance is not inferred from the appearance of the curves.}
-\label{fig:ablation42-multiscale}
-\end{figure}
 
-\FloatBarrier
+
 \subsection{Recursive Tightening}
 
 We assessed recursive tightening by comparison with a variant that recomputes
@@ -4206,7 +4198,7 @@ the cumulative-regret difference. One possible explanation for the modest
 regret difference is that each variant adapts to the observations generated
 by its own selections.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering\small
 \setlength{\tabcolsep}{3pt}
 \caption{\textbf{Effects of recursive tightening on cumulative regret and upper bounds.} We used $\sigma=0.1$ and the default candidate grid for $T=3\times10^4$. The upper block compares LiP-UCB with tightening against a variant that reconstructs the bound from the active cells each round without tightening, using 55 runs per method. Each method selected its own observation points. Entries report mean $\pm$ sample standard deviation (denominator $n-1$) and $p_{95}$ of $R_T$; smaller values are better. Standard deviations describe variation across runs, not standard errors or confidence intervals. Boldface marks the smaller mean or $p_{95}$ in each condition, without implying significance. The text separately compares medians. The lower block reports medians of diagnostics over the first 20 reference runs, with both bounds computed from the same observations. Maximizer agreement is the fraction of rounds in which the reference point also maximizes the bound without tightening. Objective gap is the temporal mean of the objective value at the nearest such maximizer minus that at the reference point. Both diagnostics exclude the initial round.}
@@ -4247,7 +4239,6 @@ Problem & $T$ & \shortstack{Maximizer\\agreement} & \shortstack{Objective\\gap} 
 \end{tabular}}
 \end{table}
 
-\FloatBarrier
 \section{Effects of the Finite Grid}
 \label{app:grid}
 
@@ -4292,6 +4283,12 @@ different selected points and observation histories. Below, a \emph{ratio to
 exact maximization} divides a procedure's median cumulative regret by the
 median under exact maximization.
 
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/oracle_gradation_camera_en.pdf}
+\caption{\textbf{Effects of the maximization procedure and tolerance on cumulative regret and the admissible set.} We used \texttt{triangle\_peak08}, $T=10^4$, Gaussian noise with $\sigma=0.1$, and 120 runs per condition. (a) Median cumulative regret $R_T$ and IQR for each procedure. The horizontal line and band for exact maximization provide the same baseline at all tolerances. (b) For each oracle run, we computed the fraction of audited rounds in which $x^\star$ belonged to the admissible set $\{x:\overline f_t(x)\ge\sup_u\overline f_t(u)-\zeta\}$. The curve and band show the median and IQR of these fractions across 120 runs. The initial round was excluded. Bands in both panels describe variation across runs, not confidence intervals. Comparisons of medians against exact maximization use the 95\% confidence intervals for ratios in Table~\ref{tab:oracle-merged}.}
+\label{fig:oracle}
+\end{figure}
+
 We measured \(e_t\) using the envelope \(\overline f_t\) obtained from each
 run's own observation history. The inequality \(e_t\le\zeta\) held at every
 audited round of every run (Table~\ref{tab:oracle-merged}). Excluding the
@@ -4334,13 +4331,9 @@ available for selection. These comparisons describe performance differences
 between maximization procedures; they do not test the cumulative-regret bound
 for approximate maximization.
 
-\begin{figure}[htbp]\centering
-\includegraphics[width=\textwidth]{figures/experiments_v16/oracle_gradation_camera_en.pdf}
-\caption{\textbf{Effects of the maximization procedure and tolerance on cumulative regret and the admissible set.} We used \texttt{triangle\_peak08}, $T=10^4$, Gaussian noise with $\sigma=0.1$, and 120 runs per condition. (a) Median cumulative regret $R_T$ and IQR for each procedure. The horizontal line and band for exact maximization provide the same baseline at all tolerances. (b) For each oracle run, we computed the fraction of audited rounds in which $x^\star$ belonged to the admissible set $\{x:\overline f_t(x)\ge\sup_u\overline f_t(u)-\zeta\}$. The curve and band show the median and IQR of these fractions across 120 runs. The initial round was excluded. Bands in both panels describe variation across runs, not confidence intervals. Comparisons of medians against exact maximization use the 95\% confidence intervals for ratios in Table~\ref{tab:oracle-merged}.}
-\label{fig:oracle}
-\end{figure}
 
-\begin{table}[htbp]
+
+\begin{table}[!htb]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}

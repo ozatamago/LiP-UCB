@@ -194,6 +194,7 @@ LiP-UCBは、セル単位の信頼区間をLipschitz連続性によって入力�
 \(d\)、\(L\)、\(\sigma>0\)を固定すると統計項が漸近的に支配的となり、そのホライズン指数は対数因子を除いて既知のminimax指数\((d+1)/(d+2)\)と一致する。
 本研究は、metric banditで確立されている統計と幾何の結合を、観測から得られる信頼区間をLipschitz錐として入力空間全体へ伝播し、その下側包絡線を直接最大化するPS型構造のなかで具体化する。
 これにより、PS型Lipschitz大域最適化と確率的continuous-armed banditの間に、元の入力空間の幾何を保った直接的な解析上の接続を与える。
+\footnote{原稿の作成・推敲、コード開発、および数学的記述と実験報告の点検に、OpenAI CodexとAnthropic Claudeを補助的に用いた。科学的主張、結果、および最終的な内容に対する責任は著者が負う。}
 \end{abstract}
 
 
@@ -2901,7 +2902,7 @@ near-optimality dimension \(d_{\mathrm{near}}\)は数値的に推定した。
 理論値が既知の問題では、推定値は理論値と一致した。
 表~\ref{tab:prod-setup}に、推定値と推定に用いた回帰を示す。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \small
 \caption{\textbf{ベンチマーク問題。}問題の集合は、入力次元$d$、near-optimality dimension $d_{\mathrm{near}}$、および$f^\star$が包絡線の上限$1$に達するかどうかにわたって異なる。$f^\star=1$のとき、楽観事象の上では$\overline f_t$の最大値が$1$にとどまるので、選択規則は上界値が同点の点の間で選ぶことになる。このため、$f^\star=1$の問題と$f^\star<1$の問題の両方を含めた。$d_{\mathrm{near}}$は、$2\varepsilon$-最適集合と交わる辺の長さ$\varepsilon/(8L)$のセルの個数を$1/\varepsilon$に対して両対数回帰したときの傾きである。$\varepsilon$には、1次元では$2^{-2},\ldots,2^{-10}$、2次元では$2^{-8}$までの値を用いた。最後の列は、解析が予測するレートの指数$(d_{\mathrm{near}}+1)/(d_{\mathrm{near}}+2)$である。}
@@ -2981,7 +2982,7 @@ Gaussianノイズ\(\eta_t\sim\mathcal N(0,\tau^2)\)では、パラメータは\(
 この値は有界な台から得られる扱いやすいパラメータであり、この分布に対する最小のパラメータであるとは主張しない。
 このモデルは、平均を零に保ちながら、正の側に負の側より大きな偏差を生じる。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \caption{観測モデル。
 最後の列は、仮定~\ref{ass:conditional_subgaussian_noise}を満たす妥当な条件付きsub-Gaussianパラメータである。
@@ -3004,7 +3005,6 @@ Bernoulli & \(Y_t\sim\operatorname{Bernoulli}(f(x_t))\)、\(\eta_t=Y_t-f(x_t)\) 
 \end{tabular}}
 \end{table}
 
-\FloatBarrier
 \subsection{LiP-UCBと比較手法の実装}
 \label{app:implementation_methods}
 
@@ -3060,7 +3060,7 @@ q=\left\lceil\frac{4L\sqrt d}{\varepsilon_M}\right\rceil+1
 この量は、各ラウンドの最大化誤差による超過の総和を抑える。独立に実行した格子上の最大化と厳密最大化のリグレット差を抑える量ではない。格子条件のもとでは、系~\ref{cor:finite_grid_maximization}の解析がこの超過をリグレットの次数に吸収するため、最終的な上界にこの粗い総和を別途加える必要はない。
 格子上の最大化と厳密最大化の直接の比較は、付録~\ref{app:grid}で行う。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \caption{LiP-UCB実装の有限被覆とargmax格子。
 すべての行で\(T=10{,}000\)、\(\delta=0.05\)、\(r_m=2^{-m}/(8L)\)、\(m=0,\ldots,M\)である。
@@ -3184,7 +3184,7 @@ StoSOOの信頼項\(\sqrt{\log(nk/\delta)/(2N)}\)は、\(n=T\)のとき、\(\sig
 これらの事実により、元の証明の分離の議論とリグレット総和の議論が保たれ、期待累積リグレットについて同じzooming dimensionの指数が得られる。
 これは有界観測の解析を明示的に拡張したものであり、元の定理をGaussian観測にそのまま適用したものではない。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \caption{比較手法の実装設定。
 \(L\)と\(d\)は各ベンチマークの値（表~\ref{tab:prod-setup}）、\(\sigma\)は観測モデルのsub-Gaussianパラメータ（表~\ref{tab:observation_models}）であり、すべての手法で\(T=10{,}000\)とする。
@@ -3217,7 +3217,6 @@ PyXABが内部で用いる大域的なNumPy乱数状態もシードから決定�
 commitの識別子だけでは、実行したソースツリーにローカルな変更や未追跡の変更があったかどうかが分からない。
 このため、ダイジェストを記録する必要がある。
 
-\FloatBarrier
 \subsection{統計的手法}
 \label{app:statistics}
 
@@ -3245,7 +3244,6 @@ commitの識別子だけでは、実行したソースツリーにローカル�
 最も大きな不利（比\(2.6\)--\(3.4\)）は、\(f^\star=1\)である\texttt{triangle\_1d}と\texttt{sine\_1d}で生じた。
 この比較は上界が定数にどう依存するかに関するものであり、観測された性能差の因果的な説明を切り分けるものではない。
 
-\FloatBarrier
 \subsection{詳細な結果}
 \label{app:detailed_results}
 
@@ -3258,7 +3256,7 @@ HOOと粗い格子のGridUCBに対しては、いずれも9勝26敗で負け越�
 これらの結果は、この問題の集合全体で一様に優れることを示すものではない。
 また、解析の定数の寄与とアルゴリズムの設計の寄与を切り分けるものでもない。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering\small
 \caption{\textbf{各手法の解析に基づく定数を用いた35条件の比較。}七つの問題と五つの観測モデルを用い、\(T=10^4\)として、手法と条件の各組について40回実行した。
 LiP-UCBの勝ちは、比較手法に対するLiP-UCBのリグレット中央値の比が\(1\)未満であり、かつ95\%の対応のあるパーセンタイル・ブートストラップ信頼区間が\(1\)を含まないことを意味する。
@@ -3289,7 +3287,6 @@ StoSOO & 35 & 0 & 0 & 0.060--0.960 \\
 観測モデル、ホライズン、シード、手法の設定、および要約統計量は、本文の比較と同じである。
 図~\ref{fig:gaussian-comparison}と合わせると、主実験の七つの目的関数すべてについて、Gaussianノイズ下の軌跡が示される。
 
-\clearpage
 \begin{sidewaystable}[p]
 \centering\small
 \setlength{\tabcolsep}{3pt}
@@ -3310,9 +3307,8 @@ StoSOO & 35 & 0 & 0 & 0.060--0.960 \\
 \bottomrule
 \end{tabular}
 \end{sidewaystable}
-\clearpage
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
 \centering
 \begin{subfigure}[t]{0.98\textwidth}
   \centering
@@ -3339,8 +3335,6 @@ StoSOO & 35 & 0 & 0 & 0.060--0.960 \\
 \label{fig:gaussian-remaining}
 \end{figure}
 
-\FloatBarrier
-\clearpage
 \section{探索係数をそろえた比較}
 \label{app:matched}
 
@@ -3376,14 +3370,13 @@ LiP-UCBの中央値はHOOより大きく、その比はそれぞれ\(1.59\)と\(
 LiP-UCBの\(p_{95}\)もHOOより大きかった。
 このように、探索係数を調整した後も、評価用の実行にわたる累積リグレットの上側の裾を含めて、差が残った。
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/experiments_v16/matched_beta_ja.pdf}
 \caption{\textbf{探索係数と累積リグレット。}3手法には、$\sigma\sqrt{2\beta_t/N}$の形の信頼半径で、共通のスケジュール$\beta_t=C\log(t+1)$を用いた。$N$は該当する観測数である。曲線は、40回の評価用の実行における$T=10^4$での累積リグレットの中央値を示す。帯はIQRであり、信頼区間ではない。菱形は各手法の$C^\star$を示す。$C^\star$は、調整用の実行における累積リグレットの中央値を最小にするように、13候補から選んだ。これらの選んだ係数での比較を表~\ref{tab:tuned}に示す。Zoomingは、信頼半径が被覆と腕の活性化も決めるので除外した。HCT、POO、PCT、StoSOOでは、半径を変えると分割の細分化も変わる。最小値を与える係数は手法と問題によって異なった。このことは、一つの共通な$C$での比較が特定の手法に有利になりうることを示す。}
 \label{fig:matched}
 \end{figure}
 
-\FloatBarrier
 \paragraph{2次元の問題}
 Gaussianノイズ下の\texttt{single\_peak\_2d\_mid}でも、\(T=10^4\)における累積リグレットを比較した。
 各手法について、13候補のうち、40回の調整用の実行で\(R_T\)の中央値を最小にした係数\(C^\star\)を選んだ。
@@ -3398,7 +3391,7 @@ HOOに対するLiP-UCBの比は、中央値で\(1.64\)、\(p_{95}\)で\(2.25\)�
 中央値の累積リグレットに対して調整した後も、評価用の実行にわたるリグレットの上側の裾には差が残った。
 両比較手法に対して、LiP-UCBの比は、中央値よりも\(p_{95}\)で大きかった。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering\small
 \setlength{\tabcolsep}{5pt}
 \caption{\textbf{探索係数を調整した後の累積リグレット。}各手法と各問題について、$R_T$の中央値を最小にするように、13候補から$C^\star$を選んだ。調整用の実行は、1次元の問題で16回、2次元の問題で40回である。各選択を、別の400回の実行で、Gaussianノイズ（$\sigma=0.1$）、$T=10^4$のもとで評価した。GridUCBは腕数をそろえた格子のベースラインである。手法の行には、評価用リグレットの平均、中央値[IQR]、$p_{95}$を示す。太字は各問題内で最小の統計量を示し、統計的有意性を示すものではない。比の行は、LiP-UCBの中央値または$p_{95}$を、名前を記した手法の対応する統計量で割った値である。角括弧は、同じシードの評価用の実行の対を再標本化して求めた95\%パーセンタイル・ブートストラップ信頼区間である。$1$を含まない区間は差があることを示し、星印でこれを示す。比が$1$未満であればLiP-UCBに有利である。}
@@ -3435,7 +3428,6 @@ HOOに対するLiP-UCBの比は、中央値で\(1.64\)、\(p_{95}\)で\(2.25\)�
 \end{tabular}
 \end{table}
 
-\FloatBarrier
 \section{アルゴリズムの構成要素の寄与}
 \label{app:components}
 
@@ -3478,13 +3470,12 @@ Lipschitz伝播は、あるセル内の観測から得た上界を、そのセ�
 試した条件の中で、リグレットの改善が検出されたのは低ノイズの場合だけだった。
 最大スケール\(M\)と格子の大きさも\(\sigma\)とともに変わるため、この実験はノイズだけの効果を切り分けるものではない。
 
-\begin{figure}[htbp]\centering
+\begin{figure}[!htb]\centering
 \includegraphics[width=\textwidth]{figures/experiments_v16/ablation42_propagation_ja.pdf}
 \caption{\textbf{ノイズ水準に対する伝播の効果。}左列は\texttt{triangle\_peak08}、右列は\texttt{sine\_peak08}であり、$T=10^4$とした。(a,b) 伝播ありのLiP-UCBと、伝播をセル境界で打ち切る変種について、累積リグレット中央値の比を示す。各手法150回実行した。帯は、シードで対にした実行による比の95\%ブートストラップ信頼区間であり、破線は比$1$を示す。(c,d) 基準手法の最初の20回の実行と同じ観測履歴のもとでの上界の差を示す。各実行について、伝播なしの上界から基準手法の上界を引いた値を、各更新後に格子点で平均し、さらに時間について平均した。曲線と帯は、この診断量の20回の実行にわたる中央値とIQRであり、帯は信頼区間ではない。横軸はGaussianノイズの標準偏差$\sigma$である。}
 \label{fig:ablation42-propagation}
 \end{figure}
 
-\FloatBarrier
 \subsection{多重スケール包絡線}
 \label{app:components_multiscale}
 
@@ -3506,6 +3497,12 @@ LiP-UCB／固定スケールの中央値の比は、\texttt{triangle}で\(1.04\)
 この定数の違いを取り除くため、全変種に共通のスケジュール\(\beta_t=C\log(t+1)\)を与え、\(T=10^4\)で\(C\)を10通りに変えた。
 各\(C\)について、20回の調整用の実行で固定スケールを選び、別の40回の実行で評価した（表~\ref{tab:ablation42-multiscale}の下段と図~\ref{fig:ablation42-multiscale}）。
 この実験は探索係数をそろえるものであり、定理の信頼半径は用いない。
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/ablation42_multiscale_ja.pdf}
+\caption{\textbf{探索係数を変えたときの多重スケールの手法と固定スケールの手法の累積リグレット。}全変種で$\beta_t=C\log(t+1)$、$T=10^4$、$\sigma=0.1$を用いた。曲線は40回の評価用の実行における累積リグレット$R_T$の中央値を示し、帯はIQRであり、信頼区間ではない。凡例の$m$は固定スケールを表す。各菱形は、その曲線上で評価用の中央値が最小となる$C$を示す。この表示上の最小値は、調整用の実行で選んだ係数やスケールとは異なる。調整用の実行で選んだ固定スケールとの比較には、評価用の中央値の比を用いる。統計的有意性は、曲線の見た目からは判断しない。}
+\label{fig:ablation42-multiscale}
+\end{figure}
 
 \(C<1\)では、12条件のうち10条件で、選択した固定スケールに対する中央値の比の95\%信頼区間が\(1\)を含んだ。
 例外は\texttt{sine}の\(C=0.0625\)と\(C=0.5\)であり、固定スケールのリグレット中央値が有意に小さく、比は\(2.32\)と\(2.35\)だった。
@@ -3584,13 +3581,8 @@ $C$ & LiP-UCB & $m=0$ & $m=1$ & $m=2$ & $m=4$ & \shortstack{選択\\$m$} \\
 \par\medskip
 \end{table}
 
-\begin{figure}[htbp]\centering
-\includegraphics[width=\textwidth]{figures/experiments_v16/ablation42_multiscale_ja.pdf}
-\caption{\textbf{探索係数を変えたときの多重スケールの手法と固定スケールの手法の累積リグレット。}全変種で$\beta_t=C\log(t+1)$、$T=10^4$、$\sigma=0.1$を用いた。曲線は40回の評価用の実行における累積リグレット$R_T$の中央値を示し、帯はIQRであり、信頼区間ではない。凡例の$m$は固定スケールを表す。各菱形は、その曲線上で評価用の中央値が最小となる$C$を示す。この表示上の最小値は、調整用の実行で選んだ係数やスケールとは異なる。調整用の実行で選んだ固定スケールとの比較には、評価用の中央値の比を用いる。統計的有意性は、曲線の見た目からは判断しない。}
-\label{fig:ablation42-multiscale}
-\end{figure}
 
-\FloatBarrier
+
 \subsection{再帰的な区間縮小}
 
 再帰的な区間縮小の効果を、過去の上界との各点での最小値を保持せず、各ラウンドで活性セルから上界を計算し直す変種との比較で評価した。
@@ -3605,7 +3597,7 @@ $C$ & LiP-UCB & $m=0$ & $m=1$ & $m=2$ & $m=4$ & \shortstack{選択\\$m$} \\
 結果は、リグレット中央値がわずかに改善するという予想を支持したが、区間縮小が選択点をほとんど変えないという予想は支持しなかった。
 共通の履歴を用いた診断と、独立に実行した手法間のリグレット比較は、異なる量を測っている。したがって、この診断だけから累積リグレットの差は決まらない。差が小さい理由としては、各変種が自ら選択した点で得た観測に応じて上界を更新することが考えられるが、これは一つの解釈である。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering\small
 \setlength{\tabcolsep}{3pt}
 \caption{\textbf{再帰的な区間縮小が累積リグレットと上界に与える影響。}$\sigma=0.1$とし、$T=3\times10^4$での既定の候補格子を用いた。上段は、区間縮小ありのLiP-UCBと、区間縮小を行わず各ラウンドで活性セルから上界を再構成する変種を、各手法55回の実行で比較する。各手法は自ら観測点を選んだ。各セルは$R_T$の平均$\pm$標本標準偏差（分母$n-1$）と$p_{95}$であり、小さいほどよい。標準偏差は実行間のばらつきを表し、標準誤差や信頼区間ではない。太字は各条件で平均または$p_{95}$が小さい方を示し、有意性を意味しない。中央値の比較は本文で別に行う。下段は、基準手法の最初の20回の実行にわたる診断量の中央値であり、両方の上界を同じ観測から計算した。最大化点の一致率は、基準手法の選択点が区間縮小なしの上界も最大化するラウンドの割合である。目的関数値の差は、そのような最大化点のうち最も近い点での目的関数値から基準手法の選択点での値を引いた差の時間平均である。どちらの診断量も初期ラウンドを除く。}
@@ -3646,7 +3638,6 @@ $C$ & LiP-UCB & $m=0$ & $m=1$ & $m=2$ & $m=4$ & \shortstack{選択\\$m$} \\
 \end{tabular}}
 \end{table}
 
-\FloatBarrier
 \section{有限格子の影響}
 \label{app:grid}
 
@@ -3674,6 +3665,12 @@ e_t\triangleq\sup_{x\in\mathcal X}\overline f_t(x)-\overline f_t(x_{t+1})
 許容誤差オラクルは、包絡線の値が最大値から\(\zeta\)以内にある点の許容集合から点を選ぶ。
 三つの方法は共通の誤差の上限\(\zeta=L\rho(\mathcal G)\)をもつが、選択点と観測履歴はそれぞれ異なる。
 以下では、ある方法のリグレット中央値を厳密最大化のもとでの中央値で割った値を、\emph{厳密最大化に対する比}と呼ぶ。
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/oracle_gradation_camera_ja.pdf}
+\caption{\textbf{最大化の方法と許容誤差が累積リグレットと許容集合に与える影響。}\texttt{triangle\_peak08}、$T=10^4$、$\sigma=0.1$のGaussianノイズを用い、各条件120回実行した。(a) 各方法の累積リグレット$R_T$の中央値とIQR。厳密最大化の水平線と帯は、すべての許容誤差に共通の基準である。(b) オラクルの各実行について、$x^\star$が許容集合$\{x:\overline f_t(x)\ge\sup_u\overline f_t(u)-\zeta\}$に属した計測ラウンドの割合を求めた。曲線と帯は、120回の実行にわたるこの割合の中央値とIQRである。初期ラウンドは除いた。両パネルの帯は実行間のばらつきを表し、信頼区間ではない。厳密最大化との中央値の比較には、表~\ref{tab:oracle-merged}の比の95\%信頼区間を用いる。}
+\label{fig:oracle}
+\end{figure}
 
 \(e_t\)は、各実行が自ら得た観測履歴から求めた包絡線\(\overline f_t\)を用いて測った。
 すべての実行のすべての計測ラウンドで、不等式\(e_t\le\zeta\)が成り立った（表~\ref{tab:oracle-merged}）。
@@ -3705,13 +3702,9 @@ e_t\triangleq\sup_{x\in\mathcal X}\overline f_t(x)-\overline f_t(x_{t+1})
 したがって、許容誤差の条件を満たしても、真の最大化点が選択可能であるとは限らない。
 これらの比較は最大化の方法による性能差を記述するものであり、近似最大化に対する累積リグレット上界を検証するものではない。
 
-\begin{figure}[htbp]\centering
-\includegraphics[width=\textwidth]{figures/experiments_v16/oracle_gradation_camera_ja.pdf}
-\caption{\textbf{最大化の方法と許容誤差が累積リグレットと許容集合に与える影響。}\texttt{triangle\_peak08}、$T=10^4$、$\sigma=0.1$のGaussianノイズを用い、各条件120回実行した。(a) 各方法の累積リグレット$R_T$の中央値とIQR。厳密最大化の水平線と帯は、すべての許容誤差に共通の基準である。(b) オラクルの各実行について、$x^\star$が許容集合$\{x:\overline f_t(x)\ge\sup_u\overline f_t(u)-\zeta\}$に属した計測ラウンドの割合を求めた。曲線と帯は、120回の実行にわたるこの割合の中央値とIQRである。初期ラウンドは除いた。両パネルの帯は実行間のばらつきを表し、信頼区間ではない。厳密最大化との中央値の比較には、表~\ref{tab:oracle-merged}の比の95\%信頼区間を用いる。}
-\label{fig:oracle}
-\end{figure}
 
-\begin{table}[htbp]
+
+\begin{table}[!htb]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}

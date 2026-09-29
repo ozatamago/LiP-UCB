@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 from pathlib import Path
@@ -10,7 +11,7 @@ from typing import Iterable
 
 from PIL import Image
 from pypdf import PdfReader
-from pypdf.generic import ArrayObject, ByteStringObject, DictionaryObject, StreamObject
+from pypdf.generic import ArrayObject, ByteStringObject, DictionaryObject, IndirectObject, StreamObject
 
 
 ROOT = Path(__file__).resolve().parent
@@ -20,6 +21,7 @@ ANONYMOUS_PDF = ROOT / "compiled_pdfs" / "LiP-UCB_tmlr_anonymous.pdf"
 FORBIDDEN_PATTERNS = {
     "given name": re.compile(rb"yusuke", re.IGNORECASE),
     "family name": re.compile(rb"ozaki", re.IGNORECASE),
+    "author account": re.compile(rb"ozatamago", re.IGNORECASE),
     "author email local part": re.compile(rb"inq31294|cliu24", re.IGNORECASE),
     "Japanese affiliation": re.compile(rb"kwansei|riken center|biosystems dynamics", re.IGNORECASE),
     "US affiliation": re.compile(rb"university at albany|state university of new york", re.IGNORECASE),
@@ -47,10 +49,7 @@ def object_payloads(obj: object) -> Iterable[bytes]:
         stream_type = str(obj.get("/Type", ""))
         stream_subtype = str(obj.get("/Subtype", ""))
         if stream_type == "/Metadata" or stream_subtype == "/XML":
-            try:
-                yield obj.get_data()
-            except Exception:
-                pass
+            yield obj.get_data()
         for key, value in obj.items():
             yield from object_payloads(key)
             yield from object_payloads(value)
@@ -69,27 +68,19 @@ def scan_pdf(path: Path, findings: list[str]) -> None:
         scan_bytes(str(reader.metadata).encode("utf-8"), f"{path}: document metadata", findings)
 
     for page_number, page in enumerate(reader.pages, start=1):
-        try:
-            text = page.extract_text() or ""
-        except Exception:
-            text = ""
+        text = page.extract_text() or ""
         scan_bytes(text.encode("utf-8", errors="ignore"), f"{path}: page {page_number} text", findings)
 
-    for generation, object_ids in reader.xref.items():
-        for object_id in object_ids:
-            try:
-                obj = reader.get_object(object_id, generation)
-            except TypeError:
-                from pypdf.generic import IndirectObject
-
-                try:
-                    obj = reader.get_object(IndirectObject(object_id, generation, reader))
-                except Exception:
-                    continue
-            except Exception:
-                continue
-            for payload in object_payloads(obj):
-                scan_bytes(payload, f"{path}: object {object_id} {generation}", findings)
+    object_keys = {(object_id, generation)
+                   for generation, object_ids in reader.xref.items()
+                   for object_id in object_ids if object_id != 0}
+    object_keys.update((object_id, 0) for object_id in reader.xref_objStm)
+    for object_id, generation in sorted(object_keys):
+        obj = reader.get_object(IndirectObject(object_id, generation, reader))
+        if obj is None:
+            raise ValueError(f"Unreadable PDF object: {path}: {object_id} {generation}")
+        for payload in object_payloads(obj):
+            scan_bytes(payload, f"{path}: object {object_id} {generation}", findings)
 
 
 def scan_png(path: Path, findings: list[str]) -> None:
@@ -99,21 +90,29 @@ def scan_png(path: Path, findings: list[str]) -> None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", type=Path, default=ANONYMOUS_PROJECT)
+    parser.add_argument("--pdf", type=Path, default=ANONYMOUS_PDF)
+    args = parser.parse_args()
     findings: list[str] = []
 
-    main_tex = ANONYMOUS_PROJECT / "main.tex"
+    main_tex = args.project / "main.tex"
     scan_bytes(main_tex.read_bytes(), str(main_tex), findings)
+    for name in ("bib.bib", "main.bbl", "BUILD.txt", "latexmkrc"):
+        path = args.project / name
+        if path.exists():
+            scan_bytes(path.read_bytes(), str(path), findings)
 
-    for path in sorted((ANONYMOUS_PROJECT / "figures").rglob("*")):
+    for path in sorted((args.project / "figures").rglob("*")):
         if path.suffix.lower() == ".pdf":
             scan_pdf(path, findings)
         elif path.suffix.lower() == ".png":
             scan_png(path, findings)
 
-    if not ANONYMOUS_PDF.exists():
-        findings.append(f"missing compiled anonymous PDF: {ANONYMOUS_PDF}")
+    if not args.pdf.exists():
+        findings.append(f"missing compiled anonymous PDF: {args.pdf}")
     else:
-        scan_pdf(ANONYMOUS_PDF, findings)
+        scan_pdf(args.pdf, findings)
 
     if findings:
         print("ANONYMITY AUDIT: FAIL")
@@ -123,8 +122,10 @@ def main() -> int:
 
     print("ANONYMITY AUDIT: PASS")
     print(f"- source: {main_tex}")
-    print(f"- figures: {ANONYMOUS_PROJECT / 'figures'}")
-    print(f"- compiled PDF: {ANONYMOUS_PDF}")
+    print(f"- figures: {args.project / 'figures'}")
+    print(f"- compiled PDF: {args.pdf}")
+    print("- PDF parsing failures are fatal; compressed objects are included.")
+    print("- Rasterized lettering requires separate visual inspection.")
     return 0
 
 
