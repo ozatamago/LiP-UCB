@@ -61,7 +61,7 @@ LIP_OFFS = [0.008, -0.01, 0.018, -0.02, 0.025, -0.027, 0.012, -0.006,
 # GG demo: seed 334 / K=4 commits at t=21 to x=0.662 whose AVERAGE 0.771
 # exceeds even f* = 0.75 (over-estimated by +0.169; frozen gap 0.148)
 GG_SEED, GG_K, GG_T = 334, 4, 300
-GG_FRAMES = [4, 8, 12, 16, 31, 40, 80, 160, 300]
+GG_FRAMES = [4, 8, 12, 16, 17, 21, 31, 32, 40, 80, 160, 300]
 
 XLIM = (0.0, 1.0)
 YLIM = (0.15, 1.06)

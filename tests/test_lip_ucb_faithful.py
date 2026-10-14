@@ -25,6 +25,9 @@ def _make(dim: int, horizon: int, grid: int, sigma: float = 0.1) -> FaithfulLiPU
         sigma=sigma,
         delta=0.05,
         grid_points_per_axis=grid,
+        # These tests check envelope bookkeeping, not the regret guarantee, so
+        # they deliberately use grids coarser than Appendix D's spacing rule.
+        require_grid_condition=False,
     )
 
 
@@ -119,6 +122,7 @@ def test_window_is_one_for_all_paper_settings() -> None:
             horizon=10000,
             lipschitz_constant=L,
             grid_points_per_axis=11,
+            require_grid_condition=False,
         )
         assert all(w == 1 for w in algo._window), (dim, L, algo._window)
 
@@ -133,9 +137,46 @@ def test_adversarial_L_matches_exhaustive_scan() -> None:
         horizon=10000,
         lipschitz_constant=0.36,
         grid_points_per_axis=11,
+        require_grid_condition=False,
     )
     assert any(w > 1 for w in algo._window)
     rng = np.random.default_rng(3)
     for x in rng.uniform(0.0, 1.0, size=(400, 2)):
         got = {(m, flat) for m, flat, _ in algo._cells_containing(x)}
         assert got == _exhaustive_cells(algo, x)
+
+
+def test_argmax_grid_records_spacing_and_covering_radius():
+    """The default grid satisfies the finite-grid corollary's hypothesis."""
+    import math
+
+    for d, L in ((1, 1.0), (1, 2.0 * math.pi), (2, 1.0)):
+        algo = FaithfulLiPUCB(
+            bounds=tuple([(0.0, 1.0)] * d),
+            rng=np.random.default_rng(0),
+            horizon=10_000,
+            lipschitz_constant=L,
+            sigma=0.1,
+        )
+        eps_M = algo.eps[algo.M]
+        assert algo.grid_spacing == pytest.approx(1.0 / (algo.grid_points_per_axis - 1))
+        assert algo.covering_radius == pytest.approx(
+            algo.grid_spacing * math.sqrt(d) / 2.0
+        )
+        # Spacing condition of Appendix D.
+        assert L * algo.grid_spacing * math.sqrt(d) <= eps_M / 4.0 + 1e-12
+        # Hypothesis of the finite-grid corollary, with the factor-2 margin.
+        assert algo.covering_radius <= eps_M / (8.0 * L) + 1e-12
+
+
+def test_too_coarse_manual_argmax_grid_is_rejected():
+    """A manually supplied grid is not exempt from the spacing condition."""
+    with pytest.raises(ValueError, match="argmax grid too coarse"):
+        FaithfulLiPUCB(
+            bounds=((0.0, 1.0),),
+            rng=np.random.default_rng(0),
+            horizon=10_000,
+            lipschitz_constant=1.0,
+            sigma=0.1,
+            grid_points_per_axis=8,
+        )

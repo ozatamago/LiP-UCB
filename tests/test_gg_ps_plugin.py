@@ -91,6 +91,30 @@ def test_no_confidence_width_anywhere() -> None:
     assert "sigma" not in params and "delta" not in params
 
 
+def test_stored_candidate_is_not_revalidated_against_later_best() -> None:
+    """Algorithm 1 keeps a candidate in X until it is selected.
+
+    The stored score may become worse than a later empirical best, but the
+    printed algorithm contains no global revalidation step.
+    """
+
+    algo = GGPluginPS(
+        bounds=((0.0, 1.0),), rng=np.random.default_rng(0), horizon=100, repeats=1
+    )
+    algo._stats = {
+        0.0: [1, 0.0],
+        0.5: [1, 10.0],
+        1.0: [1, 0.0],
+    }
+    algo._candidates = [(-0.5, 0.25, 0.0, 0.5)]
+
+    next_x = algo._next_location()
+
+    assert next_x == pytest.approx(0.25)
+    assert algo._interval == (0.0, 0.5)
+    assert not algo._committed
+
+
 def test_registry_and_runner_integration(tmp_path) -> None:
     bench = make_benchmark("triangle_1d")
     algo = make_algorithm(
@@ -135,3 +159,54 @@ def test_two_peak_benchmark() -> None:
     for a, b in zip(xs, ys):
         gap = abs(bench.evaluate([a]) - bench.evaluate([b]))
         assert gap <= abs(a - b) + 1e-12
+
+
+def test_remark4_rule_discards_stale_candidates() -> None:
+    """Remark 4 read as a selection-time filter, the baseline-favouring case.
+
+    The printed Algorithm 1 keeps the candidate (checked above); Remark 4's
+    optional elimination drops it and moves on. Both readings are run and
+    reported, so the comparison does not depend on the choice.
+    """
+
+    algo = GGPluginPS(
+        bounds=((0.0, 1.0),),
+        rng=np.random.default_rng(0),
+        horizon=100,
+        repeats=1,
+        ps_rule="remark4",
+    )
+    algo._stats = {0.0: [1, 0.0], 0.5: [1, 10.0], 1.0: [1, 0.0]}
+    algo._candidates = [(-0.5, 0.25, 0.0, 0.5)]
+
+    next_x = algo._next_location()
+
+    assert next_x == pytest.approx(0.5)  # the terminal incumbent, not 0.25
+    assert algo._committed
+
+
+def test_terminal_loop_reselects_the_incumbent_each_round() -> None:
+    """Steps 10-12 read the argmin of Y afresh, so averaging self-corrects.
+
+    An incumbent that was lucky on its first sample loses the terminal loop to
+    a genuinely better point once its running average comes down.
+    """
+
+    algo = GGPluginPS(
+        bounds=((0.0, 1.0),), rng=np.random.default_rng(0), horizon=100, repeats=1
+    )
+    algo._stats = {0.2: [1, 9.0], 0.8: [1, 8.0]}
+    algo._candidates = []
+    assert algo._next_location() == pytest.approx(0.2)
+    algo._stats[0.2] = [2, 9.0]  # running average drops to 4.5
+    assert algo._next_location() == pytest.approx(0.8)
+
+
+def test_unknown_ps_rule_is_rejected() -> None:
+    with pytest.raises(ValueError, match="ps_rule must be"):
+        GGPluginPS(
+            bounds=((0.0, 1.0),),
+            rng=np.random.default_rng(0),
+            horizon=100,
+            ps_rule="favourable",
+        )

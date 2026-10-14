@@ -37,6 +37,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 from PIL import Image
 
 from make_correction_gifs import (  # noqa: E402
@@ -134,8 +135,17 @@ LEGEND_LIP = [
 LEGEND_GG = [
     Line2D([], [], color=ORANGE, lw=3.0, label="upper bound"),
     Line2D([], [], color=BLACK, lw=2.6, label="true $f$"),
+    Line2D([], [], marker="o", ls="", ms=6, color="#7A7A7A", mec="black",
+           mew=0.4, label="noisy observation"),
     Line2D([], [], marker="o", ls="", ms=8, color=BLUE, mec="black",
-           mew=0.6, label="empirical mean"),
+           mew=0.6, label="empirical mean (large = current point)"),
+    Line2D([], [], color=RED, ls="--", lw=1.6,
+           label="best empirical mean"),
+    Patch(facecolor=RED, alpha=0.18, label="coverage violation: $U < f$"),
+    Line2D([], [], marker="^", ls="", ms=8, color="#2CA02C",
+           label="surviving candidate"),
+    Line2D([], [], marker="x", ls="", ms=8, mew=1.8, color="gray",
+           label="rejected candidate"),
 ]
 
 plt.rcParams.update({
@@ -145,7 +155,7 @@ plt.rcParams.update({
 })
 
 
-def _frame_base(ax, t, legend):
+def _frame_base(ax, t, legend, *, show_legend=True):
     ax.set_title(f"$t = {t}$", loc="left", fontsize=18, pad=10)
     ax.axvline(XSTAR, color="black", ls=":", lw=1.2, alpha=0.45)
     ax.annotate("$x^\\star$", xy=(XSTAR, -0.018), xycoords=ax.get_xaxis_transform(),
@@ -156,7 +166,13 @@ def _frame_base(ax, t, legend):
     ax.set_xlabel("$x$")
     ax.set_ylabel("reward")
     ax.grid(True, alpha=0.22)
-    ax.legend(handles=legend, loc="lower left", fontsize=12, framealpha=0.9)
+    if show_legend:
+        # The animated GIF remains self-contained. Paper stills omit this
+        # repeated panel legend and use one complete shared legend in LaTeX.
+        leg = ax.legend(handles=legend, loc="lower left", fontsize=12,
+                        framealpha=1.0, facecolor="white", edgecolor="0.7")
+        leg.set_zorder(50)
+        leg.get_frame().set_alpha(1.0)
 
 
 def _obs_layer(ax, obs):
@@ -166,7 +182,7 @@ def _obs_layer(ax, obs):
                linewidths=0.3, zorder=6)
 
 
-def draw_lip(fig, ax, grid, snap, marked):
+def draw_lip(fig, ax, grid, snap, marked, *, show_legend=True):
     t, env, obs = snap
     ax.clear()
     env_plot = np.interp(X_PLOT, grid, env)
@@ -177,10 +193,33 @@ def draw_lip(fig, ax, grid, snap, marked):
     if t >= LIP_PURE_OBS_T:
         ax.scatter([marked[0]], [marked[1]], s=130, color=MAGENTA,
                    edgecolors="black", linewidths=0.9, zorder=11)
-    _frame_base(ax, t, LEGEND_LIP)
+    _frame_base(ax, t, LEGEND_LIP, show_legend=show_legend)
 
 
-def draw_gg(fig, ax, snap):
+def _gg_status(t, stats):
+    """Return a concise state transition for the stand-alone GG GIF."""
+    pts = sorted(stats)
+    x_left = min(pts, key=lambda x: abs(x - 0.317))
+    x_right = min(pts, key=lambda x: abs(x - 0.662))
+    mu_left = stats[x_left][1]
+    mu_right = stats[x_right][1]
+    if t == 17:
+        return "First sample at $x=0.662$"
+    if t == 21:
+        return ("Candidate set becomes empty; terminal loop begins\n"
+                f"$\\widehat{{\\mu}}(0.662)={mu_right:.3f}$")
+    if t == 31:
+        return (f"$\\widehat{{\\mu}}(0.662)={mu_right:.3f}"
+                f" < \\widehat{{\\mu}}(0.317)={mu_left:.3f}$")
+    if t == 32:
+        return "Sampling switches to $x=0.317$"
+    if t == GG_T:
+        return ("Only $x=0.317$ sampled since $t=32$\n"
+                f"$\\widehat{{\\mu}}(0.317)={mu_left:.3f}$")
+    return None
+
+
+def draw_gg(fig, ax, snap, *, show_legend=True, show_status=True):
     t, stats, committed, obs = snap
     ax.clear()
     pts = sorted(stats)
@@ -211,21 +250,37 @@ def draw_gg(fig, ax, snap):
     if cur in stats:
         ax.scatter([cur], [stats[cur][1]], s=80, color=BLUE,
                    edgecolors="black", linewidths=0.7, zorder=11)
-    _frame_base(ax, t, LEGEND_GG)
+    _frame_base(ax, t, LEGEND_GG, show_legend=show_legend)
+    status = _gg_status(t, stats) if show_status else None
+    if status is not None:
+        ax.text(0.985, 0.965, status, transform=ax.transAxes,
+                ha="right", va="top", fontsize=11.5, linespacing=1.25,
+                bbox=dict(boxstyle="round,pad=0.28", facecolor="white",
+                          edgecolor="0.45", alpha=0.96),
+                zorder=60)
 
 
-def title_card(fig, ax, lines):
+def title_card(fig, ax, lines, *, legend=None):
     ax.clear()
     ax.axis("off")
-    ax.text(0.5, 0.60, lines[0], transform=ax.transAxes, fontsize=17,
+    title_y, subtitle_y, summary_y = ((0.74, 0.60, 0.46)
+                                      if legend is not None
+                                      else (0.60, 0.40, 0.24))
+    ax.text(0.5, title_y, lines[0], transform=ax.transAxes, fontsize=17,
             ha="center", va="center", weight="bold")
-    ax.text(0.5, 0.40, lines[1], transform=ax.transAxes, fontsize=13,
+    ax.text(0.5, subtitle_y, lines[1], transform=ax.transAxes, fontsize=13,
             ha="center", va="center")
-    ax.text(0.5, 0.24, lines[2], transform=ax.transAxes, fontsize=12,
+    ax.text(0.5, summary_y, lines[2], transform=ax.transAxes, fontsize=12,
             ha="center", va="center", color="#555555", linespacing=1.6)
+    if legend is not None:
+        leg = ax.legend(handles=legend, loc="lower center",
+                        bbox_to_anchor=(0.5, -0.02), ncol=2, fontsize=9.2,
+                        frameon=True, framealpha=1.0, facecolor="white",
+                        edgecolor="0.7", alignment="left")
+        leg.set_zorder(50)
 
 
-def save(fig, draws, durations, name):
+def save(fig, draws, durations, name, *, paper_draws=None):
     FRAME_DIR.mkdir(parents=True, exist_ok=True)
     paths = []
     for i, draw_one in enumerate(draws):
@@ -238,6 +293,14 @@ def save(fig, draws, durations, name):
     out = OUT_DIR / f"{name}.gif"
     imgs[0].save(out, save_all=True, append_images=imgs[1:], duration=durations,
                  loop=0, optimize=False)
+    if paper_draws is not None:
+        if len(paper_draws) != len(paths):
+            raise ValueError("paper_draws must have the same length as draws")
+        # Overwrite only the exported paper stills. The GIF above is assembled
+        # from the self-contained frames with their per-frame legends.
+        for p, draw_one in zip(paths, paper_draws):
+            draw_one()
+            fig.savefig(p, dpi=110)
     print(f"saved {out} ({len(imgs)} frames; stills in {FRAME_DIR})")
 
 
@@ -257,13 +320,19 @@ def main() -> None:
         (lambda s: (lambda: draw_lip(fig, ax, grid, s, marked)))(s)
         for s in lip_snaps
     ]
+    paper_draws = [draws[0]] + [
+        (lambda s: (lambda: draw_lip(
+            fig, ax, grid, s, marked, show_legend=False)))(s)
+        for s in lip_snaps
+    ]
     dur = [2200] + [1300] * len(lip_snaps)
     ci = next((i for i, s in enumerate(lip_snaps) if s[0] == LIP_PURE_CROSS_T),
               None)
     if ci is not None:
         dur[ci + 1] = 2600
     dur[-1] = 3200
-    save(fig, draws, dur, "paper_lip_ucb_correction_sigma01")
+    save(fig, draws, dur, "paper_lip_ucb_correction_sigma01",
+         paper_draws=paper_draws)
     plt.close(fig)
 
     gg_snaps, commit_t = replay_gg()
@@ -272,19 +341,28 @@ def main() -> None:
     draws = [lambda: title_card(fig, ax, (
         "Plug-in Piyavskii–Shubert (repeated sampling)",
         f"same instance and noise scale, $K={GG_K}$ samples per query",
-        "an over-estimated average prunes $x^\\star$;\n"
-        "the algorithm commits to it forever",
-    ))]
+        "an over-estimated average empties the candidate set;\n"
+        "pruned regions are never rebuilt",
+    ), legend=LEGEND_GG)]
     print(f"GG settle_t (last sampling-location change) = {gg_settle_t()}")
     draws += [
-        (lambda s: (lambda: draw_gg(fig, ax, s)))(s) for s in gg_snaps
+        (lambda s: (lambda: draw_gg(
+            fig, ax, s, show_legend=False, show_status=True)))(s)
+        for s in gg_snaps
     ]
-    dur = [2200] + [1300] * len(gg_snaps)
-    ci = next((i for i, s in enumerate(gg_snaps) if s[2]), None)
-    if ci is not None:
-        dur[ci + 1] = 2600
+    paper_draws = [draws[0]] + [
+        (lambda s: (lambda: draw_gg(
+            fig, ax, s, show_legend=False, show_status=False)))(s)
+        for s in gg_snaps
+    ]
+    dur = [4000] + [1300] * len(gg_snaps)
+    emphasis_ms = {17: 2200, 21: 3200, 31: 3200, 32: 2800}
+    for i, snap in enumerate(gg_snaps, start=1):
+        if snap[0] in emphasis_ms:
+            dur[i] = emphasis_ms[snap[0]]
     dur[-1] = 3200
-    save(fig, draws, dur, "paper_gg_plugin_fixation_sigma01")
+    save(fig, draws, dur, "paper_gg_plugin_fixation_sigma01",
+         paper_draws=paper_draws)
     plt.close(fig)
 
 

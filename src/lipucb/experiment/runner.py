@@ -7,7 +7,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 
@@ -57,6 +57,75 @@ class SingleRunConfig:
     # Repeat count for the GG-style repeated-sampling PS-UCB baseline; None
     # uses the balancing formula documented in gg_ps_ucb.py.
     gg_repeats: int | None = None
+    # GridUCB discretization rule: "calibrated" uses K=(L sqrt(T)/sigma)^...,
+    # "legacy" keeps the sigma-free rule so the confidence-width change can be
+    # measured on its own. Only read by grid_ucb_cal.
+    grid_rule: str = "calibrated"
+    # --- Major Issue 4.2 ablations -------------------------------------
+    # Retained scale of the single-scale ablation (variant B). Mandatory for
+    # lip_ucb_single_scale and meaningless elsewhere.
+    # Algorithm 2's selection rule is x_{t+1} in argmax fbar_t, i.e. ANY
+    # maximiser. "first" (numpy's argmax) takes the leftmost, which on the
+    # early plateau at the ceiling degenerates into a left-to-right sweep;
+    # "random" picks uniformly among the maximisers and is equally admissible.
+    # This is not a cosmetic choice -- see ablation_spec_4_2.md section 7.2bis.
+    tie_break: str = "first"
+    scale: int | None = None
+    # Run a fixed scale even when Algorithm 2's depth M would not reach it at
+    # this horizon. The horizon scan of variant B needs this: m must stay
+    # fixed while T varies, and M grows with T.
+    allow_scale_beyond_M: bool = False
+    # Pin the argmax grid instead of deriving it from the horizon. The
+    # horizon scan of variant B MUST pin it: FaithfulLiPUCB derives M from
+    # the horizon and the default grid from M, so a bare scan would vary the
+    # grid resolution together with the horizon and confound the two.
+    grid_points_per_axis: int | None = None
+    # None defers to the algorithm's own default (True, except for the coarse
+    # conditions of variant E which break Corollary 13's hypothesis by
+    # design).
+    require_grid_condition: bool | None = None
+    # Diagnostic F. Off by default: recording it copies the envelope once per
+    # round, which would contaminate the runtime column.
+    diagnostics: bool = False
+    # Brute-force reference envelope for variant A; verification only.
+    naive_envelope: bool = False
+    # Variant C's local index: "cone_truncated" keeps the reference bound and
+    # truncates it at the cell boundary; "flat" removes the x-dependence and
+    # charges the Lipschitz step at r_m. Both are valid; see
+    # NoPropagationLiPUCB for why the constant is 2 L r_m and not L r_m.
+    local_index: str = "cone_truncated"
+    # Which confidence allocation lip_ucb_tight_confidence uses: "paper",
+    # "local_count", "per_scale" or "both". See TightConfidenceLiPUCB.
+    confidence_rule: str | None = None
+    # Multiplier on log(t+1) when confidence_rule="tuned". The practical form
+    # used for GP-UCB: Srinivas et al. (2010) scale their theoretical beta_t
+    # down by a factor 5, chosen by cross-validation.
+    confidence_coefficient: float = 1.0
+    # Same, for grid_ucb_cal, so both methods can be swept over one
+    # parameterization. None keeps that method's theoretical width.
+    confidence_coefficient_grid: float | None = None
+    # Same multiplier for the calibrated HOO baseline, so that LiP-UCB,
+    # GridUCB and HOO can be compared at a MATCHED exploration level instead
+    # of at whichever constant each analysis produced.
+    confidence_coefficient_hoo: float | None = None
+    # Issue 4.3: zeta in the approximate-oracle statement. With
+    # lip_ucb_exact_max, accept any x with fbar_t(x) >= max - zeta,
+    # sampled by measure over that set.
+    tolerance: float = 0.0
+    validate_exact_max: bool = False
+    # Shift the argmax grid so this coordinate is a candidate, removing
+    # the permanent deficit f(x*) - max_G f while keeping the spacing.
+    grid_anchor: float | None = None
+    # Issue 4.2 diagnostic: maintain, alongside the real envelope, the
+    # counterfactual one that never leaves a cell, and report their gap.
+    propagation_gap: bool = False
+    # beta_t = C log(t+1) for any member of the LiP-UCB family.
+    beta_coefficient: float | None = None
+    # gg_ps_plugin: "algorithm1" follows the printed algorithm; "remark4"
+    # applies its optional candidate elimination, which is the reading that
+    # favours the baseline. Both are reported. Verified against
+    # arXiv:2108.10859 steps 4/6/7/8 and Remark 4.
+    ps_rule: str = "algorithm1"
     output_dir: str | None = "results/raw"
 
 
@@ -73,6 +142,32 @@ def _output_path(config: SingleRunConfig) -> Path | None:
         tags += f"_asig{str(config.algo_sigma).replace('.', 'p')}"
     if config.partition is not None:
         tags += f"_{config.partition[:4]}part"
+    # 4.2 ablation axes. Without these the ten scales of variant B, and a
+    # pinned grid versus a horizon-derived one, would share a filename.
+    if config.scale is not None:
+        tags += f"_m{config.scale}"
+    if config.grid_points_per_axis is not None:
+        tags += f"_q{config.grid_points_per_axis}"
+    if config.ps_rule != "algorithm1":
+        tags += f"_ps{config.ps_rule}"
+    if config.tie_break != "first":
+        tags += f"_tb{config.tie_break}"
+    if config.local_index != "cone_truncated":
+        tags += f"_li{config.local_index}"
+    if config.confidence_rule is not None:
+        tags += f"_cr{config.confidence_rule}"
+    if config.confidence_coefficient != 1.0:
+        tags += f"_C{str(config.confidence_coefficient).replace('.', 'p')}"
+    if config.confidence_coefficient_grid is not None:
+        tags += f"_Cg{str(config.confidence_coefficient_grid).replace('.', 'p')}"
+    if config.confidence_coefficient_hoo is not None:
+        tags += f"_Ch{str(config.confidence_coefficient_hoo).replace('.', 'p')}"
+    if config.beta_coefficient is not None:
+        tags += f"_Cb{str(config.beta_coefficient).replace('.', 'p')}"
+    if config.grid_anchor is not None:
+        tags += f"_a{str(config.grid_anchor).replace('.', 'p')}"
+    if config.tolerance:
+        tags += f"_z{str(config.tolerance).replace('.', 'p').replace('-', 'm')}"
     filename = (
         f"{config.algorithm}_{config.benchmark}_{config.noise}{tags}_"
         f"T{config.horizon}_seed{config.seed}.csv"
@@ -110,6 +205,9 @@ def _write_history_csv(path: Path, history: list[dict[str, Any]]) -> None:
 
 
 _ALGO_METADATA_ATTRS = (
+    "implementation_version",
+    "confidence_noise_proxy",
+    "calibrated",
     "lipschitz_constant",
     "sigma",
     "delta",
@@ -124,7 +222,35 @@ _ALGO_METADATA_ATTRS = (
     "M",
     "S_M",
     "grid_points_per_axis",
+    "grid_spacing",
+    "covering_radius",
+    "grid_condition_satisfied",
     "repeats",
+    # 4.1 calibration provenance: the noise scale each baseline ACTUALLY uses,
+    # plus the two GridUCB axes. Recording the value the runner *intended* to
+    # pass is what let the miscalibration go unnoticed, so these are read back
+    # off the constructed algorithm object.
+    "c",
+    "grid_rule",
+    "tie_break",
+    "nu_geometric",
+    # 4.2 ablations: which single factor was removed, and the parameters that
+    # define it. Read off the constructed object, never off the config.
+    "ablation",
+    "scale",
+    "single_scale_cells",
+    "log_const",
+    "naive_envelope",
+    "diagnostics",
+    "require_grid_condition",
+    "scale_beyond_M",
+    "local_index",
+    "confidence_rule",
+    "confidence_coefficient",
+    "beta_coefficient",
+    "tolerance",
+    "grid_anchor",
+    "ps_rule",
 )
 
 
@@ -156,6 +282,23 @@ def _algorithm_metadata(algorithm: Any) -> dict[str, Any]:
         if partition is not None:
             pyxab["partition"] = type(partition).__name__
         pyxab["algo_class"] = type(inner).__name__
+        # POO/PCT/GPO construct their base learner themselves and never
+        # forward c/delta, so the wrapper's own values say nothing about what
+        # runs. Read the calibration off the class that was actually handed to
+        # `algo=`, and off a live instance once one exists.
+        base = getattr(inner, "algo", None)
+        if base is not None:
+            base_meta: dict[str, Any] = {"class": getattr(base, "__qualname__", None)}
+            for attr, key in (("CALIBRATED_C", "c"), ("CALIBRATED_DELTA", "delta")):
+                if hasattr(base, attr):
+                    base_meta[key] = getattr(base, attr)
+            pyxab["base_algo"] = base_meta
+        # POO keeps its learners in V_algo; GPO (used by PCT) keeps the live
+        # one in curr_algo.
+        instances = getattr(inner, "V_algo", None) or None
+        live = instances[0] if instances else getattr(inner, "curr_algo", None)
+        if live is not None:
+            pyxab["base_instance"] = _collect(live, _PYXAB_METADATA_ATTRS)
         if pyxab:
             meta["pyxab"] = pyxab
     return meta
@@ -256,7 +399,21 @@ def _write_manifest(
     return manifest_path
 
 
-def run_single(config: SingleRunConfig) -> dict[str, Any]:
+def run_single(
+    config: SingleRunConfig,
+    before_update: Callable[[int, np.ndarray, Any], None] | None = None,
+    after_update: Callable[[int, np.ndarray, float, Any], None] | None = None,
+) -> dict[str, Any]:
+    """Run one configuration.
+
+    ``before_update(t, x, algorithm)`` is called after the algorithm chooses
+    ``x`` at round ``t`` and before it sees the reward, i.e. while its state
+    is still the one the choice was made from; ``after_update(t, x, reward,
+    algorithm)`` is called once the reward has been absorbed.  Both exist so
+    diagnostics can be measured on exactly the path a reported run took,
+    instead of in a separate loop whose seeding can drift from this one.
+    Neither may draw from the algorithm's generator.
+    """
     if config.horizon <= 0:
         raise ValueError("horizon must be positive")
 
@@ -294,6 +451,25 @@ def run_single(config: SingleRunConfig) -> dict[str, Any]:
             "algo_sigma": config.algo_sigma,
             "partition": config.partition,
             "gg_repeats": config.gg_repeats,
+            "grid_rule": config.grid_rule,
+            "tie_break": config.tie_break,
+            "scale": config.scale,
+            "allow_scale_beyond_M": config.allow_scale_beyond_M,
+            "grid_points_per_axis": config.grid_points_per_axis,
+            "require_grid_condition": config.require_grid_condition,
+            "diagnostics": config.diagnostics,
+            "naive_envelope": config.naive_envelope,
+            "local_index": config.local_index,
+            "confidence_rule": config.confidence_rule,
+            "confidence_coefficient": config.confidence_coefficient,
+            "confidence_coefficient_grid": config.confidence_coefficient_grid,
+            "confidence_coefficient_hoo": config.confidence_coefficient_hoo,
+            "tolerance": config.tolerance,
+            "grid_anchor": config.grid_anchor,
+            "propagation_gap": config.propagation_gap,
+            "beta_coefficient": config.beta_coefficient,
+            "validate_exact_max": config.validate_exact_max,
+            "ps_rule": config.ps_rule,
             "nu": config.nu,
             "rho": config.rho
             if config.rho is not None
@@ -322,9 +498,13 @@ def run_single(config: SingleRunConfig) -> dict[str, Any]:
     start = time.perf_counter()
     for t in range(1, config.horizon + 1):
         x = algorithm.pull(t)
+        if before_update is not None:
+            before_update(t, x, algorithm)
         true_value = benchmark.evaluate(x)
         observed_reward = noise.observe(true_value, noise_rng)
         algorithm.receive_reward(t, observed_reward)
+        if after_update is not None:
+            after_update(t, x, float(observed_reward), algorithm)
 
         points.append(x.tolist())
         true_values.append(true_value)
@@ -383,6 +563,25 @@ def run_single(config: SingleRunConfig) -> dict[str, Any]:
             "partition": config.partition,
             "seed_global_rng": config.seed_global_rng,
             "gg_repeats": config.gg_repeats,
+            "grid_rule": config.grid_rule,
+            "tie_break": config.tie_break,
+            "scale": config.scale,
+            "allow_scale_beyond_M": config.allow_scale_beyond_M,
+            "grid_points_per_axis": config.grid_points_per_axis,
+            "require_grid_condition": config.require_grid_condition,
+            "diagnostics": config.diagnostics,
+            "naive_envelope": config.naive_envelope,
+            "local_index": config.local_index,
+            "confidence_rule": config.confidence_rule,
+            "confidence_coefficient": config.confidence_coefficient,
+            "confidence_coefficient_grid": config.confidence_coefficient_grid,
+            "confidence_coefficient_hoo": config.confidence_coefficient_hoo,
+            "tolerance": config.tolerance,
+            "grid_anchor": config.grid_anchor,
+            "propagation_gap": config.propagation_gap,
+            "beta_coefficient": config.beta_coefficient,
+            "validate_exact_max": config.validate_exact_max,
+            "ps_rule": config.ps_rule,
             "output_dir": config.output_dir,
         },
         "benchmark": {
@@ -399,6 +598,12 @@ def run_single(config: SingleRunConfig) -> dict[str, Any]:
             "final_simple_regret": float(simple[-1]),
             "final_cumulative_regret": float(cumulative[-1]),
             "output_path": str(output_path) if output_path is not None else None,
+            # Present only when the diagnostic was requested; the measurement
+            # belongs with the run that produced it, not in a side channel.
+            "propagation_report": (
+                algorithm.propagation_report()
+                if hasattr(algorithm, "propagation_report")
+                and getattr(algorithm, "propagation_gap", False) else None),
         },
         "history": {
             "x": points,
@@ -411,6 +616,16 @@ def run_single(config: SingleRunConfig) -> dict[str, Any]:
             "runtime_sec": runtime_sec,
         },
     }
+
+    # The resolved parameters are read off the constructed object, never off
+    # the config, and are returned even when nothing is written to disk so a
+    # caller that persists runs in its own format cannot lose them.
+    result["algorithm"] = {
+        "name": getattr(algorithm, "name", type(algorithm).__name__),
+        "class": type(algorithm).__name__,
+        "resolved": _algorithm_metadata(algorithm),
+    }
+    result["global_numpy_seed"] = global_numpy_seed
 
     if output_path is not None:
         manifest_path = _write_manifest(

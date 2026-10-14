@@ -32,6 +32,49 @@ class SinglePeak2D(Benchmark):
         return 1.0
 
 
+class Ridge2D(Benchmark):
+    """Two-dimensional ridge: the first instance with a large near-optimality
+    dimension.
+
+    ``f(x, y) = 0.8 - |x - 1/2|``, constant in ``y``. The 2eps-optimal set is
+    a strip of width ``4 eps`` across the whole square, so its
+    ``eps/(8L)``-packing number grows like ``1/eps`` and
+    ``d_near = 1`` -- against ``0`` to ``0.5`` for every other instance in the
+    suite, and ``0.04`` to ``0.20`` for the other two-dimensional ones.
+
+    Why it is needed: the theorem's rate is
+    ``T^((d_near + 1)/(d_near + 2))``, which is ``T^(1/2)`` at
+    ``d_near = 0`` and ``T^(2/3)`` here. Every instance run so far sits at the
+    easy end, so the input-dimension form of the bound has never been
+    exercised. A large input dimension does not by itself make a problem
+    hard; a large near-optimality dimension does.
+
+    The maximum is attained along the whole segment ``x = 1/2``, and ``f* =
+    0.8`` keeps it off the envelope's ceiling of 1, where the selection rule
+    would degenerate to tie-breaking.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(
+            name="ridge_2d",
+            dimension=2,
+            bounds=((0.0, 1.0), (0.0, 1.0)),
+            lipschitz_constant=1.0,
+        )
+
+    def evaluate(self, x: Sequence[float] | np.ndarray) -> float:
+        point = self.check_in_domain(x)
+        return float(0.8 - abs(point[0] - 0.5))
+
+    @property
+    def optimum(self) -> np.ndarray:
+        return np.array([0.5, 0.5], dtype=float)
+
+    @property
+    def optimum_value(self) -> float:
+        return 0.8
+
+
 class MultiPeak2D(Benchmark):
     """Two-dimensional multimodal reward on [0, 1]^2."""
 

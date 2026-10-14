@@ -93,6 +93,7 @@ def build_run_configs(config: dict[str, Any]) -> list[SingleRunConfig]:
                 gg_repeats=(
                     None if config.get("gg_repeats") is None else int(config["gg_repeats"])
                 ),
+                grid_rule=str(config.get("grid_rule", "calibrated")),
                 output_dir=config.get("output_dir", "results/raw"),
             )
         )

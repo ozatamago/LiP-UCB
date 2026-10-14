@@ -55,6 +55,70 @@ class Sine1D(Benchmark):
         return 1.0
 
 
+class TrianglePeak08(Benchmark):
+    """Triangle with the maximum strictly below the envelope's ceiling.
+
+    Every other benchmark has f* = 1, which coincides with the clipping in
+    fbar_t = min{1, ...}. Validity then forces fbar_t(x*) = 1 for all t, so
+    max fbar_t is identically 1 and the argmax never discriminates on value:
+    the selection rule degenerates to tie-breaking. Any experiment about HOW
+    the envelope is maximized -- exactly, on a grid, or to a tolerance --
+    measures nothing on such an instance. Here f* = 0.8, so the maximum
+    leaves the ceiling after a few rounds and the maximization is real.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(
+            name="triangle_peak08",
+            dimension=1,
+            bounds=((0.0, 1.0),),
+            lipschitz_constant=1.0,
+        )
+
+    def evaluate(self, x: Sequence[float] | np.ndarray) -> float:
+        point = self.check_in_domain(x)
+        return float(0.8 - abs(point[0] - 0.3))
+
+    @property
+    def optimum(self) -> np.ndarray:
+        return np.array([0.3], dtype=float)
+
+    @property
+    def optimum_value(self) -> float:
+        return 0.8
+
+
+class SinePeak08(Benchmark):
+    """Smooth multimodal reward with the maximum below the envelope ceiling.
+
+    The pair to TrianglePeak08: f* = 0.8 < 1 for the same reason, but with a
+    smooth maximum, so the 2eps-optimal set has width proportional to
+    sqrt(eps) and the near-optimality dimension is 1/2 rather than 0. The two
+    together span the factor that governs what an adaptive multiscale cover
+    can buy, while neither degenerates the selection rule.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(
+            name="sine_peak08",
+            dimension=1,
+            bounds=((0.0, 1.0),),
+            lipschitz_constant=1.6 * np.pi,
+        )
+
+    def evaluate(self, x: Sequence[float] | np.ndarray) -> float:
+        point = self.check_in_domain(x)
+        return float(0.4 + 0.4 * np.sin(4.0 * np.pi * point[0]))
+
+    @property
+    def optimum(self) -> np.ndarray:
+        return np.array([0.125], dtype=float)
+
+    @property
+    def optimum_value(self) -> float:
+        return 0.8
+
+
 class TwoPeak1D(Benchmark):
     """Two-peak separation benchmark for the pruning/commit failure study.
 

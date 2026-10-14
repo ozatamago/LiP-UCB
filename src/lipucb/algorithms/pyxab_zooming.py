@@ -16,6 +16,7 @@ class PyXABZooming(BanditAlgorithm):
         rho: float = 0.9,
         random_initialization: bool = False,
         partition: type | None = None,
+        sigma: float | None = None,
     ) -> None:
         try:
             from PyXAB.algos.Zooming import Zooming, point
@@ -25,7 +26,18 @@ class PyXABZooming(BanditAlgorithm):
         super().__init__(name="zooming", bounds=bounds, rng=rng)
         domain = [[low, high] for low, high in bounds]
         extra = {} if partition is None else {"partition": partition}
-        self._algo = Zooming(nu=nu, rho=rho, domain=domain, **extra)
+        if sigma is None:
+            self._algo = Zooming(nu=nu, rho=rho, domain=domain, **extra)
+        else:
+            # Rescales BOTH uses of the confidence radius: the selection score
+            # (overridden pull) and the expansion test (via nu / sigma).
+            from lipucb.algorithms.calibrated_baselines import CalibratedZooming
+
+            self.sigma = float(sigma)
+            self.nu_geometric = float(nu)
+            self._algo = CalibratedZooming(
+                nu=nu, rho=rho, domain=domain, sigma=self.sigma, **extra
+            )
         if random_initialization:
             self._randomize_initial_active_points(point)
 

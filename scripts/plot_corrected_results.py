@@ -148,11 +148,34 @@ def load_curves(paths, identity, bench, seeds):
     return np.vstack(curves) if curves else None
 
 
-def make_figure(noise, methods, comparison_label, seeds, out_path):
+# Rendering spec, matched to plot_subgaussian_noise_results.py so the corrected
+# figures are visually identical to the ones already approved: 28in-wide row of
+# four panels, axis labels and ticks left as they were, and enlarged panel
+# titles / suptitle / legend text (the legend wraps onto a second row for the
+# nine-method extended comparison).
+FS_TITLE = 22.5      # panel titles and suptitle
+FS_LEGEND = 18.0
+FS_LABEL = 14.0      # axis labels: unchanged
+FS_TICK = 12.0       # tick labels: unchanged
+LEGEND_COLUMNS = 5
+
+
+def make_figure(noise, methods, comparison_label, seeds, out_path, *, seed_label=None):
     paths = collect_paths(noise)
-    plt.rcParams.update({"axes.labelsize": 14, "xtick.labelsize": 12,
-                         "ytick.labelsize": 12})
-    fig, axes = plt.subplots(1, 4, figsize=(28, 6.2))
+    is_extended = len(methods) > LEGEND_COLUMNS
+    plt.rcParams.update({
+        "font.size": 13,
+        "axes.titlesize": FS_TITLE,
+        "axes.labelsize": FS_LABEL,
+        "legend.fontsize": FS_LEGEND,
+        "xtick.labelsize": FS_TICK,
+        "ytick.labelsize": FS_TICK,
+    })
+    # Preserve the original panel width when plotting a subset of problems.
+    fig, axes = plt.subplots(1, len(BENCHES),
+                             figsize=(7 * len(BENCHES), 7.2 if is_extended else 6.2),
+                             sharex=True, squeeze=False)
+    axes = axes[0]
     handles, labels = [], []
     for ax, bench in zip(axes, BENCHES):
         for base in methods:
@@ -170,7 +193,7 @@ def make_figure(noise, methods, comparison_label, seeds, out_path):
                       f" {arr.shape[0]}/{seeds} seeds")
             t = np.arange(1, arr.shape[1] + 1)
             mean, std = arr.mean(axis=0), arr.std(axis=0, ddof=1)
-            lw = 2.4 if label_base == "LiP-UCB" else 1.6
+            lw = 2.4 if label_base == "LiP-UCB" else 1.8
             label = f"{label_base} (n={arr.shape[0]})"
             (line,) = ax.plot(t, mean, color=COLORS[label_base], lw=lw, label=label)
             ax.fill_between(t, mean - std, mean + std, color=COLORS[label_base],
@@ -178,26 +201,46 @@ def make_figure(noise, methods, comparison_label, seeds, out_path):
             if label not in labels:
                 handles.append(line)
                 labels.append(label)
-        ax.set_title(BENCH_TITLES[bench], fontsize=15)
+        ax.set_title(BENCH_TITLES[bench], pad=11)
         ax.set_xlabel("$t$")
         ax.grid(True, alpha=0.28)
     axes[0].set_ylabel("Cumulative regret")
+
+    if is_extended:
+        # Matplotlib fills a multi-row figure legend column by column, so
+        # interleave the entries to keep the method order readable row-wise.
+        ordered_h, ordered_l = [], []
+        for column in range(LEGEND_COLUMNS):
+            ordered_h.append(handles[column])
+            ordered_l.append(labels[column])
+            second = column + LEGEND_COLUMNS
+            if second < len(handles):
+                ordered_h.append(handles[second])
+                ordered_l.append(labels[second])
+        handles, labels = ordered_h, ordered_l
+
     fig.suptitle(
         f"{NOISE_TITLES[noise]}, {comparison_label}, $T=10{{,}}000$, "
-        f"seeds 0--{seeds - 1} / Cumulative regret",
-        y=0.99, fontsize=16,
+        f"{seed_label or f'seeds 0--{seeds - 1}'} / Cumulative regret",
+        y=0.985, fontsize=FS_TITLE,
     )
-    fig.legend(handles, labels, loc="lower center", ncol=min(len(labels), 9),
-               fontsize=12, frameon=False)
-    fig.tight_layout(rect=[0, 0.07, 1, 0.94])
-    fig.savefig(out_path, dpi=110)
+    fig.legend(handles, labels, loc="lower center",
+               bbox_to_anchor=(0.5, 0.060 if is_extended else 0.075),
+               ncol=LEGEND_COLUMNS, frameon=False,
+               handlelength=1.8, columnspacing=1.2, handletextpad=0.5)
+    fig.tight_layout(rect=(0, 0.22 if is_extended else 0.17, 1, 1.025))
+    fig.savefig(out_path, dpi=220, bbox_inches="tight")
     plt.close(fig)
     print("saved", out_path)
 
 
 CORE = ["random", "grid_ucb_rm", "lip_ucb_faithful", "hoo_geocal", "zooming_geocal"]
-EXTENDED = ["soo", "poo_geocal", "doo", "hoo_geocal", "sto_soo",
-            "zooming_geocal", "hct_geocal", "lip_ucb_faithful", "pct_geocal"]
+# Order chosen so that the interleaved two-row legend reads
+#   SOO  DOO  StoSOO  HCT  PCT
+#   POO  HOO  Zooming LiP-UCB
+# and so that LiP-UCB, drawn last, is not overpainted by a baseline.
+EXTENDED = ["soo", "doo", "sto_soo", "hct_geocal", "pct_geocal",
+            "poo_geocal", "hoo_geocal", "zooming_geocal", "lip_ucb_faithful"]
 
 
 def main() -> None:
@@ -208,9 +251,9 @@ def main() -> None:
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for noise in NOISES:
-        make_figure(noise, CORE, "core baselines (geometry-calibrated)",
+        make_figure(noise, CORE, "core baselines",
                     args.seeds, args.output_dir / f"{noise}_core.png")
-        make_figure(noise, EXTENDED, "extended baselines (geometry-calibrated)",
+        make_figure(noise, EXTENDED, "extended baselines",
                     args.seeds, args.output_dir / f"{noise}_extended.png")
 
 

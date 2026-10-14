@@ -75,13 +75,18 @@ class FastTHOO(T_HOO):
     """
 
     def __init__(self, nu=1, rho=0.5, rounds=1000, domain=None,
-                 partition=BinaryPartition):
+                 partition=BinaryPartition, node_class=None):
         Algorithm.__init__(self)
         if domain is None:
             raise ValueError("Parameter space is not given.")
         if partition is None:
             raise ValueError("Partition of the parameter space is not given.")
-        self.partition = partition(domain=domain, node=FastHOONode)
+        # ``node_class`` lets a noise-calibrated variant swap in a node whose
+        # confidence term carries sigma; it must stay behaviorally identical
+        # to FastHOONode when no calibration is requested.
+        self.partition = partition(
+            domain=domain, node=FastHOONode if node_class is None else node_class
+        )
         self.iteration = 0
         self.nu = nu
         self.rho = rho
