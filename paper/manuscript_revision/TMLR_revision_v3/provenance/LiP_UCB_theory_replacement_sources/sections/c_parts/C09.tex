@@ -1,0 +1,128 @@
+\subsection{有限格子上での包絡線最大化}
+\begin{statement}{lem-approx}{補題13a}{一様な最大化誤差を許す観測後誤差上界}
+補題19aの包絡線の条件を仮定する。
+$t\ge2$ に対して式\eqref{eq:approx-rule}の最初の不等式が、ある固定した $\zeta\ge0$ で成立するとする。
+この段階では $\zeta\le\eps_M/4$ は不要である。
+良事象上で
+\begin{equation}
+ R_T\le b_dLT^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t+T\zeta.
+ \label{eq:approx-post}
+\end{equation}
+従って、LiP-UCBの更新則を用いる場合は、任意の保持尺度 $m$ について
+\begin{equation}
+ R_T\le b_dLT^{(d-1)/d}+\eps_mT
+ +8\sigma\sqrt{2\Lambda_T|Z_m|T}+T\zeta.
+ \label{eq:approx-scale}
+\end{equation}
+\end{statement}
+\begin{proof}
+$i<j$ に対し、補題19aの証明の最初の部分が
+\begin{align}
+ f^\star
+ &\le\ub_{j-1}(x_j)+\zeta\\
+ &\le\ub_i(x_j)+\zeta\\
+ &\le f(x_i)+\omega_i+L\norm{x_j-x_i}+\zeta
+\end{align}
+へ変わる。従って
+$\Delta_i-\zeta\le\omega_i+L\norm{x_j-x_i}$。
+補正したギャップ関数を
+\begin{equation}
+ q(x)=(\Delta(x)-\zeta)_+,\qquad q_t=q(x_t)
+\end{equation}
+とする。正部分を取る写像は1-リプシッツなので
+\begin{equation}
+ |q(x)-q(y)|\le L\norm{x-y},\qquad
+ 0\le q(x)\le\Delta(x)\le L\sqrt d.
+\end{equation}
+また右辺が非負であることから、$i<j$ に対して
+\begin{equation}
+ q_i\le\omega_i+L\norm{x_j-x_i}.
+ \label{eq:approx-corrected}
+\end{equation}
+
+$d\ge2$ のとき、$\{t:q_t>2\omega_t\}$ とその補集合に分ける。
+式\eqref{eq:approx-corrected}と $q_j\le q_i+L\norm{x_j-x_i}$ より、
+前者に属する二点では $q_i+q_j\le5L\norm{x_i-x_j}$。
+補題6からその和は $5L\sqrt d\,T^{(d-1)/d}$ 以下。
+補集合の和は $2\sum_t\omega_t$ 以下である。
+
+$d=1$ のときは $q_i+q_j\le2\omega_i+3L|x_i-x_j|$ を使う。
+$q(x^\star)=0$ であり、$q(z)\le\Delta(z)\le L|z-x^\star|$ なので、
+解析用の最適点を加えて座標順に足す補題19bの証明がそのまま成立し、
+$\sum_tq_t\le2L+2\sum_t\omega_t$ を得る。
+最後に、全ての $t$ で $\Delta_t\le q_t+\zeta$ なので
+$R_T\le\sum_tq_t+T\zeta$。
+セルによる $\omega_t$ の評価と補題24aは選択則に依存しないので、
+命題25aと同じ総和により\eqref{eq:approx-scale}を得る。
+\end{proof}
+
+\target{proof-grid}
+\begin{proof}[系13の証明]
+\step{有限格子は一様な最大化誤差を与える。}
+任意の $t\ge2$ について
+$\widetilde x_t\in\argmax_{x\in\X}\ub_{t-1}(x)$ を解析上選ぶ。
+被覆半径により $\norm{g_t-\widetilde x_t}\le\rho(G)$ を満たす $g_t\in G$ が存在する。
+補題17と格子上の選択則から
+\begin{align}
+ \ub_{t-1}(x_t)
+ &\ge\ub_{t-1}(g_t)\\
+ &\ge\ub_{t-1}(\widetilde x_t)-L\rho(G)\\
+ &=\sup_{x\in\X}\ub_{t-1}(x)-L\rho(G).
+\end{align}
+よって $\zeta=L\rho(G)$ とすれば補題13aを適用できる。
+初回点は任意でよい。$\ub_0\equiv1$ なので初回の最大化誤差は0である。
+
+\step{原稿と同じ格子条件で主次数に吸収する。}
+$\zeta\le\eps_M/4$ と\eqref{eq:depth-interval}より
+\begin{align}
+ T\zeta
+ &\le T\eps_M/4\le Ta_T/8\le T\eps_T^\star/8\\
+ &=\frac18\max\left\{\mathsf G_T,
+        (L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right\}\\
+ &\le\frac18(\mathsf G_T+\mathsf S_T).
+ \label{eq:grid-absorption}
+\end{align}
+最後は $\Lambda_T>1$ を使った。
+式\eqref{eq:approx-scale}の最初の3項には定理12の尺度選択と場合分けを使える。
+自明な上界を用いる場合も選択則に依存しない。
+従って、定理12で選んだ $C\ge1$ に対して
+\begin{equation}
+ R_T\le(C+1/8)(\mathsf G_T+\mathsf S_T)
+ \le2C(\mathsf G_T+\mathsf S_T).
+\end{equation}
+この導出は一つの近似最大化の実行全体に対するものである。
+厳密最大化の別実行の損失に $T\zeta$ を加える議論ではない。
+
+端点を含み各軸間隔が $h$ の正則テンソル格子では、各座標の最近格子点までの距離が $h/2$ 以下。
+セル中心で等号となるので、$\rho(G)=h\sqrt d/2$。
+従って格子条件は $Lh\sqrt d\le\eps_M/2$ と同値である。
+\end{proof}
+
+\noindent\textbf{従来の幅の式との対応。}
+同じ条件では、補題18の証明から
+\begin{equation}
+ \Delta_{t+1}\le2w_t(x_{t+1})+\zeta
+ \label{eq:approx-width}
+\end{equation}
+も成立する。原稿の式(8)と付録Gの最大化誤差の定義は、この式に対応して維持できる。
+格子条件は同じ次数を保証する十分条件であり、全ての関数・全ての選択則に対する必要条件とは主張しない。
+
+\begin{statement}{remark-implementation}{注意26}{実装の格子と増分更新の対応}
+原稿の実装は、$Lh\sqrt d\le\eps_M/4$ を満たす格子を用いるので
+$\rho(G)\le\eps_M/(8L)$ であり、系13の条件を2倍の余裕で満たす。
+この格子の指定は変更しない。
+また、観測を含むセルだけを更新して保存上界の最小値を取る処理は、
+丸め誤差を除いた数学的意味で、全活性セルを毎回再計算する更新式と同じである。
+\end{statement}
+\begin{proof}[増分更新の同値性]
+$t$ で訪問されない既活性セルは $N_t=N_{t-1}$、$\widehat\mu_t=\widehat\mu_{t-1}$。
+一方、$\delta_{t,m,z}$ は減少するので $\gamma_t\ge\gamma_{t-1}$ である。
+従って
+\begin{equation}
+ U_{t,z,m}(x)\ge U_{t-1,z,m}(x)\ge\ub_{t-1}(x).
+\end{equation}
+このセルの錐は保存上界をさらに下げない。
+未訪問で非活性のままのセルは、もともと最小値に入らない。
+したがって、現在訪問されたセルの新上界と保存上界の最小値だけで同じ更新が得られる。
+下側についても不等号を逆にして同様である。
+\end{proof}

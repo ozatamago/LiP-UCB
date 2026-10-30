@@ -1,0 +1,105 @@
+\section{任意追加：無雑音ヘルダー条件への拡張}
+\place{本文への自動追加はしない。リプシッツ版と比較するための補足資料。}
+$0<\alpha\le1$ とし、関数クラスを
+\begin{equation}
+ \mathcal F_{L,\alpha}=\{f:[0,1]^d\to[0,1]:
+ |f(x)-f(y)|\le L\norm{x-y}^{\alpha}\}
+\end{equation}
+とする。既知の $L,\alpha$ を用いる方策を
+\begin{equation}
+ U_t^{(\alpha)}(x)=\min_{i\le t}\{f(x_i)+L\norm{x-x_i}^{\alpha}\},
+ \qquad x_{t+1}\in\argmax_xU_t^{(\alpha)}(x)
+\end{equation}
+と定める。無雑音観測で、初回も予算に含める。
+
+\begin{statement}{thm-holder}{定理H.1}{ヘルダー条件下の無雑音上界と下界}
+上記の方策について
+\begin{align}
+ \sum_{t=1}^{T}\Delta_t^{d/\alpha}
+ &\le(3Ld^{\alpha/2})^{d/\alpha},\\
+ R_T&\le3Ld^{\alpha/2}T^{1-\alpha/d}.
+ \label{eq:holder-upper}
+\end{align}
+対応する適応的・乱択方策全体のミニマックス値は
+\begin{equation}
+ V_T^{(\alpha)}(L)
+ =\Theta_{d,\alpha}\!\left(\min\{T,LT^{1-\alpha/d}\}\right).
+ \label{eq:holder-minimax}
+\end{equation}
+下界の次数は既存の関数空間上の下界\cite{singh2021}に対応する。
+以下は本資料の関数クラスと予算規約に合わせた直接証明である。
+\end{statement}
+\begin{proof}
+\step{上界。}
+楽観性から、$i<j$ について
+$\Delta_i\le L\norm{x_i-x_j}^{\alpha}$。
+ギャップのヘルダー性より
+$\Delta_j\le\Delta_i+L\norm{x_i-x_j}^{\alpha}$。
+したがって
+\begin{equation}
+ \Delta_i+\Delta_j\le3L\norm{x_i-x_j}^{\alpha}.
+\end{equation}
+$\Delta_t>0$ の添字に対して
+\begin{equation}
+ \rho_t=\frac1{\sqrt d}\left(\frac{\Delta_t}{3L}\right)^{1/\alpha}
+\end{equation}
+を半径とする軸に平行な開立方体を置く。
+$1/\alpha\ge1$ なので、$u,v\ge0$ に対し
+$u^{1/\alpha}+v^{1/\alpha}\le(u+v)^{1/\alpha}$。
+従って
+\begin{align}
+ \rho_i+\rho_j
+ &\le\frac1{\sqrt d}
+       \left(\frac{\Delta_i+\Delta_j}{3L}\right)^{1/\alpha}\\
+ &\le\frac{\norm{x_i-x_j}}{\sqrt d}\le\|x_i-x_j\|_\infty.
+\end{align}
+立方体は互いに交わらない。
+$\Delta_t\le Ld^{\alpha/2}$ より $\rho_t\le3^{-1/\alpha}<1$ なので、
+境界で切っても体積は $\rho_t^d$ 以上である。体積を足すと
+\begin{equation}
+ \sum_t\rho_t^d
+ =d^{-d/2}(3L)^{-d/\alpha}\sum_t\Delta_t^{d/\alpha}\le1.
+\end{equation}
+指数 $p=d/\alpha\ge1$ に対するヘルダーの不等式から
+\begin{equation}
+ \sum_t\Delta_t\le
+ \left(\sum_t\Delta_t^p\right)^{1/p}T^{1-1/p}
+ \le3Ld^{\alpha/2}T^{1-\alpha/d}.
+\end{equation}
+$p=1$ では和の不等式自体を使う。
+
+\step{下界。}
+補足命題B.2と同じ $q=\lceil(2T)^{1/d}\rceil$、中心 $z_j$、$r=1/(2q)$ を使い、
+$a=\min\{1,Lr^\alpha\}$ とする。
+\begin{equation}
+ f_j(x)=\left(a-L\norm{x-z_j}^{\alpha}\right)_+
+\end{equation}
+を考える。$0<\alpha\le1$ では
+$|u^\alpha-v^\alpha|\le|u-v|^\alpha$ が成立する。
+これは $u\ge v$ のとき $(v+(u-v))^\alpha\le v^\alpha+(u-v)^\alpha$ から従う。
+距離の逆三角不等式と正部分写像のリプシッツ性から
+\begin{equation}
+ |f_j(x)-f_j(y)|\le
+ L\big|\norm{x-z_j}-\norm{y-z_j}\big|^\alpha
+ \le L\norm{x-y}^\alpha.
+\end{equation}
+正の領域の半径は $(a/L)^{1/\alpha}\le r$ なので、互いに交わらない。
+補足命題B.2の0観測履歴と内部乱数の議論を同じ関数族に適用すると
+\begin{align}
+ V_T^{(\alpha)}(L)
+ &\ge\frac T2\min\{1,L(2q)^{-\alpha}\}\\
+ &\ge\frac{1}{2\cdot4^{\alpha}\cdot2^{\alpha/d}}
+       \min\{T,LT^{1-\alpha/d}\}.
+\end{align}
+上界と $R_T\le T$ を合わせると結論を得る。
+\end{proof}
+
+\noindent\textbf{高階滑らかさとは別の仮定である。}
+ここで $\alpha>1$ をそのまま仮定すると、線分を $n$ 等分して
+\begin{equation}
+ |f(x)-f(y)|\le nL(\norm{x-y}/n)^\alpha
+ =L\norm{x-y}^\alpha n^{1-\alpha}\longrightarrow0
+\end{equation}
+となり、凸な領域上で関数は定数になる。
+導関数のヘルダー性を用いる滑らかさ $s>1$ の関数空間は別に定義する必要がある。
+本資料は雑音付きヘルダー版LiP-UCBや高階近似モデルを新たに提案しない。

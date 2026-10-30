@@ -1,0 +1,245 @@
+\appendix
+
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+
+\section{既存手法の詳細}
+\label{app:existing_methods}
+
+\subsection{表~\ref{tab:regret_comparison_combined}の比較の前提}
+\label{app:table_assumptions}
+
+表~\ref{tab:regret_comparison_combined}は、関連研究と本研究のリグレット上界・下界を問題設定ごとに並べる。各欄を読む際の前提は次のとおりである。
+
+\citet{gokcesu2024ps_aaai}の上界では、$\alpha$ はH\"older正則性指数を表し、$0<\alpha\le1$ である。
+同論文に帰属させた $d>1$ のノイズあり率は、同論文の定理6におけるノイズなし指数 $\alpha/d$ に定理7を適用して得られるものであり、独立した多次元ノイズあり定理として明記されたものではない。
+同論文のノイズあり上界は、i.i.d.\ Gaussianノイズ下での反復平均を仮定した期待リグレット上界であり、その証明に関する本稿の指摘は付録~\ref{app:comparison_repeated_sampling_ps}に述べる。
+
+$d'$ 列の距離バンディット上界\citep{bubeck2011xarmed,kleinberg2019metric}と、\citet{pmlr-v130-singh21a}の下界は、期待リグレットに関するものである。
+本研究のノイズあり上界は少なくとも $1-\delta$ の確率で成立し、$\delta=T^{-2}$ とした期待リグレット版（系~\ref{cor:fixed_positive_noise_rate}）も同じ次数をもつ。
+本研究のノイズありの欄には、正のノイズを固定した場合における $T$ への主要な依存性を示した。一般の高確率上界には、これに加えて幾何項 $O_d(LT^{(d-1)/d})$ が含まれる。
+
+ノイズなしの本研究の上下界は $0<L\le T^{1/d}/\sqrt d$ の範囲で比較する。
+下界は、\citet[ICML版命題~6]{malherbe2017}の証明と同種の局所的なピークの中心を一様に選び、値域 $[0,1]$ に合わせて累積リグレットについて導いた命題~\ref{v3:cor-minimax}である。
+固定した $d,L$ に対して、この条件は十分大きい $T$ で成立する。
+\citet{gokcesu2022minimax}に帰属させた $d>1$ のノイズなし上界と下界は、同論文が平均リグレット $r_T=R_T/T$ について示した $O(L\sqrt d\,T^{-1/d})$ と $\Omega(L\sqrt d\,T^{-1/d})$ をそれぞれ $T$ 倍した累積形である。
+上界は、PS型の包絡線を構成せず所定の規則でクエリ点を生成する非適応的な手法に対するものであり、本研究の定理~\ref{thm:regret_bound_d_geometric}は、適応的なPS方策が同じオーダーを達成することを示す。
+下界について同論文は実数値のLipschitz関数を最小化し、与えられた $T$ 個のクエリ点に対して最適点を最も遠い位置に置く被覆半径の議論で、固定した $L$ に対する漸近的なオーダーを与える。
+乱択方策の期待値、値域制約から生じる $\min\{T,\cdot\}$ の飽和、および定数は同論文では扱われないので、これらを明示した命題~\ref{v3:cor-minimax}と並記した。
+両者の $d$ への依存性 $\sqrt d$ は一致し、命題~\ref{v3:cor-minimax}では上界との比が $d$ に依存しない定数で抑えられる。
+ノイズあり下界は\citet[定理~9]{pmlr-v130-singh21a}に基づき、固定した正のノイズ水準での漸近的な形を示す。
+
+\subsection{ノイズなしPiyavskii--Shubert法}
+\label{app:noiseless_ps_method}
+
+節~\ref{sec:noiseless_ps_definition}の式\eqref{eq:ps_proxy_noiseless}--\eqref{eq:ps_proxy_argmax_noiseless}の多変量定式化は、古典的な1次元PS手法\citep{piyavskii1972absolute_extremum,shubert1972sequential}を拡張したものであり、近年の多変量解析\citep{bouttier2020ps}でも用いられている。
+各ラウンドで、PS則は既評価の $t$ 点から上側包絡線 $\hat f_t$ を構成し、その最大点を次に評価して、データ集合 $\mathcal D_t$ に加える。
+図~\ref{fig:ps_1d}に1次元の例を示す。
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[
+        width=0.4\linewidth
+    ]{figures/PS_figure_python_corrected.pdf}
+    \caption{
+    ノイズなしの1次元設定におけるPiyavskii--Shubert（PS）アルゴリズムの4回の評価と次のクエリ。
+    青線は真の目的関数\(f\)、黒線は4点\(\{(x_i,f_i)\}_{i=1}^4\)から構成したLipschitz上側包絡線\(\hat f_4(x)=\min_{1\le i\le4}\{f_i+L|x-x_i|\}\)を表す。
+    黒丸は既評価値\(f_i=f(x_i)\)、灰色の点線はそれ以前の上側包絡線、白丸は各包絡線の最大点を表す。
+    最終の白丸は次のクエリ\(x_5\in\operatorname*{arg\,max}_{x\in\mathcal X}\hat f_4(x)\)であり、横軸の\(0\)と\(1\)は探索領域\(\mathcal X=[0,1]\)の端点である。
+    }
+    \label{fig:ps_1d}
+\end{figure}
+
+\subsection{ノイズ下における反復平均Piyavskii--Shubert法}
+\label{app:comparison_repeated_sampling_ps}
+
+\subsubsection{比較の範囲}
+\label{app:repeated_sampling_scope}
+
+\citet[定理~7]{gokcesu2024ps_aaai}は、各候補点を反復観測し、その経験平均をノイズなし関数値としてPiyavskii--Shubert法に渡す構成について、期待累積リグレット上界を与えている。
+本付録では、同定理の期待値保証と本研究の高確率保証を対比する。
+また、経験平均を候補スコアへ直接代入したときに、推定誤差が候補集合を通じて不可逆に伝わり得ることを調べる。
+
+同論文の解析は、各経験平均に残るノイズの値域を制御し、その影響をノイズなしリグレットに加える。
+しかし、ノイズなしリグレット上界は、真の関数値から生成されたクエリ列に対する結果である。
+一方、ノイズありの手続きでは、候補点、候補スコアおよび棄却判定が経験平均に依存する。
+したがって、残留ノイズの値域を制御するだけでは、ノイズありのクエリ列がノイズなしのクエリ列に対して安定であることは示されない。
+本研究は、同定理が偽であるとは主張しない。
+本研究が指摘するのは、同定理の証明には、この安定性を示す追加議論か、この安定性を必要としないリグレット解析が必要だという点である。
+
+以下では、原手法の符号を反転し、本研究の最大化問題に合わせて記述する。
+最小化と最大化の二つの定式化は等価である。
+
+\subsubsection{期待値保証と高確率保証}
+\label{app:expected_vs_high_probability}
+
+\citet[定理~7]{gokcesu2024ps_aaai}は、ノイズなしリグレットが\(\widetilde O(T^{1-\alpha})\)（\(0\le\alpha\le1\)）であり、観測ノイズが未知の平均と分散をもつi.i.d. Gaussianである場合を扱う。
+この場合、各候補点を\(K\)回観測すると、
+\[
+\mathbb E[R_T]\le\widetilde O\bigl(T^{(1+\alpha)/(1+2\alpha)}\bigr)
+\qquad
+\bigl(K=\bigl\lceil T^{2\alpha/(1+2\alpha)}\bigr\rceil\ \text{のとき}\bigr)
+\]
+が成り立つ。
+1次元Lipschitz問題では\(\alpha=1\)なので、\(K=\lceil T^{2/3}\rceil\)かつ\(\mathbb E[R_T]=\widetilde O(T^{2/3})\)である。
+
+系~\ref{cor:fixed_positive_noise_rate}により、固定した $L,\sigma>0$ と $\delta=T^{-2}$ では、期待累積リグレットは $\widetilde O(T^{2/3})$ となる。
+
+両結果は、1次元において同じホライズン指数をもつ。
+一方、保証の形式と仮定は異なる。
+同論文は、i.i.d. Gaussianノイズの下で期待リグレットを抑える。
+本研究は、sub-Gaussianパラメータの既知の上界\(\sigma\)を用い、条件付きsub-Gaussianノイズの下でリグレットを高確率で抑える。
+この設定では、本研究の定理はより強い裾の制御を与える。
+ただし、仮定の異なる設定まで含めた無条件の優越性は主張しない。
+
+\subsubsection{経験平均の直接代入による不可逆性}
+\label{app:irreversibility_empirical_mean_ps}
+
+反復平均法は、評価点\(x_i\)における\(K\)個の観測から経験平均
+\[
+\widehat\mu_i\coloneqq\frac1K\sum_{j=1}^K Y_{i,j}
+\]
+を計算する。
+診断のため、すべての経験平均から大域包絡線
+\[
+U_{\mathrm{all}}(x)
+\coloneqq
+\min_i\{\widehat\mu_i+L|x-x_i|\}
+\]
+を定める。
+\(\widehat\mu_i\)の代わりに真値\(f(x_i)\)を用いれば、この包絡線は\(U_{\mathrm{all}}\ge f\)を満たす。
+経験平均を用いると、この被覆性は失われ得る。
+ある\(\widehat\mu_i\)が過小評価されると、その錐が\(U_{\mathrm{all}}\)を\(f\)より下へ押し下げ得るからである。
+
+\citet{gokcesu2024ps_aaai}のAlgorithm~1は、この大域包絡線を明示的には保持しない。
+代わりに、隣接する評価点\(x_l<x_r\)から、区間局所の候補とスコア
+\[
+x_c
+=
+\frac12\left(
+x_l+x_r+\frac{\widehat\mu_r-\widehat\mu_l}{L}
+\right),
+\qquad
+s_c
+=
+\frac12\left(
+\widehat\mu_l+\widehat\mu_r+L(x_r-x_l)
+\right)
+\]
+を作る。
+ノイズのないLipschitz整合的な関数値では、この候補は大域包絡線の対応する山と一致する。
+しかし、経験平均は\(|\widehat\mu_i-\widehat\mu_j|\le L|x_i-x_j|\)を満たすとは限らない。
+そのため、保存された候補\((x_c,s_c)\)は、後で全経験平均から再構成した\(U_{\mathrm{all}}\)の上にあるとは限らない。
+
+Algorithm~1の更新規則の下では、この被覆性の喪失から次の連鎖が起こり得る。
+\begin{enumerate}
+    \item 経験平均の誤差により、評価値のLipschitz整合性が失われる。
+    \item 診断用の大域包絡線\(U_{\mathrm{all}}\)が\(f\)を覆わなくなり得る。
+    \item 新しい評価が分割した区間だけに新しい候補（高々2個）が作られ、評価されなかった候補は変更されない。
+    \item スコアが、過大評価された最良経験平均を改善できない候補は、候補集合へ追加されない。
+    \item 候補集合が空になると、Algorithm~1は棄却済み区間の候補を再構築せずに終了する。
+\end{enumerate}
+
+LiP-UCBは、経験平均だけではなく、信頼上界
+\[
+\hat\mu_t(z,m)
++\gamma_t(z,m)
++Lr_m
++L\|x-z\|
+\]
+を伝播する。
+良事象\(\mathcal E_T\)上では各伝播上界が\(f\)を覆うので、上界の逐次的な最小値を取っても被覆性は保たれる。
+また、近傍セルの観測も包絡線へ入るため、LiP-UCBは同一点を再観測せずに古い過大評価を修正できる。
+
+\subsubsection{不可逆な候補棄却の可視化}
+\label{app:visualizing_irreversible_pruning}
+
+図~\ref{fig:gg_plugin_fixation_four_frames}は、この連鎖を一つの実行で示す。
+目的関数は
+\[
+f(x)
+=
+\max\{1-|x-0.3|,\ 0.85-|x-0.7|\},
+\qquad x\in[0,1]
+\]
+であり、\(L=1\)、\(x^\star=0.3\)、\(f^\star=1\)である。
+観測ノイズはi.i.d. \(\mathcal N(0,1)\)であり、\(T=10{,}000\)から\(K=\lceil T^{2/3}\rceil=465\)となる。
+
+\begin{figure*}[p]
+    \centering
+    \includegraphics[width=\textwidth]{figures/gg_faithful_mechanism_aligned_grid.pdf}
+    \caption{
+    \citet[Algorithm~1、Remarks~2および4、定理~7]{gokcesu2024ps_aaai}を報酬最大化へ読み替えた一実行（seed~0）。
+    設定は付録~\ref{app:visualizing_irreversible_pruning}のとおりである。
+    \(q\)個のクエリ地点を評価した時点で、\(n=qK\)個のノイズ付き観測を用いている。
+    青点は経験平均であり、個々の観測は省略した。
+    Algorithm~1は、対\((x,s)\)からなる候補集合\(X\)と、評価済み集合\(Y\)を保持する。
+    区間\(I=[x_\ell,x_r]\)の両端点での評価から作られた各\((x,s)\in X\)について、橙線は\(U_I(u)=\min\{\widehat\mu_\ell+L(u-x_\ell),\widehat\mu_r+L(x_r-u)\}\)（\(u\in I\)）を表す。
+    記号\(U_I\)は本図だけで用いる。
+    したがって、橙線は大域包絡線ではない。
+    Step~6で選択された対は\(X\)から除かれ、その橙線も消える。
+    Steps~7--8は二つの子区間の候補を作る。
+    対は、そのスコアが\(Y\)内の最大値を上回る場合に限り、橙線とともに\(X\)へ加えられる。
+    灰色の\(\times\)は、\(X\)へ加えられなかった候補を示す。
+    評価されなかった候補とその橙線は変更されない（Remark~2）。
+    Remark~4の任意の高速化は用いず、終了後の再標本化も加えていない。
+    \textbf{(a) \(q=2\), \(n=930\):}
+    両端点での評価から、最初の対が\(X\)へ加えられる。
+    \textbf{(b) \(q=4\), \(n=1{,}860\):}
+    \(x=0.23550\)の経験平均\(0.99995\)が真値\(0.93550\)を上回る。
+    \(X\)には3個の候補が残る。
+    \textbf{(c) \(q=6\), \(n=2{,}790\):}
+    \(X\)に残る候補は\(x=0.24510\)の1個だけであり、その橙線は\(I=[0.23550,0.36596]\)だけを覆う。
+    \textbf{(d) \(q=7\), \(n=3{,}255\):}
+    Step~6がこの最後の対を\(X\)から除く。
+    二つの子区間のいずれからも候補が\(X\)へ加えられず、\(X\)は空になる。
+    Algorithm~1はここで終了し、\(Y\)のうち最大値をもつ点\(x=0.23550\)を出力する。
+    }
+    \label{fig:gg_plugin_fixation_four_frames}
+\end{figure*}
+
+\subsubsection{LiP-UCBによる自己修正との対比}
+\label{app:lipucb_self_correction}
+
+反復平均法では、過大評価された経験平均は同じ点を再観測しない限り修正されない。
+LiP-UCBでは、過大評価された観測点の近傍で後から得た観測がLipschitz錐として伝播し、その点の上界を再観測なしに引き下げる。
+図~\ref{fig:lip_ucb_mechanism_four_frames}は、Gaussianノイズ下の2ピーク関数に対する一つの実行で、この自己修正を示す。
+
+\begin{figure*}[p]
+    \centering
+    \includegraphics[width=\textwidth]{figures/lip_ucb_mechanism_aligned_grid.pdf}
+    \caption{
+    LiP-UCBによるノイズ起因の過大評価の自己修正。
+    2ピーク関数\(f(x)=0.25+0.5\max\{1-2|x-0.28|,\;0.82-2|x-0.72|\}\)は、最適点\(x^\star=0.28\)、最適値\(f^\star=0.75\)、劣ピーク\(f(0.72)=0.66\)をもつ。
+    \(L=1\)、Gaussianノイズ\(\sigma=0.1\)、ホライズン\(T=400\)とし、真の\(L\)と\(\sigma\)をアルゴリズムに与えた。
+    黒線は真の関数、橙線は伝播された信頼上界、灰点はノイズ付き観測を表す。
+    赤点は\(t=12\)に\(x=0.701\)で得られた観測であり、真値\(0.641\)が\(0.976\)と過大評価された。
+    \textbf{(a) \(t=12\):} 赤点の近傍には既に2点の観測があるが、信頼区間はまだ広い。実際、\(x=0.701\)における全活性セル中で最小の上側候補でも、\(U_{12,z,m}(x)=\hat\mu+\gamma+Lr_m+L|x-z|\approx0.593+0.401+0.0156+0.0293=1.039>1\)となる。したがって、clip後の上界は依然として1であり、周囲の観測だけでは過大評価をまだ是正できていない。
+    \textbf{(b) \(t=44\):} 赤点を除く近傍の5観測がLipschitz連続性を通じて伝播し、同地点の上界を\(0.964\)まで低下させる。この値は過大評価された観測値\(0.976\)を下回る。\(x=0.701\)自体は再クエリされておらず、過大評価は周囲の観測だけで是正されている。
+    \textbf{(c) \(t=150\):} 観測点は二つのピークの周囲に集まり始める。
+    \textbf{(d) \(t=400\):} 赤点は上界より\(0.165\)上方に取り残されている。\(t=150\)以降、赤点の\(\pm0.03\)内には1点しか追加されない一方、\(x^\star\pm0.03\)内の観測数は22点から92点へ増加する。したがって、過大評価された点の周囲が過剰に探索され続けることはなく、観測点は真のピークの周囲へ集まっていく。
+    全クエリはアルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}のargmax則によって生成され、強制的なクエリスケジュールは用いていない。本図では、自己修正機構を明瞭に可視化するため、大きな過大評価が自然に生じる乱数シードを選択した。
+    }
+    \label{fig:lip_ucb_mechanism_four_frames}
+\end{figure*}
+
+\subsubsection{理論的な解釈と主張の限界}
+\label{app:interpretation_repeated_sampling_ps}
+
+図~\ref{fig:gg_plugin_fixation_four_frames}は、定理~7の較正\(K=465\)を用いても、単一の有限標本実現では7地点の評価後に候補集合が空になり得ることを示す。
+単一の実行から期待累積リグレット上界を反証することはできない。
+正式な反証には、三つの量を定量化し、それらを組み合わせた期待リグレット下界を示す必要がある。
+三つの量とは、この早期終了が起こる確率、出力された点のギャップ、および終了後のラウンドを累積リグレットにどう数えるかである。
+本研究は、定理~7を反証せず、そのような下界も主張しない。
+累積リグレットの数値比較は付録~\ref{par:gg-comparison}に示すが、一つの\(K\)と二つの1次元問題に限られる。
+
+両手法は、1次元で\(T^{2/3}\)指数を達成する。
+したがって、本研究は\citet{gokcesu2024ps_aaai}より良いホライズン指数を主張しない。
+両者の違いは、裾の制御と推定誤差の修正方法にある。
+LiP-UCBは、少なくとも\(1-\delta\)の確率で、包絡線の被覆性とリグレット上界を保証する。
+反復平均法が保証するのは、期待リグレットである。
+反復平均法は、経験平均を候補スコアへ直接代入し、候補集合が空になると終了する。
+LiP-UCBは、妥当な信頼上界をLipschitz連続性によって伝播する。
+そのため、近傍の観測が孤立した誤評価を修正できる。
+
+

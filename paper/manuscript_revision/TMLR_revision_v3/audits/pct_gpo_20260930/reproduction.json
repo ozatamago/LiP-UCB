@@ -1,0 +1,214 @@
+{
+  "upstream": {
+    "instances": 1,
+    "N": 21,
+    "half_phase_length": 238,
+    "training_rewards": [
+      4760
+    ],
+    "rho": [
+      0.2287679245496101
+    ],
+    "phase_records": null
+  },
+  "corrected": {
+    "instances": 21,
+    "N": 21,
+    "half_phase_length": 238,
+    "training_rewards": [
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238,
+      238
+    ],
+    "rho": [
+      0.2287679245496101,
+      0.412702480622462,
+      0.531441,
+      0.611596574146898,
+      0.6687897085665058,
+      0.7114888646332597,
+      0.7445245562604985,
+      0.7708184161683406,
+      0.7922310558687057,
+      0.81,
+      0.8249789044193593,
+      0.837775037420537,
+      0.8488318783135919,
+      0.8584806899785921,
+      0.866973814495705,
+      0.8745068060651079,
+      0.8812335261248792,
+      0.8872766749301948,
+      0.892735289207396,
+      0.8976901773189784,
+      0.9022079239673556
+    ],
+    "phase_records": [
+      {
+        "phase": 1,
+        "rho": 0.2287679245496101,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 202
+      },
+      {
+        "phase": 2,
+        "rho": 0.412702480622462,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 151
+      },
+      {
+        "phase": 3,
+        "rho": 0.531441,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 121
+      },
+      {
+        "phase": 4,
+        "rho": 0.611596574146898,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 64
+      },
+      {
+        "phase": 5,
+        "rho": 0.6687897085665058,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 73
+      },
+      {
+        "phase": 6,
+        "rho": 0.7114888646332597,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 9
+      },
+      {
+        "phase": 7,
+        "rho": 0.7445245562604985,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 17
+      },
+      {
+        "phase": 8,
+        "rho": 0.7708184161683406,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 3
+      },
+      {
+        "phase": 9,
+        "rho": 0.7922310558687057,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 41
+      },
+      {
+        "phase": 10,
+        "rho": 0.81,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 193
+      },
+      {
+        "phase": 11,
+        "rho": 0.8249789044193593,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 154
+      },
+      {
+        "phase": 12,
+        "rho": 0.837775037420537,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 217
+      },
+      {
+        "phase": 13,
+        "rho": 0.8488318783135919,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 119
+      },
+      {
+        "phase": 14,
+        "rho": 0.8584806899785921,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 144
+      },
+      {
+        "phase": 15,
+        "rho": 0.866973814495705,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 231
+      },
+      {
+        "phase": 16,
+        "rho": 0.8745068060651079,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 173
+      },
+      {
+        "phase": 17,
+        "rho": 0.8812335261248792,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 150
+      },
+      {
+        "phase": 18,
+        "rho": 0.8872766749301948,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 129
+      },
+      {
+        "phase": 19,
+        "rho": 0.892735289207396,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 133
+      },
+      {
+        "phase": 20,
+        "rho": 0.8976901773189784,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 222
+      },
+      {
+        "phase": 21,
+        "rho": 0.9022079239673556,
+        "training": 238,
+        "validation": 238,
+        "recommendation_index": 66
+      }
+    ]
+  }
+}

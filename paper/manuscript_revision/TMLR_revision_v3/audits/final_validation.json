@@ -1,0 +1,17 @@
+{
+  "pages": 55,
+  "v2_files_checked": 426,
+  "v2_changed_files": [],
+  "compiled_pdf_sha256": "008ccccbbb13813736d99ba031162f36fac81471e8ec12cb75ca8c1931c2f33c",
+  "source_sha256": "0418e3717ac951a950b9d8f456d57995dfdc0e8467dff37639750a12f4ff339a",
+  "pdf_matches_build": true,
+  "all_fonts_embedded": true,
+  "latex_errors_or_reference_or_box_warnings": [],
+  "known_package_warning": "LuaTeX-ja microtype patch compatibility warning",
+  "font_info": "Japanese italic shapes fall back to upright Japanese fonts. No missing characters.",
+  "visual_review": "EXP-01: updated figures, appendix protocol, implementation and result tables inspected on PDF pages 13,42,43,44,45,46. Previous non-target review retained.",
+  "scope": "Japanese identified reference; English and anonymous submission variants pending.",
+  "latest_revision": "EXP-01: corrected GPO(HCT) implementation and naming; 2880 validated reruns; result tables and two figures updated.",
+  "experimental_validation": "results/gpo_hct_reimplementation_20260930/history_validation.json",
+  "correction_log": "audits/audit_correction_log_20260930.md"
+}

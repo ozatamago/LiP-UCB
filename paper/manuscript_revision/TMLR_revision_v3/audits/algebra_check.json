@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "seed": 20260929,
+  "scale_parameter_trials": 30000,
+  "branches": {
+    "coarse": 9595,
+    "balanced": 8423,
+    "large_noise": 8865,
+    "zero_noise": 3117
+  },
+  "exact_dyadic_level_sums": [
+    "1/2",
+    "1/2",
+    "1/2",
+    "1/2",
+    "1/2",
+    "1/2",
+    "1/2",
+    "1/2",
+    "1/2",
+    "1/2",
+    "1/2",
+    "1/2",
+    "1/2",
+    "1/2",
+    "1/2",
+    "1/2"
+  ],
+  "lower_bound_grid_cases": 400,
+  "scope": "Algebraic checks only; not formal verification and not a regret experiment."
+}

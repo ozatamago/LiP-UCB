@@ -1,0 +1,269 @@
+\section{Noisy PS-UCB with Interval Tightening}
+\label{sec:noisy_ps_ucb_interval_tightening}
+
+This section introduces LiP-UCB, which extends PS-type envelope maximization to the setting with conditionally sub-Gaussian observation noise.
+LiP-UCB propagates confidence bounds across the input space through Lipschitz continuity and maintains globally tightened upper and lower envelopes. It queries a maximizer of the tightened upper envelope.
+Under this noise model, LiP-UCB satisfies a high-probability interpolation bound consisting of a geometric term and a statistical term.
+For fixed \(d,L,\sigma>0\), passing to expected regret makes the dependence of the statistical term on \(T\) and \(\log T\) match the known minimax lower bound for the corresponding Lipschitz class
+\citep{pmlr-v130-singh21a}.
+
+\subsection{Lipschitz Propagation Upper Confidence Bound}
+\label{sec:noisy_algorithm}
+
+Before the run, fix a finite depth \(M\ge0\), positive radii \(\{r_m\}_{m=0}^M\), and finite center sets \(\{\mathcal Z_m\}_{m=0}^M\).
+For \(z\in\mathcal Z_m\), define \(C_m(z)\triangleq\mathcal X\cap B(z,r_m)\), and require that at each scale \(m\) the family of cells \(\{C_m(z):z\in\mathcal Z_m\}\) covers \(\mathcal X\).
+The choices of \(M\), \(r_m\), and \(\mathcal Z_m\) are specified in the regret theorem below.
+Fix a target failure probability \(\delta\in(0,1)\), and define
+\begin{equation}
+\label{eq:confidence-allocation}
+S_M\triangleq\sum_{m=0}^{M}|\mathcal Z_m|,
+\qquad
+\delta_{t,m,z}\triangleq\frac{6\delta}{\pi^2t^2S_M}.
+\end{equation}
+For each predefined cell, define the visit count \(N_t(z,m)\triangleq\sum_{s=1}^t\mathbf 1\{x_s\in C_m(z)\}\). When \(N_t(z,m)\ge1\), define the sample mean and the confidence radius by \(\hat\mu_t(z,m)\triangleq N_t(z,m)^{-1}\sum_{s=1}^tY_s\mathbf 1\{x_s\in C_m(z)\}\) and \(\gamma_t(z,m)\triangleq\sigma\sqrt{2\log(2/\delta_{t,m,z})/N_t(z,m)}\).
+Let \(\mathcal A_t\triangleq\{(z,m):N_t(z,m)\ge1\}\) denote the set of active cells.
+
+\begin{algorithm}[!t]
+\caption{LiP-UCB}
+\label{alg:noisy_ps_ucb_interval_tightening}
+\begin{algorithmic}[1]
+\Require Domain \(\mathcal X=[0,1]^d\), known reward range \([0,1]\), Lipschitz constant \(L\), conditional sub-Gaussian parameter \(\sigma\), horizon \(T\ge2\), target failure probability \(\delta\), depth \(M\), and the radii \(\{r_m\}_{m=0}^M\) and center sets \(\{\mathcal Z_m\}_{m=0}^M\) that define the covering cells above
+\Ensure Query--observation history \(\{(x_t,Y_t)\}_{t=1}^T\) and final envelopes \((\underline f_T,\overline f_T)\)
+\State Initialize \(\underline f_0(x)\gets 0\) and \(\overline f_0(x)\gets 1\) for all \(x\in\mathcal X\)
+\State Initialize \(N_0(z,m)\gets0\) for all predefined cells; \(\hat\mu_t(z,m)\) and \(\gamma_t(z,m)\) are defined after the first visit
+
+\For{\(t=1,2,\dots,T\)}
+    \If{\(t=1\)}
+        \State Select any \(x_t\in\mathcal X\)
+    \Else
+        \State \(x_t\in\arg\max_{x\in\mathcal X}\overline f_{t-1}(x)\)
+    \EndIf
+
+    \State Query \(x_t\) and observe \(Y_t=f(x_t)+\eta_t\)
+    \State Update \(N_t(z,m)\) and \(\hat\mu_t(z,m)\) for all predefined cells with \(x_t\in C_m(z)\); carry over the statistics of all other cells
+    \State \(\mathcal A_t\gets\{(z,m):N_t(z,m)\ge 1\}\)
+    \State Compute \(\gamma_t(z,m)\) for all \((z,m)\in\mathcal A_t\)
+
+    \State For each \((z,m)\in\mathcal A_t\), form the propagated interval
+    \begin{align*}
+    L_{t,z,m}(x)
+    &\gets
+    \hat\mu_t(z,m)-\gamma_t(z,m)-Lr_m-L\|x-z\|,\\
+    U_{t,z,m}(x)
+    &\gets
+\hat\mu_t(z,m)+\gamma_t(z,m)+Lr_m+L\|x-z\|
+    \end{align*}
+
+    \State Aggregate the envelopes of the current round
+    \[
+    \begin{aligned}
+    \underline g_t(x)
+    &\gets
+    \max_{(z,m)\in\mathcal A_t} L_{t,z,m}(x),
+    \quad
+    \overline g_t(x)
+    &\gets
+    \min_{(z,m)\in\mathcal A_t} U_{t,z,m}(x)
+    \end{aligned}
+    \]
+
+    \State Recursively tighten the global envelopes
+    \[
+    \begin{aligned}
+    \underline f_t(x)
+    &\gets
+    \max\{0,\underline f_{t-1}(x),\underline g_t(x)\},
+    \quad
+    \overline f_t(x)
+    &\gets
+    \min\{1,\overline f_{t-1}(x),\overline g_t(x)\}    \end{aligned}
+    \]
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Multiscale family calibrated for the main theorem.}
+Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening} takes a finite family of covering cells as input.
+For the main theorem, we first choose the scale depth and the cell radii from the horizon and the problem parameters.
+
+\begin{assumption}[Scale depth]
+\label{ass:scale_depth}
+Let \(d\ge1\), \(L>0\), \(\sigma\ge0\), and \(T\ge2\), and define
+\[
+\varepsilon_T^\star
+\triangleq
+\max\left\{
+L T^{-1/d},
+\left(\frac{L^d\sigma^2}{T}\right)^{1/(d+2)}
+\right\}.
+\]
+The algorithm uses the smallest scale depth \(M\triangleq\lceil\log_2(2/\min\{1,\eps_T^\star\})\rceil\).
+For each \(m\in\{0,\dots,M\}\), define the dyadic width and the cell radius by
+\[
+\varepsilon_m\triangleq2^{-m},
+\qquad
+r_m\triangleq\frac{\varepsilon_m}{8L}.
+\]
+\end{assumption}
+
+With this choice, the retained dyadic family contains the geometric and statistical scales that the main theorem balances.
+We use the following packing number to bound the number of cells at each scale.
+
+\begin{definition}[Packing number]
+\label{def:packing_number}
+Let \((\mathcal X,\|\cdot\|)\) be a metric space, and let \(r>0\).
+Let \(\mathrm{Pack}(\mathcal X,r)\) denote the maximum cardinality of a subset \(S\subseteq\mathcal X\) such that \(\|x-y\|>r\) for all distinct \(x,y\in S\).
+\end{definition}
+
+\begin{assumption}[Multiscale cover]
+\label{ass:multiscale_cover}
+There exist constants \(C_{\mathcal Z}>0\) and \(c\in(0,1]\), neither of which depends on the scale index or the horizon, such that the following holds.
+At every retained scale, the finite center set \(\mathcal Z_m\subseteq\mathcal X\) defines the cells \(C_m(z)\triangleq\mathcal X\cap B(z,r_m)\) for \(z\in\mathcal Z_m\), and
+\begin{equation*}
+\mathcal X\subseteq\bigcup_{z\in\mathcal Z_m}C_m(z),
+\qquad
+|\mathcal Z_m|
+\le C_{\mathcal Z}\,\mathrm{Pack}(\mathcal X,c r_m).
+\end{equation*}
+\end{assumption}
+
+The covering condition guarantees that every query lies in at least one cell.
+The cardinality condition controls the number of cells updated and counted at each scale.
+For example, if the centers form a maximal \(r_m\)-separated set, then their \(r_m\)-balls cover \(\mathcal X\), and the number of centers is bounded by the packing number at radius $r_m$. For this standard construction the constants of Assumption~\ref{ass:multiscale_cover} can be taken as $c=C_{\mathcal Z}=1$ (see the remark in Appendix~\ref{app:cube_packing}).
+With \(a_T\triangleq\min\{1,\varepsilon_T^\star\}\), Assumption~\ref{ass:multiscale_cover} and Lemma~\ref{lem:cube_packing_bound} give (Appendix~\ref{app:noisy_setup})
+\[
+S_M\le C_{\mathcal Z}(M+1)\left[1+C_d^{\mathrm{pack}}\left(\frac{32L}{c\,a_T}\right)^d\right],
+\]
+where \(C_d^{\mathrm{pack}}\) depends only on \(d\). In particular, \(\log S_M=O(\log T)\) for fixed \(d\), \(L\), \(\sigma\), \(c\), and \(C_{\mathcal Z}\).
+
+\paragraph{Central idea and comparison with existing noisy PS-type methods.}
+In the noisy setting, exact function values are unavailable.
+A direct response is to estimate each queried value by evaluating the same point repeatedly.
+This pointwise strategy, however, ignores the spatial information provided by Lipschitz continuity.
+The repeated-observation method of \citet{gokcesu2024ps_aaai} repeats each query point a number of times fixed from the horizon and uses the empirical mean in place of the noiseless evaluation; it derives an expected cumulative regret bound under i.i.d.\ Gaussian noise. The estimate at a query point is computed only from the observations at that point, so updating this sample mean requires additional observations at the same point. Appendix~\ref{app:comparison_repeated_sampling_ps} discusses the difference between the expected-value guarantee of that work and the high-probability guarantee of this paper, and the stability of the sequence of candidate updates based on empirical means.
+LiP-UCB instead propagates each confidence interval spatially through Lipschitz continuity. Each noisy observation also constrains the function near the query point, and LiP-UCB aggregates these constraints across scales and tightens them over time.
+Nearby observations can therefore correct apparent optimism in a suboptimal region.
+Appendix~\ref{app:lipucb_self_correction} visualizes this spatial self-correction in a representative run.
+
+
+\paragraph{Envelopes and action selection.}
+Let \(L_{t,z,m}\), \(U_{t,z,m}\), \(\underline g_t\), \(\overline g_t\), \(\underline f_t\), and \(\overline f_t\) be as in Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening}, and define the half-width
+\[
+w_t(x)\triangleq\frac{\overline f_t(x)-\underline f_t(x)}{2}.
+\]
+The half-width \(w_t(x)\) is the uncertainty that remains at \(x\) after global interval tightening.
+LiP-UCB queries \(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\).
+It thus keeps the PS-type principle of maximizing an optimistic envelope and replaces the exact noiseless envelope with confidence bounds that are propagated through Lipschitz continuity and tightened globally.
+
+\begin{remark}[Theoretical maximization and experimental discretization]
+The regret theorem below assumes that, at each round, the algorithm selects an exact global maximizer of \(\overline f_t\) over \(\mathcal X\).
+The experiments in Section~\ref{sec:experiments} instead maximize \(\overline f_t\) over the finite grid of Appendix~\ref{app:experimental_implementation_details}.
+This grid maximization is a computational approximation to exact maximization over the continuous domain.
+Corollary~\ref{cor:finite_grid_maximization} bounds the cumulative regret of the run that maximizes over a finite grid and guarantees the same order as the continuous-domain version under the prescribed covering radius.
+Appendix~\ref{app:grid} examines the effect of this grid on the experiments.
+\end{remark}
+
+In the formal statements below, \(\mathcal E_T\) denotes the time-uniform cell-confidence event of Appendix~\ref{app:noisy_setup}:
+\[
+\begin{aligned}
+\mathcal E_T
+&\triangleq
+\left\{
+\left|\hat\mu_s(z,m)-\bar f_s(z,m)\right|
+\le\gamma_s(z,m)
+\ \text{for every }s\in[T]\text{ and }(z,m)\in\mathcal A_s
+\right\},\\
+\text{where}\quad
+\bar f_s(z,m)
+&\triangleq
+N_s(z,m)^{-1}\sum_{i\le s:\,x_i\in C_m(z)}f(x_i).
+\end{aligned}
+\]
+Lemma~\ref{lem:clean_event_probability} shows that \(\mathbb P(\mathcal E_T)\ge1-\delta\).
+On \(\mathcal E_T\), validity and clipping give \(0\le w_t(x)\le 1/2\) for every \(t\le T\) and \(x\in\mathcal X\).
+
+\subsection{Theoretical Analysis}\label{sec:noisy_regret_analysis}
+\begin{definition}[Logarithmic factor of the confidence intervals]
+\label{def:confidence_log_factor}
+\begin{equation*}
+ \Lambda_T=\log\frac{\pi^2T^2S_M}{3\delta},
+ \qquad \overline\gamma_T(n)=\sigma\sqrt{\frac{2\Lambda_T}{n}}
+ \quad(n\ge1).
+\end{equation*}
+\end{definition}
+
+\begin{theorem}[Cumulative regret upper bound for LiP-UCB]
+\label{thm:regret_bound_local_threshold_maintext}
+Let $d\ge1$, $L>0$, $\sigma\ge0$, $T\ge2$, and $\delta\in(0,1)$ satisfy Assumptions~\ref{asm:lipschitz}, \ref{ass:conditional_subgaussian_noise}, \ref{ass:scale_depth}, and~\ref{ass:multiscale_cover}.
+If Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening} is run with exact maximization, then there exists a finite constant $C_{d,c,C_{\mathcal Z}}$, depending only on $d$, $c$, and $C_{\mathcal Z}$, such that, with probability at least $1-\delta$,
+\begin{equation}
+ \boxed{
+ R_T\le C_{d,c,C_{\mathcal Z}}\left[
+ L T^{(d-1)/d}
+ +(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}
+ \right].}
+ \label{eq:lip-main}
+\end{equation}
+The constant does not depend on $L$, $\sigma$, $T$, or $\delta$.
+We call the first term $LT^{(d-1)/d}$ on the right-hand side the geometric term and the second term $(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}$ the statistical term. No logarithmic factor multiplies the geometric term; $\Lambda_T$ appears only in the statistical term.
+\end{theorem}
+The proof is given in Appendix~\ref{v3:proof-lip-main}.
+For the standard cover whose centers form a maximal separated set, $c=C_{\mathcal Z}=1$, and the constant depends only on $d$ (Appendix~\ref{app:cube_packing}). The explicit form of the constant is given in \eqref{eq:explicit-main-constant}.
+
+\begin{corollary}[Envelope maximization over a finite grid]
+\label{cor:finite_grid_maximization}
+Under the conditions of Theorem~\ref{thm:regret_bound_local_threshold_maintext}, replace the selection for $t\ge2$ by $x_t\in\argmax_{g\in\mathcal G}\ub_{t-1}(g)$.
+If the covering radius
+\begin{equation*}
+ \rho(\mathcal G)=\sup_{x\in\X}\min_{g\in\mathcal G}\norm{x-g}
+\end{equation*}
+of the finite set $\mathcal G\subset\X$ satisfies
+\begin{equation}
+ \rho(\mathcal G)\le\frac{\eps_M}{4L},\label{eq:grid_compatibility}
+\end{equation}
+then an upper bound of the same order as in Theorem~\ref{thm:regret_bound_local_threshold_maintext} holds with a constant that depends only on $d$, $c$, and $C_{\mathcal Z}$.
+More generally, the same conclusion holds for every selection rule that satisfies, for all $t\ge2$,
+\begin{equation}
+ \sup_{x\in\X}\ub_{t-1}(x)-\ub_{t-1}(x_t)\le\zeta,
+ \qquad \zeta\le\eps_M/4.
+ \label{eq:approx-rule}
+\end{equation}
+\end{corollary}
+The proof is given in Appendix~\ref{v3:proof-grid}.
+The corollary does not bound the difference in regret between independent runs of the grid version and the exact version.
+It bounds the regret $R_T$ of the run that performs approximate maximization.
+
+We next show that, at a fixed positive noise level, the upper bound of Theorem~\ref{thm:regret_bound_local_threshold_maintext} asymptotically matches the known minimax order.
+The lower bound of \citet[Theorem~9]{pmlr-v130-singh21a} to which we compare is a bound on expected cumulative regret, so we pass to an expected-regret upper bound in order to compare the minimax order for the same quantity.
+
+\begin{corollary}[Expected cumulative regret at a fixed positive noise level]
+\label{cor:fixed_positive_noise_rate}
+Under the conditions of Theorem~\ref{thm:regret_bound_local_threshold_maintext}, fix $d$, $L$, $\sigma>0$, $c$, and $C_{\mathcal Z}$ independently of $T$.
+If $\delta\in(0,1)$ is also fixed independently of $T$, then for every sufficiently large $T$, with probability at least $1-\delta$,
+\begin{equation}
+ R_T=O_{d,c,C_{\mathcal Z}}\!\left(
+ (L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right).
+ \label{eq:positive-noise}
+\end{equation}
+If instead $\delta=T^{-2}$, then for every sufficiently large $T$,
+\begin{equation}
+ \E[R_T]=O_{d,c,C_{\mathcal Z}}\!\left(
+ (L^d\sigma^2\log T)^{1/(d+2)}T^{(d+1)/(d+2)}\right).
+ \label{eq:expected-bound}
+\end{equation}
+Hence, for fixed $d$, $L$, and $\sigma>0$, the dependence of the expected cumulative regret on $T$ and $\log T$ matches the lower bound of \citet[Theorem~9]{pmlr-v130-singh21a} for the corresponding Lipschitz class.
+\end{corollary}
+The proof is given in Appendix~\ref{v3:proof-positive-noise}.
+The hidden constants in the two bounds depend only on $d$, $c$, and $C_{\mathcal Z}$, but the threshold for ``sufficiently large $T$'' also depends on the fixed $L$ and $\sigma$.
+
+\noindent\textbf{Proof outline.}
+On the good event, the upper envelope dominates the true function, is nonincreasing in time, and is $L$-Lipschitz in space.
+In terms of the post-observation error $\omega_t=\overline f_t(x_t)-f(x_t)$, the regret is bounded by a geometric term plus $2\sum_t\omega_t$ (Lemmas~\ref{v3:lem-post-reduction} and~\ref{v3:lem-post-one}).
+We bound each $\omega_t$ by the radius of a cell containing the observation point and by the post-observation confidence radius of that cell, and we sum over the visit counts.
+As a result, the regret of the original multiscale policy can be bounded at any retained scale (Proposition~\ref{v3:prop-single-scale}).
+Balancing the spatial approximation error and the statistical error over the retained scales yields Theorem~\ref{thm:regret_bound_local_threshold_maintext}.
+This choice of scale is made in the analysis only; it changes neither the depth nor the update rule of the algorithm.
+
+The condition of Corollary~\ref{cor:finite_grid_maximization} is a sufficient condition for the same order; we do not claim that it is necessary.
+The grid used in the experiments satisfies this condition with a factor-of-two margin (Remark~\ref{rem:grid_instantiation}).
+

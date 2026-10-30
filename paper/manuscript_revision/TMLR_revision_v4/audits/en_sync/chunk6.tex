@@ -1,0 +1,172 @@
+\section{Proofs for the Noisy Analysis}\label{app:noisy_proofs}
+
+\subsection{Setup and Notation}
+\label{app:noisy_setup}
+In this appendix, we give the proofs under $|\mathcal Z_m|\le C_{\mathcal Z}\Pack(\X,cr_m)$ ($m=0,\dots,M$), which generalizes the condition on the center sets in Assumption~\ref{ass:scale_depth}.
+Here $C_{\mathcal Z}>0$ and $c\in(0,1]$ are constants independent of the scale index and the horizon, and $c=C_{\mathcal Z}=1$ is the condition of that assumption.
+For a cubic grid, the grid points with spacing $h=2r_m/\sqrt d$ give a covering, and the distance $h$ between grid points is larger than $r_m/\sqrt d$, so we can take $c=1/\sqrt d$ and $C_{\mathcal Z}=1$.
+In what follows, we prove the claim of Theorem~\ref{thm:regret_bound_local_threshold_maintext}, with $C_d$ in \eqref{eq:lip-main} replaced by a constant $C_{d,c,C_{\mathcal Z}}$ that depends only on $d,c,C_{\mathcal Z}$, in the form
+\begin{equation}
+ R_T\le C_{d,c,C_{\mathcal Z}}\left(LT^{(d-1)/d}+(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right)
+ \label{eq:lip-main-general}
+\end{equation}
+The constant $C_{d,c,C_{\mathcal Z}}$ for $c=C_{\mathcal Z}=1$ is the constant $C_d$ of Theorem~\ref{thm:regret_bound_local_threshold_maintext}. The same holds for the constants of Corollaries~\ref{cor:finite_grid_maximization} and~\ref{cor:fixed_positive_noise_rate}.
+
+The cell statistics and the envelopes are as in Section~\ref{sec:noisy_algorithm}. We define the good event as the time-uniform cell confidence event for the sample means and the confidence radii in \eqref{eq:cell-statistics},
+\[
+\mathcal E_T\coloneqq\left\{\left|\hat\mu_s(z,m)-\mu_s(z,m)\right|\le\gamma_s(z,m)\ \text{for all }s\in[T]\text{ and }(z,m)\in\mathcal C_s\right\}
+\]
+Here $\mu_s(z,m)\coloneqq N_s(z,m)^{-1}\sum_{i\le s:\,x_i\in C_m(z)}f(x_i)$ is the mean of $f$ over the observation points that fell into the cell.
+Let $\mathcal E_t$ denote this event restricted to $s\le t$, and let $\mathcal E_0$ be the whole probability space; then $\mathcal E_T\subseteq\mathcal E_t$.
+
+We define the post-observation error as
+\begin{equation*}
+ \omega_t\coloneqq\ub_t(x_t)-f(x_t)\qquad(1\le t\le T)
+\end{equation*}
+This is the error measured with the envelope after incorporating $Y_t$, and it is nonnegative on $\mathcal E_T$ (Lemma~\ref{lem:validity_interval_tightening}).
+
+We denote by $\eps_T^\star\coloneqq\max\{LT^{-1/d},(L^d\sigma^2/T)^{1/(d+2)}\}$ the per-round accuracy at which the geometric error and the statistical error balance, and set $a_T\coloneqq\min\{1,\eps_T^\star\}$. Since the depth in Assumption~\ref{ass:scale_depth} is $M=\lceil\log_2(2/a_T)\rceil$, we have $a_T/4<\eps_M\le a_T/2$.
+
+\subsection{\texorpdfstring{Proof of Theorem~\ref{thm:regret_bound_local_threshold_maintext}}{Proof of Theorem 4.3}}\label{v3:proof-lip-main}
+We prove Theorem~\ref{thm:regret_bound_local_threshold_maintext} by establishing Lemmas~\ref{lem:clean_event_probability}--\ref{lem:cube_packing_bound} and Proposition~\ref{v3:prop-single-scale} below in order. The argument follows the proof sketch in Section~\ref{sec:noisy_regret_analysis}.
+
+\begin{lemma}
+\label{lem:clean_event_probability}
+Under Assumption~\ref{ass:conditional_subgaussian_noise}, for any policy and any finite family of cells fixed before the observations,
+\begin{equation*}
+ \Prob(\mathcal E_T)\ge1-\delta
+\end{equation*}
+holds.
+\end{lemma}
+\begin{proof}
+If $\sigma=0$, then Assumption~\ref{ass:conditional_subgaussian_noise} and the conditional Jensen inequality give $\eta_t=0$ almost surely, so $\hat\mu_t=\mu_t$ and the claim is trivial. In what follows, let $\sigma>0$.
+
+Fix a cell $(z,m)$, and let $I_t=\ind\{x_t\in C_m(z)\}$, $W_t=\sum_{s\le t}I_s\eta_s$, and $N_t=\sum_{s\le t}I_s$.
+Since $I_t$ is $\mathcal F_{t-1}$-measurable, Assumption~\ref{ass:conditional_subgaussian_noise} implies that, for every $\lambda\in\R$, $Q_t(\lambda)=\exp(\lambda W_t-\lambda^2\sigma^2N_t/2)$ is a nonnegative supermartingale with $Q_0=1$.
+The time of the $n$th visit, $\tau_n=\inf\{t\ge1:N_t=n\}$ ($\infty$ if it is never reached), is a stopping time, so the optional stopping theorem gives $\E[Q_{\tau_n\wedge T}(\lambda)]\le1$.
+On $\{\tau_n\le T,\ W_{\tau_n}\ge a\}$ we have $Q_{\tau_n\wedge T}(\lambda)\ge e^{\lambda a-\lambda^2\sigma^2n/2}$, so applying Markov's inequality with $\lambda=a/(n\sigma^2)$ and $a=\sigma\sqrt{2n\Lambda_n}$, and using the same argument for $-\eta_t$, we obtain
+\begin{equation}
+ \Prob\left(\tau_n\le T,\ \frac{|W_{\tau_n}|}{n}>\sigma\sqrt{\frac{2\Lambda_n}{n}}\right)\le2e^{-\Lambda_n}=\frac{6\delta}{\pi^2n^2S_M}
+ \label{eq:visit-tail}
+\end{equation}
+Here $\Lambda_n$ denotes $\Lambda_t$ with $t$ replaced by $n$.
+
+If $N_t(z,m)=n\ge1$, then $\tau_n\le t$ and there is no further visit from then up to $t$, so $\hat\mu_t(z,m)-\mu_t(z,m)=W_{\tau_n}/n$. Since $n\le t$, we have $\Lambda_n\le\Lambda_t$, so $\gamma_t(z,m)$ is at least the radius in \eqref{eq:visit-tail}.
+By a union bound over all cells and all $n\le T$ and by $\sum_{n\ge1}n^{-2}=\pi^2/6$, the bound
+\begin{equation*}
+ \Prob(\mathcal E_T^c)\le S_M\sum_{n\ge1}\frac{6\delta}{\pi^2n^2S_M}=\delta
+\end{equation*}
+follows.
+\end{proof}
+
+\begin{lemma}
+\label{lem:validity_interval_tightening}
+Under Assumption~\ref{asm:lipschitz}, for $0\le t\le T$, on $\mathcal E_t$,
+\begin{equation}
+ f(x)\le\ub_t(x)\qquad(x\in\X).
+ \label{eq:validity}
+\end{equation}
+Moreover, independently of the good event, $\ub_t\le\ub_{t-1}$ for $t\ge1$, and each $\ub_t$ is $L$-Lipschitz.
+\end{lemma}
+\begin{proof}
+Since $\mu_t(z,m)$ is the mean of function values within radius $r_m$ of $z$,
+\begin{equation*}
+ |\mu_t(z,m)-f(z)|
+ \le\frac{1}{N_t(z,m)}\sum_{s\le t:x_s\in C_m(z)}L\norm{x_s-z}
+ \le Lr_m.
+\end{equation*}
+On $\mathcal E_t$, for every $x$ and every active cell,
+\begin{align*}
+ |f(x)-\hat\mu_t(z,m)|
+ &\le |f(x)-f(z)|+|f(z)-\mu_t(z,m)|
+       +|\mu_t(z,m)-\hat\mu_t(z,m)|\\
+ &\le L\norm{x-z}+Lr_m+\gamma_t(z,m).
+\end{align*}
+Hence $f(x)\le U_{t,z,m}(x)$, and this still holds after taking the minimum over the active cells.
+Validity at $t=0$ follows from $f\le1$.
+Induction using $\mathcal E_t\subseteq\mathcal E_{t-1}$ and the update rule gives \eqref{eq:validity}.
+
+Monotonicity follows because the minimum in \eqref{eq:upper-envelope} is at most $\ub_{t-1}$.
+
+Each propagated upper bound $U_{t,z,m}$ and the constant function $1$ are $L$-Lipschitz, and the minimum of finitely many $L$-Lipschitz functions is also $L$-Lipschitz, so induction on the update rule gives the conclusion.
+\end{proof}
+
+\begin{lemma}
+\label{v3:lem-post-reduction}
+On $\mathcal E_T$, suppose that the upper envelope satisfies $f\le\ub_t$ and $\ub_t\le\ub_{t-1}$ and
+is $L$-Lipschitz. For a point sequence selected by exact maximization,
+\begin{equation*}
+ R_T\le5L\sqrt d\,T^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+Let $1\le i<j\le T$. Applying validity, the selection rule, monotonicity in time, and
+the Lipschitz property in space, in this order, gives
+\begin{align*}
+ f^\star
+ &\le\ub_{j-1}(x^\star)\\
+ &\le\ub_{j-1}(x_j)\\
+ &\le\ub_i(x_j)\\
+ &\le\ub_i(x_i)+L\norm{x_j-x_i}\\
+ &=f(x_i)+\omega_i+L\norm{x_j-x_i}.
+\end{align*}
+Therefore
+\begin{equation}
+ \Delta_i\le\omega_i+L\norm{x_j-x_i}.
+ \label{eq:post-past-gap}
+\end{equation}
+The third inequality uses the monotonicity of the envelope in time, that is, the update that takes the minimum with the past envelope.
+
+Let $\mathcal I=\{t\le T:\Delta_t>2\omega_t\}$ and $\mathcal B=[T]\setminus\mathcal I$. Since $\omega_t\ge0$,
+\begin{equation}
+ \sum_{t\in\mathcal B}\Delta_t\le2\sum_{t\in\mathcal B}\omega_t.
+ \label{eq:bad-gap}
+\end{equation}
+If $i<j$ both belong to $\mathcal I$, then \eqref{eq:post-past-gap} gives
+\begin{align*}
+ \Delta_i&\le\omega_i+L\norm{x_j-x_i}
+             <\Delta_i/2+L\norm{x_j-x_i},\\
+ \Delta_i&\le2L\norm{x_j-x_i},\\
+ \Delta_j&\le\Delta_i+L\norm{x_j-x_i}\le3L\norm{x_j-x_i}.
+\end{align*}
+Hence
+\begin{equation*}
+ \Delta_i+\Delta_j\le5L\norm{x_i-x_j}
+ \qquad(i,j\in\mathcal I,\ i\ne j).
+\end{equation*}
+By \eqref{eq:gap-cap}, $\Delta_t\le L\sqrt d$, so applying Lemma~\ref{v3:lem-gap-packing} on $\mathcal I$ with $a_t=\Delta_t,K=5$ gives
+\begin{equation*}
+ \sum_{t\in\mathcal I}\Delta_t
+ \le5L\sqrt d\,|\mathcal I|^{(d-1)/d}
+ \le5L\sqrt d\,T^{(d-1)/d}.
+\end{equation*}
+Adding \eqref{eq:bad-gap} to this gives the claim.
+\end{proof}
+
+\begin{lemma}
+\label{v3:lem-post-one}
+Under the conditions of Lemma~\ref{v3:lem-post-reduction}, if $d=1$, then
+\begin{equation*}
+ R_T\le2L+2\sum_{t=1}^{T}\omega_t.
+\end{equation*}
+Hence, setting $b_d=2$ ($d=1$) and $b_d=5\sqrt d$ ($d\ge2$), in every dimension
+\begin{equation*}
+ R_T\le b_d L T^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+By \eqref{eq:post-past-gap} and $\Delta_j\le\Delta_i+L|x_j-x_i|$, which follows from the $L$-Lipschitz property of $\Delta$ (Section~\ref{sec:problem_setting}), for $i<j$,
+\begin{equation}
+ \Delta_i+\Delta_j\le2\omega_i+3L|x_i-x_j|.
+ \label{eq:post-pair-one}
+\end{equation}
+As in the proof of Theorem~\ref{thm:regret_bound_d_geometric}, we arrange the $T$ evaluation points and $x^\star$, added for the analysis, in coordinate order and sum over adjacent pairs.
+For two adjacent evaluation points we use \eqref{eq:post-pair-one}. If one of the two is $x^\star$, then by \eqref{eq:gap-cap} the gap of the other is at most $L$ times the distance, and no error term appears.
+Each evaluation point belongs to at most two adjacent pairs, and $2\omega_t$ is counted only when it is the earlier-evaluated point of its pair, so the error terms sum to at most $4\sum_t\omega_t$.
+Therefore, the bound in the proof of Theorem~\ref{thm:regret_bound_d_geometric} becomes
+\begin{equation*}
+ 2R_T\le4L+4\sum_{t=1}^{T}\omega_t
+\end{equation*}
+and dividing both sides by 2 gives the claim.
+\end{proof}
+

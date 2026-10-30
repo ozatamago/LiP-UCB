@@ -1,0 +1,365 @@
+\section{Proofs for the Noiseless Analysis}\label{app:noiseless_proofs}
+\subsection{Two-Point Gap Bounds}\label{app:proof_inst_regret_2L_d}
+\begin{lemma}[Basic properties of the gap]
+\label{lem:gap-basic}
+Under Assumption~\ref{asm:lipschitz}, the gap function $\Delta(x)=f^\star-f(x)$ is $L$-Lipschitz, and for any $x,y\in\X$
+\begin{align}
+ |\Delta(x)-\Delta(y)|&=|f(y)-f(x)|\le L\|x-y\|,\notag\\
+ 0\le\Delta(x)&\le\min\{1,L\|x-x^\star\|\}\le\min\{1,L\sqrt d\}.\label{eq:gap-cap}
+\end{align}
+Hence $R_T\le T\min\{1,L\sqrt d\}$ for any policy.
+\end{lemma}
+\begin{proof}
+The first relation follows from $\Delta(x)-\Delta(y)=f(y)-f(x)$ and Assumption~\ref{asm:lipschitz}.
+The inequality $\Delta(x)\ge0$ follows from the maximality of $f^\star$.
+Since $f(\X)\subseteq[0,1]$, we have $\Delta(x)\le1$; since $\Delta(x^\star)=0$, the first relation gives $\Delta(x)\le L\|x-x^\star\|\le L\sqrt d$. The last inequality holds because the diameter of $[0,1]^d$ is $\sqrt d$.
+Substituting into $R_T=\sum_{t=1}^T\Delta_t$ gives the last claim.
+\end{proof}
+
+\phantomsection\label{v3:proof-ps-pair}
+\begin{lemma}[Two-point gap bounds and the nearest-neighbor bound]
+\label{lem:inst_regret_2L_d}
+Under the conditions of Theorem~\ref{thm:regret_bound_d_geometric}, for any $1\le i<j\le T$,
+\begin{equation*}
+ \Delta_i\le L\norm{x_j-x_i},\qquad
+ \Delta_j\le2L\norm{x_j-x_i},\qquad
+ \Delta_i+\Delta_j\le3L\norm{x_j-x_i}.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+Fix any $1\le i<j\le T$. Immediately before $x_j$ is selected, the $i$th evaluation is already part of the envelope. By the optimism of \eqref{eq:ps_proxy_noiseless} and the selection rule,
+\begin{align*}
+ f^\star=f(x^\star)
+ &\le\hat f_{j-1}(x^\star)\\
+ &\le\max_{x\in\X}\hat f_{j-1}(x)
+   =\hat f_{j-1}(x_j)\\
+ &=\min_{1\le k<j}\{f(x_k)+L\norm{x_j-x_k}\}\\
+ &\le f(x_i)+L\norm{x_j-x_i}.
+\end{align*}
+Subtracting $f(x_i)$ from both ends gives $\Delta_i\le L\norm{x_j-x_i}$.
+Next, using the difference of the same function at two points,
+\begin{align*}
+ \Delta_j
+ &=f^\star-f(x_j)\\
+ &=f^\star-f(x_i)+f(x_i)-f(x_j)\\
+ &\le\Delta_i+|f(x_i)-f(x_j)|\\
+ &\le\Delta_i+L\norm{x_j-x_i}\\
+ &\le2L\norm{x_j-x_i}.
+\end{align*}
+Furthermore,
+\begin{align*}
+ \Delta_i+\Delta_j
+ &\le2\Delta_i+L\norm{x_j-x_i}\\
+ &\le3L\norm{x_j-x_i}.
+\end{align*}
+Both sides of this last inequality are symmetric in the two points, so it can be used regardless of the order of the two times.
+Taking $j=t+1$ and choosing $i\le t$ as the nearest neighbor gives $\Delta_{t+1}\le2L d_t(x_{t+1})$ for the nearest-neighbor distance to the query points up to round $t$, $d_t(x)\coloneqq\min_{i\in[t]}\norm{x-x_i}$.
+The indexed symbol $d_t(\cdot)$ always denotes this nearest-neighbor distance and is unrelated to the input dimension $d$.
+\end{proof}
+
+\noindent\textbf{Repeated points.}
+If $x_i=x_j$ for some $i\ne j$, then $0\le\Delta_i+\Delta_j\le0$, so both gaps are zero.
+Hence no repeated point has a positive gap. In the sums below, repeated points with zero gap may be kept.
+
+\subsection{Packing Bound for Rounds with a Large Nearest-Neighbor Distance}\label{app:proof_packing_dt_r_far}
+\begin{lemma}[Packing bound for rounds with a large nearest-neighbor distance]
+\label{lem:packing_dt_r_far}
+For any point sequence $x_1,\ldots,x_T\in[0,1]^d$, define
+\begin{equation*}
+ N_r(T)=\#\{t\in\{1,\ldots,T-1\}:d_t(x_{t+1})\ge r\}.
+\end{equation*}
+Then, for every $r>0$,
+\begin{equation*}
+ N_r(T)\le\frac{(1+r)^d}{v_d(r/2)^d}.
+\end{equation*}
+Here $v_d\coloneqq\pi^{d/2}/\Gamma(d/2+1)$ is the volume of the unit Euclidean ball in $d$ dimensions, and $\Gamma$ is the gamma function.
+\end{lemma}
+\begin{proof}
+Let $t_1<\cdots<t_n$ be the rounds in question, and let $z_k=x_{t_k+1}$.
+If $a<b$, then $t_a+1\le t_b$, so $z_a$ is among the points observed up to round $t_b$, and
+\begin{equation*}
+ \norm{z_b-z_a}\ge d_{t_b}(x_{t_b+1})\ge r.
+\end{equation*}
+If two open balls of radius $r/2$ intersected, the triangle inequality would make the distance between their centers less than $r$, a contradiction.
+The open balls are therefore pairwise disjoint.
+All balls lie in $[-r/2,1+r/2]^d$, so additivity of volume gives
+\begin{equation*}
+ n v_d(r/2)^d\le(1+r)^d.
+\end{equation*}
+Substituting $n=N_r(T)$ proves the claim.
+\end{proof}
+
+\subsection{Power Sums of the Gaps and the Cumulative Regret}\label{app:proof_geom_sum_dt_layercake_short}
+\phantomsection\label{v3:proof-gap-packing}
+\begin{lemma}[Gap-sum bound by packing regions of different radii]
+\label{v3:lem-gap-packing}
+Consider $x_1,\ldots,x_n\in[0,1]^d$ and nonnegative numbers $a_1,\ldots,a_n$.
+Suppose that, for $K\ge1$ and $L>0$,
+\begin{equation*}
+ a_i\le L\sqrt d,\qquad
+ a_i+a_j\le KL\norm{x_i-x_j}\quad(i\ne j).
+\end{equation*}
+Then
+\begin{align}
+ \sum_{i=1}^{n}a_i^d&\le(KL\sqrt d)^d,\label{eq:packing-moment}\\
+ \sum_{i=1}^{n}a_i&\le KL\sqrt d\,n^{(d-1)/d}.
+ \notag
+\end{align}
+For $n=0$, both sums are taken to be $0$. We reuse this lemma in the noisy analysis (Appendix~\ref{app:noisy_proofs}).
+\end{lemma}
+\begin{proof}
+Indices with $a_i=0$ do not affect the sums, so we first consider only the indices with $a_i>0$.
+For each such index, set
+\begin{equation*}
+ \rho_i=\frac{a_i}{KL\sqrt d},\qquad
+ Q_i=\prod_{k=1}^{d}(x_{i,k}-\rho_i,x_{i,k}+\rho_i).
+\end{equation*}
+The hypothesis $a_i\le L\sqrt d$ and $K\ge1$ give $0<\rho_i\le1$.
+
+\step{The cubes are pairwise disjoint.}
+By the hypothesis and the comparison of norms,
+\begin{align*}
+ \rho_i+\rho_j
+ &=\frac{a_i+a_j}{KL\sqrt d}\\
+ &\le\frac{\norm{x_i-x_j}}{\sqrt d}\\
+ &\le\|x_i-x_j\|_\infty.
+\end{align*}
+Here $\|v\|_\infty=\max_{1\le k\le d}|v_k|$ is the maximum norm, and the last inequality is the square root of $\norm{v}^2=\sum_k v_k^2\le d\max_k|v_k|^2$.
+In the coordinate $k$ that attains the largest coordinate difference, $|x_{i,k}-x_{j,k}|\ge\rho_i+\rho_j$, so the two open intervals in that coordinate do not intersect. Hence $Q_i\cap Q_j=\varnothing$.
+
+\step{Enough volume remains near the boundary.}
+For any $x\in[0,1]$ and $0<\rho\le1$,
+\begin{equation*}
+ \operatorname{length}((x-\rho,x+\rho)\cap[0,1])
+ =\min\{x,\rho\}+\min\{1-x,\rho\}\ge\rho.
+\end{equation*}
+Indeed, if $x\ge\rho$ or $1-x\ge\rho$, then one of the two terms alone is at least $\rho$; otherwise the sum is $x+(1-x)=1\ge\rho$.
+Multiplying the lengths over the coordinates gives, for the $d$-dimensional Lebesgue volume $\Vol$,
+\begin{equation*}
+ \Vol(Q_i\cap\X)\ge\rho_i^d.
+\end{equation*}
+Summing the volumes of the pairwise disjoint sets,
+\begin{align*}
+ \sum_{i:a_i>0}\left(\frac{a_i}{KL\sqrt d}\right)^d
+ &=\sum_{i:a_i>0}\rho_i^d\\
+ &\le\sum_{i:a_i>0}\Vol(Q_i\cap\X)\\
+ &\le\Vol(\X)=1.
+\end{align*}
+This inequality is \eqref{eq:packing-moment}.
+
+\step{Conversion to the ordinary sum.}
+For $d>1$, H\"older's inequality with the conjugate exponents $d$ and $d/(d-1)$ gives
+\begin{align*}
+ \sum_{i=1}^{n}a_i
+ &\le\left(\sum_{i=1}^{n}a_i^d\right)^{1/d}
+      \left(\sum_{i=1}^{n}1^{d/(d-1)}\right)^{(d-1)/d}\\
+ &\le KL\sqrt d\,n^{(d-1)/d}.
+\end{align*}
+For $d=1$, the sum of $d$th powers is the ordinary sum itself.
+The case $n=0$ follows from the convention for empty sums.
+\end{proof}
+
+\phantomsection\label{v3:proof-ps-main}
+\begin{proof}[Proof of Theorem~\ref{thm:regret_bound_d_geometric}]
+By \eqref{eq:gap-cap} and Lemma~\ref{lem:inst_regret_2L_d}, the choice $a_t=\Delta_t$ and $K=3$ satisfies the hypothesis of Lemma~\ref{v3:lem-gap-packing}.
+Hence
+\begin{equation*}
+ \sum_{t=1}^{T}\Delta_t^d\le(3L\sqrt d)^d,
+ \qquad R_T\le3L\sqrt d\,T^{(d-1)/d}.
+\end{equation*}
+This inequality gives the conclusion for $d\ge2$. To improve the constant for $d=1$, we use a separate argument based on the coordinate order.
+
+\step{Adding the maximizer in the analysis while keeping an arbitrary initial point.}
+Arrange the $T$ evaluation points together with one copy of $x^\star$, added for the analysis only, as $T+1$ points
+\begin{equation*}
+ z_1\le\cdots\le z_{T+1},\qquad a_k=\Delta(z_k).
+\end{equation*}
+Repeated points are kept. The added point has gap zero, so $\sum_{k=1}^{T+1}a_k=R_T$.
+The point $x^\star$ is not evaluated, and the policy need not know its location.
+
+If an adjacent pair consists of two actual evaluation points, then Lemma~\ref{lem:inst_regret_2L_d} gives $a_k+a_{k+1}\le3L(z_{k+1}-z_k)$.
+If one of the two is the added maximizer, then the gap of the other is at most $L|z_k-z_{k+1}|$, so the same inequality holds.
+Therefore
+\begin{align*}
+ 2R_T-a_1-a_{T+1}
+ &=\sum_{k=1}^{T}(a_k+a_{k+1})\\
+ &\le3L\sum_{k=1}^{T}(z_{k+1}-z_k)\\
+ &=3L(z_{T+1}-z_1).
+\end{align*}
+Since $z_1\le x^\star\le z_{T+1}$,
+\begin{align*}
+ a_1+a_{T+1}
+ &\le L(x^\star-z_1)+L(z_{T+1}-x^\star)\\
+ &=L(z_{T+1}-z_1).
+\end{align*}
+Hence
+\begin{equation*}
+ 2R_T\le4L(z_{T+1}-z_1)\le4L,
+ \qquad R_T\le2L.
+\end{equation*}
+This argument also applies to $T=1$; more directly, $R_1\le L$.
+All inequalities hold for a single fixed function and a single realized sequence of evaluation points.
+\end{proof}
+
+\begin{proposition}[Nearest-neighbor distance sum of an arbitrary point sequence]
+\label{lem:geom_sum_dt_layercake}
+There exists a constant $C_d^{\mathrm{geom}}$ depending only on $d$ such that, for any $x_1,\ldots,x_T\in[0,1]^d$ and $T\ge2$,
+\begin{equation*}
+ \sum_{t=1}^{T-1}d_t(x_{t+1})\le C_d^{\mathrm{geom}}
+ \begin{cases}
+ 1+\log(T-1),&d=1,\\
+ (T-1)^{(d-1)/d},&d\ge2.
+ \end{cases}
+\end{equation*}
+This result is an auxiliary bound; the main proof of Theorem~\ref{thm:regret_bound_d_geometric} does not use it.
+\end{proposition}
+\begin{proof}
+Let $C'_d=2^{2d}/v_d$. By the integral representation of a nonnegative quantity,
+\begin{align*}
+ \sum_{t=1}^{T-1}d_t(x_{t+1})
+ &=\sum_{t=1}^{T-1}\int_0^{\sqrt d}\ind\{d_t(x_{t+1})\ge r\}\,dr\\
+ &=\int_0^{\sqrt d}N_r(T)\,dr.
+\end{align*}
+Lemma~\ref{lem:packing_dt_r_far} and the trivial count give
+\begin{equation*}
+ N_r(T)\le T-1,\qquad
+ N_r(T)\le C'_d r^{-d}\ (0<r\le1),\qquad
+ N_r(T)\le C'_d\ (r\ge1).
+\end{equation*}
+Setting $r_0=\min\{1,(C'_d/(T-1))^{1/d}\}$,
+\begin{equation}
+ \int_0^{\sqrt d}N_r(T)\,dr
+ \le(T-1)r_0+C'_d\int_{r_0}^{1}r^{-d}\,dr+C'_d(\sqrt d-1).
+ \label{eq:distance-integral}
+\end{equation}
+If $r_0=1$, then $T-1\le C'_d$, and the right-hand side is bounded by a constant depending only on $d$.
+If $r_0<1$, then for $d=1$ we have $(T-1)r_0=C'_1$ and $\int_{r_0}^1r^{-1}dr=\log((T-1)/C'_1)$.
+For $d>1$,
+\begin{align*}
+ (T-1)r_0&=(C'_d)^{1/d}(T-1)^{(d-1)/d},\\
+ \int_{r_0}^{1}r^{-d}dr
+ &=\frac{r_0^{1-d}-1}{d-1}
+ \le\frac{(C'_d/(T-1))^{(1-d)/d}}{d-1}.
+\end{align*}
+Substituting into \eqref{eq:distance-integral} proves the claim.
+\end{proof}
+For an arbitrary point sequence that adds the midpoints of a dyadic grid from coarse to fine, the nearest-neighbor distance sum at each resolution equals $1/2$.
+Hence the logarithm that remains in the distance sum itself is consistent with the regret of PS being bounded.
+
+\subsection{Derivation from an Existing Lower Bound and a Direct Construction with Randomization}
+\phantomsection\label{v3:proof-literature-lower}
+\paragraph{Derivation from an existing simple-regret lower bound.}
+For the same fixed function and the same run, let $s_T^{\mathrm{best}}=f^\star-\max_{t\le T}f(x_t)=\min_{t\le T}\Delta_t$ denote the simple regret of the best observed point. Then
+\begin{equation}
+ R_T=\sum_{t=1}^{T}\Delta_t\ge T\min_{t\le T}\Delta_t
+ =T s_T^{\mathrm{best}}.
+ \label{eq:lower-transfer}
+\end{equation}
+Hence, for the same function class and policy class,
+\begin{align}
+ \inf_{\mathcal A}\sup_f\E[R_T(\mathcal A,f)]
+ &\ge\inf_{\mathcal A}\sup_f T\E[s_T^{\mathrm{best}}(\mathcal A,f)]\notag\\
+ &=T\inf_{\mathcal A}\sup_f\E[s_T^{\mathrm{best}}(\mathcal A,f)].
+ \label{eq:minimax-transfer}
+\end{align}
+This inequality does not choose a different worst-case function at each time and add the results.
+
+Below, $\operatorname{Lip}(k)$ denotes the family of real-valued functions with Lipschitz constant at most $k$, and $\operatorname{rad}(\X)$ denotes the radius of the inscribed ball of the domain $\X$. The lower bound of \citet[Proposition~6, ICML version]{malherbe2017} reads
+\begin{equation}
+ \inf_{\mathcal A}\sup_{f\in\operatorname{Lip}(k)}
+ \E[s_T^{\mathrm{best}}]
+ \ge\frac{\operatorname{rad}(\X)}{8\sqrt d}\,kT^{-1/d}.
+ \label{eq:mv-bound}
+\end{equation}
+The original class $\operatorname{Lip}(k)$ admits real-valued functions, so the range constraint has to be checked separately.
+The proof of that lower bound (Proposition~5 in arXiv version~3) \citep{malherbe2017appendix} adapts the construction of \citet{bull2011ego} and uses the function
+\begin{equation*}
+ g(x)=\left(\frac{kD}{2}-k\norm{x-c}\right)_+,
+ \qquad
+ D=\frac{2\operatorname{rad}(\X)}{\sqrt d\,\lceil(2T)^{1/d}\rceil}.
+\end{equation*}
+Here $(u)_+=\max\{u,0\}$ denotes the positive part. For $\X=[0,1]^d$, $\operatorname{rad}(\X)=1/2$.
+With $k=\min\{L,1\}$, we have $0\le g\le kD/2\le1$, and $g$ is $k$-Lipschitz, so $g\in\F$.
+The same lower-bound construction therefore applies in our setting with the restricted range.
+
+The policies in the original proposition choose the next point from a distribution that depends on the history, so they include randomization.
+A policy that knows a fixed finite budget also belongs to this policy class, because its later choices can be defined arbitrarily to extend it to an infinite sequence.
+Substituting \eqref{eq:mv-bound} into \eqref{eq:minimax-transfer} gives
+\begin{equation*}
+ V_T(L)\ge\frac{\min\{L,1\}}{16\sqrt d}\,T^{(d-1)/d}.
+\end{equation*}
+This bound is a direct consequence of the existing simple-regret lower bound, but its dependence on $d$ is $1/\sqrt d$. Next, we prove Proposition~\ref{v3:cor-minimax}. It hides the center of a local peak by drawing it uniformly, makes the treatment of the range and of the randomization explicit, and bounds the dependence on $L$ uniformly and the dependence on $d$ by $\sqrt d$.
+
+\begin{proof}[Proof of Proposition~\ref{v3:cor-minimax}]
+Let $\rho=(2TV_d)^{-1/d}$ and $a=\min\{1,L\rho\}$, and for each $z\in\X$ define
+\begin{equation*}
+ f_z(x)=\pos{a-L\norm{x-z}}.
+\end{equation*}
+Let $B(x,\rho)$ denote the open ball of center $x$ and radius $\rho$.
+
+\step{Membership in the function class.}
+The distance function is 1-Lipschitz, and so is the positive-part map, so
+\begin{equation*}
+ |f_z(x)-f_z(y)|\le L\big|\norm{x-z}-\norm{y-z}\big|
+ \le L\norm{x-y}.
+\end{equation*}
+Moreover, $0\le f_z\le a\le1$ and $f_z(z)=a=\max_{x\in\X}f_z(x)$, so $f_z\in\F$.
+The positive region $\{x:f_z(x)>0\}$ is an open ball of radius $a/L\le\rho$, so it lies in $B(z,\rho)$.
+
+\step{Histories coincide once the randomization is fixed.}
+Take any adaptive randomized policy and fix all of its internal randomness to $u$.
+Let $x_1^0(u),\ldots,x_T^0(u)$ denote the deterministic sequence of evaluation points that results when every observation equals $0$, and let $E(u)=\bigcup_{t\le T}B(x_t^0(u),\rho)$.
+
+Fix a $z\notin E(u)$.
+The first point is chosen before any observation, so under the actual $f_z$ it is still $x_1^0(u)$, and $\norm{x_1^0(u)-z}\ge\rho\ge a/L$ makes the observation $0$.
+If the history up to round $t-1$ coincides with the all-zero history, then the choice at round $t$ is again $x_t^0(u)$, and the observation is again $0$.
+By induction, the histories coincide over all $T$ rounds, and $R_T(\mathcal A,f_z;u)=Ta$.
+
+\step{Distribution of the center and the volume bound.}
+Draw the center $z$ uniformly from $\X$, independently of the randomness of the policy.
+For each $u$, the volume of the exceptional set satisfies
+\begin{equation*}
+ \Vol(E(u)\cap\X)\le\sum_{t=1}^{T}\Vol(B(x_t^0(u),\rho))=TV_d\rho^d=\frac12,
+\end{equation*}
+so $\Pr(z\notin E(u))\ge1/2$ and $\E_z[R_T(\mathcal A,f_z;u)]\ge Ta/2$.
+Taking the expectation over the internal randomness,
+\begin{equation*}
+ \sup_{f\in\F}\E_{\mathcal A}[R_T]
+ \ge\E_z\E_{\mathcal A}[R_T(\mathcal A,f_z)]
+ \ge\frac T2\min\{1,L\rho\}
+ =\frac12\min\bigl\{T,(2V_d)^{-1/d}LT^{(d-1)/d}\bigr\}.
+\end{equation*}
+This bound holds for every policy, which gives the lower bound in \eqref{eq:direct-lower}.
+The distribution of the center depends on the budget but neither on the realized randomness nor on the intermediate evaluation points.
+
+\step{Bound on the volume constant.}
+For $x>0$, $\Gamma(x+1)=\int_0^\infty t^xe^{-t}\,dt\ge x^x\int_x^\infty e^{-t}\,dt=(x/e)^x$, so
+$\Gamma(d/2+1)^{1/d}\ge\sqrt{d/(2e)}$, and therefore
+\begin{equation*}
+ (2V_d)^{-1/d}=2^{-1/d}\,\frac{\Gamma(d/2+1)^{1/d}}{\sqrt\pi}
+ \ge\frac12\sqrt{\frac{d}{2\pi e}}
+ =\frac{\sqrt d}{2\sqrt{2\pi e}}.
+\end{equation*}
+For $0<c\le1$ we have $\min\{T,cX\}\ge c\min\{T,X\}$, so the lower bound in \eqref{eq:direct-lower} is at least
+$\frac{1}{4\sqrt{2\pi e}}\min\{T,\sqrt d\,LT^{(d-1)/d}\}$.
+
+\step{Upper bound and special cases.}
+The upper bound combines $R_T\le u_dLT^{(d-1)/d}$ from Theorem~\ref{thm:regret_bound_d_geometric} with $R_T\le T$, which follows from the range $[0,1]$.
+Since $u_d\le3\sqrt d$, we have $\min\{T,u_dLT^{(d-1)/d}\}\le3\min\{T,\sqrt d\,LT^{(d-1)/d}\}$, which gives \eqref{eq:literature-lower}.
+For $0<L\le T^{1/d}/\sqrt d$, both minima equal $\sqrt d\,LT^{(d-1)/d}$, and $4\sqrt{2\pi e}<17$ gives the stated bound.
+For $d=1$, $V_1=2$, so the lower bound in \eqref{eq:direct-lower} is $\min\{T/2,L/8\}$, which equals $L/8$ for $0<L\le T$. The coefficient of the upper bound is $u_1=2$, which gives \eqref{eq:minimax-order}.
+\end{proof}
+
+\noindent\textbf{A first-round lower bound in one dimension.}
+With $a=\min\{L,1\}$, $f_0(x)=ax$, and $f_1(x)=a(1-x)$,
+\begin{equation*}
+ \frac12\bigl(\E R_1(\mathcal A,f_0)+\E R_1(\mathcal A,f_1)\bigr)=a/2.
+\end{equation*}
+The later losses are nonnegative, so $V_T(L)\ge a/2$.
+In particular, for $0<L\le1$ we get $V_T(L)\ge L/2$, which improves the coefficient of \eqref{eq:direct-lower} in this range.
+
+\noindent\textbf{A sum that we do not use.}
+In general, $\sup_f\sum_t\E\Delta_t(f)\le\sum_t\sup_f\E\Delta_t(f)$.
+We therefore do not use a lower bound on the right-hand side as a lower bound on the left-hand side.
+The sum of the per-round simple-regret lower bounds of \citet[Remark~6]{pmlr-v130-singh21a} is not used in this proof.
+Inequality \eqref{eq:lower-transfer} and the argument for a single fixed function distribution suffice.

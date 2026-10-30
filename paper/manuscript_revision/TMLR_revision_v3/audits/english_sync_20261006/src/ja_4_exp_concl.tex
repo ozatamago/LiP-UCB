@@ -1,0 +1,91 @@
+\section{実験}
+\label{sec:experiments}
+
+本節では、節~\ref{sec:noiseless_ps_policy}と節~\ref{sec:noisy_ps_ucb_interval_tightening}の理論結果が数値的にどう現れるかを調べる。関心は二点である。第一に、ノイズなしPS方策の累積リグレットが、定理~\ref{thm:regret_bound_d_geometric}の述べるとおり、$d=1$ では $T$ に依存せず、$d=2$ では $T^{1/2}$ の次数の上界の下にとどまるかどうかである。第二に、ノイズありの設定で、同じ情報を信頼半径に与えた既存手法と比べて、LiP-UCBの累積リグレットが劣らないかどうかである。付録~\ref{app:experimental_implementation_details}以降に、初期点と同点処理を変えた実行、報酬範囲だけを与えた手法との比較、反復平均に基づくPS型手法との比較、構成要素の寄与、有限格子の影響、および実装の定数をまとめる。
+
+\paragraph{目的と比較手法}
+実験は次の三つの問いに答えるために行う。
+(Q1) ノイズなしのPS方策の累積リグレットは、$d=1$ で $T$ に依存しない定数 $2L$ の下に、$d=2$ で $3\sqrt2\,LT^{1/2}$ の下にとどまるか。
+(Q2) $d=2$ において、累積リグレットが $T^{1/2}$ の次数で増える関数族は実際に存在するか。すなわち、上界の $T$ の指数は下界（命題~\ref{v3:cor-minimax}）の指数と数値的にも一致するか。
+(Q3) ノイズありの設定で、信頼半径に同じsub-Gaussianパラメータ $\sigma$ を与えた手法の中で、LiP-UCBの累積リグレットは他に劣らないか。
+(Q1) と (Q2) にはノイズなしPS方策の軌跡そのものを用い、比較手法は置かない。比較の相手は定理の上界と、下界の証明に現れる関数族である。
+(Q3) には、$\sigma$ を解析上の信頼半径に与えられる四つの手法を比較手法とする。一様離散化と有限腕UCBの組合せであるGridUCB~\citep{kleinberg2004continuum,auer2007continuous}は、$\sigma$ を使わずに腕数を $K=(L^dT^{d/2})^{2/(d+2)}$ と定める粗い格子と、$\sigma$ を使って $K=(L\sqrt T/\sigma)^{2d/(d+2)}$ と定める腕数をそろえた格子の二通りを置き、腕数の選び方への感度も見る。Zooming~\citep{kleinberg2008metric,kleinberg2019metric}には距離 $\min\{1,L\|x-y\|_2\}$ とsub-Gaussianに拡張した信頼半径を、StoSOO~\citep{valko2013stoso}には原論文の信頼項を $2\sigma$ 倍したものを用いる。$\sigma$ を持たず報酬範囲 $[0,1]$ を前提とするHOO~\citep{bubeck2011xarmed}、HCT~\citep{azar2014hct}、POO~\citep{grill2015poo}、GPO(HCT)~\citep{shang2019general_parallel_optimization}は、全手法が同じ情報を持つBernoulli観測に限って付録~\ref{par:bernoulli-nine}で比較する。
+(Q3) の目的は劣らないことの確認であり、全条件で最良であることは主張しない。また、ノイズあり上界の $T$ の指数 $(d+1)/(d+2)$ は本節では直接確認しない。高確率上界は関数クラス全体に対する最悪ケースの率であり、$\sigma$ を固定した一つの問題の $T=10^4$ までの軌跡から指数を読み取ることはできないからである。
+
+\paragraph{問題と観測モデル}
+表~\ref{tab:prod-setup}の七つの合成問題を用いる。1次元の\texttt{triangle\_1d}、\texttt{sine\_1d}、\texttt{triangle\_peak08}、\texttt{sine\_peak08}と、2次元の\texttt{single\_peak\_2d\_mid}、\texttt{multi\_peak\_2d}、\texttt{ridge\_2d}である。図~\ref{fig:gaussian-comparison}に用いる四つの問題は、\texttt{triangle\_1d}が $f(x)=1-|x-0.3|$（$L=1$）、\texttt{sine\_1d}が $f(x)=0.5+0.5\sin(4\pi x)$（$L=2\pi$）、\texttt{multi\_peak\_2d}が $f(\boldsymbol x)=\max\{0,1-\min_{j}\|\boldsymbol x-\boldsymbol c_j\|_2\}$（$L=1$。中心は $\boldsymbol c_1=(0.25,0.25)$、$\boldsymbol c_2=(0.75,0.70)$、$\boldsymbol c_3=(0.40,0.85)$）、\texttt{ridge\_2d}が $f(\boldsymbol x)=0.8-|x_1-0.5|$（$L=1$。$x_2$ に依存せず、直線 $x_1=0.5$ 上で最大となる）である。他の三つの問題の定義は付録~\ref{app:experimental_implementation_details}に示す。問題の集合は、最適値 $f^\star$ が包絡線の上限 $1$ に達するか否かと、近似最適集合の大きさが異なるように選んだ。$f^\star=1$ のときは包絡線の最大値が $1$ にとどまり、選択規則は同点の点の間で選ぶことになるので、$f^\star=1$ と $f^\star<1$ の両方を含めた。ノイズなし実験では、このうち\texttt{triangle\_1d}、\texttt{sine\_1d}と三つの2次元問題を用いる。ノイズあり実験では、七つの問題に表~\ref{tab:observation_models}の五つの観測モデル（Gaussian、Rademacher、一様、Bernoulli、非対称有界零平均）を組み合わせた35通りの条件を用いる。各観測モデルには、仮定~\ref{ass:conditional_subgaussian_noise}を満たすsub-Gaussianパラメータ $\sigma$（順に $0.10,0.10,0.10,0.50,0.15$）を定め、全手法の信頼半径に同じ値を与える。LiP-UCBと比較手法のいずれにも、問題ごとに調整したパラメータはない。LiP-UCBのスケール、深さ、最大化格子は $L,\sigma,T$ から理論条件によって定まり（付録~\ref{app:implementation_methods}、表~\ref{tab:lipucb_implementation_parameters}）、比較手法の定数も原論文の解析から較正した（表~\ref{tab:baseline_implementation_parameters}）。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/fig1_three_panel.pdf}
+\caption{
+(a) ノイズなしPS（$d=1$）の $R_t/L$ と上界 $2$。\texttt{triangle\_1d}（$L=1$）と\texttt{sine\_1d}（$L=2\pi$）について、五つの初期点と二つの同点処理の組合せごとに1本の曲線を描く。
+(b) ノイズなしPS（$d=2$、\texttt{multi\_peak\_2d}、$L=1$）の $R_t/L$ と上界 $3\sqrt2\,\sqrt t$。五つの初期点と二つの同点処理の組合せごとに1本の曲線を描く。
+(c) Gaussian観測（$\sigma=0.1$）での\texttt{ridge\_2d}の累積リグレット（$T=10{,}000$、40回の平均。陰影は実行間の1標本標準偏差であり信頼区間ではない）。5手法はいずれも観測モデルの $\sigma$ を自身の解析上の信頼半径に用いる。
+(a)(b) は乱数を用いない。}
+\label{fig:gaussian-comparison}
+\end{figure}
+
+\subsection{ノイズなしPS方策の累積リグレット}\label{sec:exp-noiseless}
+
+まず (Q1) と (Q2) を調べる。乱数は用いない。定理~\ref{thm:regret_bound_d_geometric}はすべての $t$ に対する主張なので、一回の実行で各時刻 $t\le T$ の $R_t$ を記録し、$T$ ごとに別の実行は行わない。
+
+\paragraph{プロトコル}
+$d=1$ では、式\eqref{eq:ps_proxy_noiseless}--\eqref{eq:ps_proxy_argmax_noiseless}のPSを連続領域 $[0,1]$ 上で厳密に最大化する。包絡線の最大点の候補は隣り合う観測点の錐の交点と端点に限られるので、実装はこの候補だけを評価する。$T=10^5$ とする。$d=2$ では、$1001^2$ 点の粗い格子で包絡線を逐次更新し、最大値の近傍を二段階の局所格子で細分して最大点を求める（実効解像度は約 $6\times10^{-7}$）。新しい観測が包絡線を下げうる領域は観測点のまわりの半径 $(\max\hat f_t-f_t)/L$ の円に限られるので、更新はその範囲に限る。$T=10^4$ とする。いずれの次元でも、初期点を五通り、同点処理を二通り（$d=1$ では最左と最右、$d=2$ では辞書順の最小と最大）に変えて実行し、選択点が包絡線の大域最大点であることは総当たりの格子と比較して確認した（付録~\ref{app:detailed_results}）。
+(Q2) には、下界の証明に用いる関数族 $f_c(x)=(a_T-\|x-c\|)_+$ を用いる。$a_T=(2\pi T)^{-1/2}$ は、$T$ 個の半径 $a_T$ の球が $[0,1]^2$ の高々半分しか覆えないように選んだ値である。中心 $c$ は格子から外した $3\times3$ の9点とし、$T\in\{100,300,1000\}$ の各値について $R_T$ を記録する（付録~\ref{par:noiseless-ps-2d}）。
+
+\paragraph{結果}
+図~\ref{fig:gaussian-comparison}(a) に $d=1$ の $R_t/L$ を示す。\texttt{triangle\_1d}では3ラウンド目以降、\texttt{sine\_1d}では数百ラウンド以降、$R_t$ はほとんど増えず、20回の実行のすべての $t\le10^5$ で $R_t/(2L)\le0.6$ であった。PSが最大点を厳密に特定した後は同じ点を選び続けるため、リグレットが生じないからである。
+図~\ref{fig:gaussian-comparison}(b) に $d=2$ の\texttt{multi\_peak\_2d}の $R_t/L$ を示す。10回の実行のすべての $t\le10^4$ で、$R_t$ は上界 $3\sqrt2\,L\sqrt t$ の下にあり、比 $R_t/(3\sqrt2\,L\sqrt t)$ の最大値は三つの2次元問題の30回の実行を通じて $0.35$ であった。$R_t$ の両対数での傾きは $t\in[10^3,10^4]$ で $0.07$ 以下であり、$1/2$ を大きく下回る。固定した一つの問題では、PSが最大点の近傍を特定した後にリグレットの増加が止まるため、上界は過大評価になる。以上は (Q1) に肯定的に答える。
+下界の関数族では様子が異なる。九つの中心にわたる $R_T$ の中央値は $T$ とともに増え、$T\in[100,1000]$ での両対数の傾きは $0.50$ であった（付録~\ref{par:noiseless-ps-2d}）。これは下界の機構が与える $a_TT/2=\sqrt T/(2\sqrt{2\pi})$ と同じ次数である。したがって、固定した問題では観察されなかった $T^{1/2}$ の増加が、この関数族では実際に現れる。これは (Q2) に肯定的に答え、定理の上界と命題の下界が $T$ の指数において数値的にも一致することを示す。
+
+\subsection{ノイズありでの同じ \texorpdfstring{$\sigma$}{sigma} を与えた手法との比較}\label{sec:exp-noisy}
+
+次に (Q3) を調べる。
+
+\paragraph{プロトコル}
+各条件で $T=10{,}000$ とし、乱数の種 $0,\ldots,39$ による40回の実行を、手法間で同じ種を対にして行う。LiP-UCBは、$\delta=0.05$、$\varepsilon_m=2^{-m}$、$r_m=2^{-m}/(8L)$ とし、深さ $M$ には仮定~\ref{ass:scale_depth}を満たす最小の整数を、上側包絡線 $\overline f_t$ の最大化には系~\ref{cor:finite_grid_maximization}の条件を2倍の余裕で満たす各軸 $q$ 点の格子を用いる（各条件の $M,S_M,q$ は表~\ref{tab:lipucb_implementation_parameters}）。最初のクエリは領域の中心とする。HOO、HCT、POO、GPO(HCT)、StoSOOはPyXAB~\citep{li2023pyxab}に基づき、変更点は付録~\ref{app:implementation_methods}に記す。評価量は $T$ における累積リグレットの40回の実行にわたる中央値である。本文では、五つの手法の中でのLiP-UCBの中央値の順位と、累積リグレット曲線の形で比較する。中央値の比、対応のあるブートストラップ信頼区間、およびそれに基づく勝ち・負け・未決の集計は付録~\ref{app:detailed_results}に示す。
+
+\paragraph{結果}
+図~\ref{fig:gaussian-comparison}(c) に、Gaussian観測の\texttt{ridge\_2d}における累積リグレットを時間に対して示す。他の六つの問題は付録~\ref{app:detailed_results}に示す。まず曲線の形を見ると、LiP-UCBの曲線は七つの問題すべてで上に凸であり、増加率は時間とともに減少した。これに対して、StoSOOの曲線は階段状に増えた。次に最終時刻の値を比べると、\texttt{ridge\_2d}ではLiP-UCBの累積リグレットが五つの手法の中で最も小さかった。しかし、粗い格子のGridUCBとの大小関係は問題によって異なり、\texttt{sine\_peak08}と\texttt{single\_peak\_2d\_mid}ではLiP-UCBが大きかった。
+この傾向は35通りの条件全体でも同じである。五つの手法の中でのLiP-UCBの中央値の順位は、1位が9条件、2位が11条件、3位が15条件であり、4位以下はなかった。
+
+\paragraph{考察}
+これらの結果は二つの点に注意して読む必要がある。第一に、$\sigma$ を用いずに粗く選んだ格子は、滑らかな合成問題では強い比較手法である。ただし、その強さは格子の尺度が問題に合っている場合に限られる。LiP-UCBが格子の尺度を選ばずに済む利点は、付録~\ref{app:components}の多重スケールの結果に表れる。第二に、この比較は、アルゴリズムの設計の違いだけでなく、同じ $\sigma$ を与えた各手法の解析上の信頼半径の違いも反映する。例えばLiP-UCBの和集合上界（union bound）は、すべてのスケール、セル中心、訪問回数にわたる。以上を踏まえると、LiP-UCBは同じ情報を持つ既存手法に対して、全条件で上位三位以内にあり、半数以上の条件で二位以内にある。これは (Q3) に肯定的に答える。
+
+\section{結論}
+\label{sec:conclusion}
+
+本論文では、Piyavskii--Shubert（PS）型の錐状包絡線最大化を保ったまま、元の $d$ 次元入力空間で累積リグレットを解析した。ノイズなしでは、PS方策が任意の初期点と同点処理について、$d=1$ で $T$ に依存しない定数、$d\ge2$ で $T^{(d-1)/d}$ の次数の上界を満たし、一致する下界により、値域 $[0,1]$ のLipschitzクラスのミニマックス率を $d$ に依存しない定数の範囲で達成することを示した（定理~\ref{thm:regret_bound_d_geometric}、命題~\ref{v3:cor-minimax}）。ノイズありでは、信頼区間をLipschitz錐として伝播するLiP-UCBが、同一点の反復観測を要求せずに高確率上界を満たし、固定した $d,L,\sigma$ の下で $T$ と $\log T$ への依存性が既知の下界と一致することを示した（定理~\ref{thm:regret_bound_local_threshold_maintext}、系~\ref{cor:fixed_positive_noise_rate}）。有限格子上で最大化する実装にも同じ次数の保証が及ぶ（系~\ref{cor:finite_grid_maximization}）。
+
+数値実験はこれらの保証に三つの形で対応した。ノイズなしPSの累積リグレットは、1次元で上界 $2L$ の $0.6$ 倍以下にとどまり、2次元の三つの問題でも上界の $0.35$ 倍以下で頭打ちになった。一方、下界の証明に用いる関数族では、累積リグレットは $T^{1/2}$ の次数で増え、上界と下界の指数が数値的にも一致した。ノイズありの主比較では、同じ $\sigma$ を信頼半径に与えた五つの手法の中で、LiP-UCBの累積リグレット中央値は35条件のすべてで上位三位以内、20条件で二位以内にあり、同じ情報を持つ既存手法に劣らなかった。
+
+残る課題は、近似包絡線最大化を含む計算効率の改善、$L$ と $\sigma$ の適応的推定、および高次元問題への拡張である。より広くは、本研究は、Lipschitzバンディットにおける被覆・充填の幾何の役割を、実行後の探索系列を評価する複雑度尺度から、セル単位の統計量を大域的なLipschitz錐状包絡線へ変換して次の問い合わせ点を決める設計原理へと広げる。この接続は、PS型Lipschitz大域最適化と確率的連続腕バンディットを、元の入力空間の幾何を保ったまま同じ解析で扱う基点となる。
+
+\subsection*{謝辞}
+
+本研究の一部は、Y.O.がニューヨーク州立大学オールバニ校へ交換留学していた期間に行われた。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% References
+% \newpage
+\bibliography{bib}
+
+\newpage
+
+% \onecolumn
+
+% This Supplementary Material should be submitted together with the main paper.
+

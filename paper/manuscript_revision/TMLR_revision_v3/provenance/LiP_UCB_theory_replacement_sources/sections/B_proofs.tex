@@ -1,0 +1,359 @@
+\clearpage
+\section{ノイズなし解析の証明}
+\subsection{補題5の証明}
+\target{proof-ps-pair}
+\begin{proof}
+任意の $1\le i<j\le T$ を固定する。$x_j$ の選択直前には
+$i$ 回目の評価が包絡線に含まれている。式\eqref{eq:ps-optimism}と選択則から、
+\begin{align}
+ f^\star=f(x^\star)
+ &\le\widehat f_{j-1}(x^\star)\\
+ &\le\max_{x\in\X}\widehat f_{j-1}(x)
+   =\widehat f_{j-1}(x_j)\\
+ &=\min_{1\le k<j}\{f(x_k)+L\norm{x_j-x_k}\}\\
+ &\le f(x_i)+L\norm{x_j-x_i}.
+ \label{eq:ps-key-chain}
+\end{align}
+両端から $f(x_i)$ を引くと
+$\Delta_i\le L\norm{x_j-x_i}$ を得る。
+次に、同じ関数の二点間の差を用いて
+\begin{align}
+ \Delta_j
+ &=f^\star-f(x_j)\\
+ &=f^\star-f(x_i)+f(x_i)-f(x_j)\\
+ &\le\Delta_i+|f(x_i)-f(x_j)|\\
+ &\le\Delta_i+L\norm{x_j-x_i}\\
+ &\le2L\norm{x_j-x_i}.
+\end{align}
+さらに、
+\begin{align}
+ \Delta_i+\Delta_j
+ &\le2\Delta_i+L\norm{x_j-x_i}\\
+ &\le3L\norm{x_j-x_i}.
+\end{align}
+この最後の不等式は左右とも二点について対称であるから、時刻の大小を問わず使える。
+$j=t+1$ として $i\le t$ の中の最近傍を選べば、
+$\Delta_{t+1}\le2L d_t(x_{t+1})$ が従う。
+\end{proof}
+
+\noindent\textbf{重複点。}
+$i\ne j$ で $x_i=x_j$ なら $0\le\Delta_i+\Delta_j\le0$ なので、両方のギャップは0である。
+したがって正のギャップを持つ重複点は現れない。後の和では、ギャップ0の重複点を残してよい。
+
+\subsection{補題15の証明}
+\place{対応：原稿B.2。旧最近傍計数のための既存補題を維持する。}
+\begin{statement}{lem-equal-packing}{補題15}{最近傍距離が大きいラウンドの充填上界}
+任意の点列 $x_1,\ldots,x_T\in[0,1]^d$ に対して
+\begin{equation}
+ N_r(T)=\#\{t\in\{1,\ldots,T-1\}:d_t(x_{t+1})\ge r\}
+\end{equation}
+と定義する。このとき、すべての $r>0$ について
+\begin{equation}
+ N_r(T)\le\frac{(1+r)^d}{v_d(r/2)^d}.
+ \label{eq:equal-packing}
+\end{equation}
+\end{statement}
+\begin{proof}
+該当時刻を $t_1<\cdots<t_n$、$z_k=x_{t_k+1}$ とする。
+$a<b$ なら $t_a+1\le t_b$ なので $z_a$ は時刻 $t_b$ までの既観測点に含まれ、
+\begin{equation}
+ \norm{z_b-z_a}\ge d_{t_b}(x_{t_b+1})\ge r.
+\end{equation}
+半径 $r/2$ の開球が二つ交われば、三角不等式から中心間距離が $r$ 未満となり矛盾する。
+したがって開球は互いに交わらない。
+すべての球は $[-r/2,1+r/2]^d$ に含まれるから、体積の加法性より
+\begin{equation}
+ n v_d(r/2)^d\le(1+r)^d.
+\end{equation}
+$n=N_r(T)$ を代入すれば主張を得る。
+\end{proof}
+
+\subsection{補題6と定理3の証明}
+\target{proof-gap-packing}
+\begin{proof}[補題6の証明]
+$a_i=0$ の添字は和に影響しないので、まず $a_i>0$ の添字だけを考える。
+各添字に対して
+\begin{equation}
+ \rho_i=\frac{a_i}{KL\sqrt d},\qquad
+ Q_i=\prod_{k=1}^{d}(x_{i,k}-\rho_i,x_{i,k}+\rho_i)
+ \label{eq:variable-cubes}
+\end{equation}
+と置く。仮定 $a_i\le L\sqrt d$ と $K\ge1$ より $0<\rho_i\le1$ である。
+
+\step{領域が互いに交わらないこと。}
+仮定とノルムの比較から
+\begin{align}
+ \rho_i+\rho_j
+ &=\frac{a_i+a_j}{KL\sqrt d}\\
+ &\le\frac{\norm{x_i-x_j}}{\sqrt d}\\
+ &\le\|x_i-x_j\|_\infty.
+ \label{eq:variable-disjoint}
+\end{align}
+最後の不等式は
+$\norm{v}^2=\sum_k v_k^2\le d\max_k|v_k|^2$
+を平方根にしたものである。
+最大の座標差を達成する座標 $k$ では
+$|x_{i,k}-x_{j,k}|\ge\rho_i+\rho_j$ なので、
+二つの開区間はその座標方向で交わらない。よって $Q_i\cap Q_j=\varnothing$ である。
+
+\step{境界付近でも必要な体積が残ること。}
+任意の $x\in[0,1]$ と $0<\rho\le1$ について
+\begin{equation}
+ \operatorname{length}((x-\rho,x+\rho)\cap[0,1])
+ =\min\{x,\rho\}+\min\{1-x,\rho\}\ge\rho.
+\end{equation}
+実際、$x\ge\rho$ または $1-x\ge\rho$ なら一方だけで $\rho$ 以上であり、
+どちらでもなければ和は $x+(1-x)=1\ge\rho$ である。
+座標ごとの長さを掛けて
+\begin{equation}
+ \Vol(Q_i\cap\X)\ge\rho_i^d.
+\end{equation}
+互いに交わらない領域の体積を足すと
+\begin{align}
+ \sum_{i:a_i>0}\left(\frac{a_i}{KL\sqrt d}\right)^d
+ &=\sum_{i:a_i>0}\rho_i^d\\
+ &\le\sum_{i:a_i>0}\Vol(Q_i\cap\X)\\
+ &\le\Vol(\X)=1.
+\end{align}
+これが式\eqref{eq:packing-moment}である。
+
+\step{通常の和への変換。}
+$d>1$ では共役指数 $d$ と $d/(d-1)$ に対するヘルダーの不等式より
+\begin{align}
+ \sum_{i=1}^{n}a_i
+ &\le\left(\sum_{i=1}^{n}a_i^d\right)^{1/d}
+      \left(\sum_{i=1}^{n}1^{d/(d-1)}\right)^{(d-1)/d}\\
+ &\le KL\sqrt d\,n^{(d-1)/d}.
+\end{align}
+$d=1$ では $d$ 乗和自体が通常の和である。
+$n=0$ は空和の規約による。
+\end{proof}
+
+\target{proof-ps-main}
+\begin{proof}[定理3の証明]
+式\eqref{eq:gap-cap}と補題5から、$a_t=\Delta_t,K=3$ は補題6の仮定を満たす。
+したがって
+\begin{equation}
+ \sum_{t=1}^{T}\Delta_t^d\le(3L\sqrt d)^d,
+ \qquad R_T\le3L\sqrt d\,T^{(d-1)/d}.
+\end{equation}
+これは $d\ge2$ の結論を与える。$d=1$ の定数を改善するため、以下では別に座標順を用いる。
+
+\step{任意の初期点のままで最適点を解析上追加する。}
+$T$ 個の評価点と、解析用の $x^\star$ を一つ加えた $T+1$ 点を
+\begin{equation}
+ z_1\le\cdots\le z_{T+1},\qquad a_k=\Delta(z_k)
+\end{equation}
+と並べる。重複は残す。追加した点のギャップは0なので
+$\sum_{k=1}^{T+1}a_k=R_T$ である。
+$x^\star$ は追加評価しない。方策がその位置を知る必要もない。
+
+隣接対が二つの実評価点なら補題5より
+$a_k+a_{k+1}\le3L(z_{k+1}-z_k)$ である。
+一方が追加した最適点なら、他方のギャップは
+$L|z_k-z_{k+1}|$ 以下なので同じ不等式が成立する。
+したがって
+\begin{align}
+ 2R_T-a_1-a_{T+1}
+ &=\sum_{k=1}^{T}(a_k+a_{k+1})\\
+ &\le3L\sum_{k=1}^{T}(z_{k+1}-z_k)\\
+ &=3L(z_{T+1}-z_1).
+ \label{eq:one-dimensional-sum}
+\end{align}
+$z_1\le x^\star\le z_{T+1}$ だから、
+\begin{align}
+ a_1+a_{T+1}
+ &\le L(x^\star-z_1)+L(z_{T+1}-x^\star)\\
+ &=L(z_{T+1}-z_1).
+\end{align}
+よって
+\begin{equation}
+ 2R_T\le4L(z_{T+1}-z_1)\le4L,
+ \qquad R_T\le2L.
+\end{equation}
+この議論は $T=1$ にも適用できる。
+より直接には $R_1\le L$ である。
+全ての不等式は一つの固定関数と一つの実現した評価点列に対して成立する。
+\end{proof}
+
+\begin{statement}{prop-distance}{補足命題B.1}{任意の点列の最近傍距離和：旧補題6}
+任意の $x_1,\ldots,x_T\in[0,1]^d$ と $T\ge2$ について
+\begin{equation}
+ \sum_{t=1}^{T-1}d_t(x_{t+1})\le C_d^{\mathrm{geom}}
+ \begin{cases}
+ 1+\log(T-1),&d=1,\\
+ (T-1)^{(d-1)/d},&d\ge2
+ \end{cases}
+ \label{eq:legacy-distance}
+\end{equation}
+となる $d$ のみの定数が存在する。
+この結果は維持するが、新定理3の主証明には使わない。
+\end{statement}
+\begin{proof}
+$n=T-1$、$C'_d=2^{2d}/v_d$ とする。非負量の積分表示から
+\begin{align}
+ \sum_{t=1}^{T-1}d_t(x_{t+1})
+ &=\sum_{t=1}^{T-1}\int_0^{\sqrt d}\ind\{d_t(x_{t+1})\ge r\}\,dr\\
+ &=\int_0^{\sqrt d}N_r(T)\,dr.
+\end{align}
+補題15と自明な個数上界から、
+\begin{equation}
+ N_r(T)\le n,\qquad
+ N_r(T)\le C'_d r^{-d}\ (0<r\le1),\qquad
+ N_r(T)\le C'_d\ (r\ge1).
+\end{equation}
+$r_0=\min\{1,(C'_d/n)^{1/d}\}$ と置くと
+\begin{equation}
+ \int_0^{\sqrt d}N_r(T)\,dr
+ \le nr_0+C'_d\int_{r_0}^{1}r^{-d}\,dr+C'_d(\sqrt d-1).
+ \label{eq:distance-integral}
+\end{equation}
+$r_0=1$ なら $n\le C'_d$ なので、右辺は $d$ だけの定数で抑えられる。
+$r_0<1$ の場合、$d=1$ では $nr_0=C'_1$、
+$\int_{r_0}^1r^{-1}dr=\log(n/C'_1)$ である。
+$d>1$ では
+\begin{align}
+ nr_0&=(C'_d)^{1/d}n^{(d-1)/d},\\
+ \int_{r_0}^{1}r^{-d}dr
+ &=\frac{r_0^{1-d}-1}{d-1}
+ \le\frac{(C'_d/n)^{(1-d)/d}}{d-1}.
+\end{align}
+式\eqref{eq:distance-integral}へ代入して主張を得る。
+\end{proof}
+任意点列では、二進格子の中点を粗い順に追加すると、
+各解像度の最近傍距離和は $1/2$ となる。
+したがって距離和そのものに対数が残ることと、PSのリグレットが有界であることは両立する。
+
+\subsection{既存下界からの導出と乱択を含む直接構成}
+\target{proof-literature-lower}
+\begin{proof}[系3aの証明]
+同じ固定関数と同じ実行について、既観測最良点の単純リグレットを
+$s_T^{\mathrm{best}}=f^\star-\max_{t\le T}f(x_t)=\min_{t\le T}\Delta_t$ とすると、
+\begin{equation}
+ R_T=\sum_{t=1}^{T}\Delta_t\ge T\min_{t\le T}\Delta_t
+ =T s_T^{\mathrm{best}}.
+ \label{eq:lower-transfer}
+\end{equation}
+したがって、同じ関数クラスと方策クラスについて
+\begin{align}
+ \inf_{\mathcal A}\sup_f\E[R_T(\mathcal A,f)]
+ &\ge\inf_{\mathcal A}\sup_f T\E[s_T^{\mathrm{best}}(\mathcal A,f)]\\
+ &=T\inf_{\mathcal A}\sup_f\E[s_T^{\mathrm{best}}(\mathcal A,f)].
+ \label{eq:minimax-transfer}
+\end{align}
+これは時刻ごとに異なる最悪関数を選んで足す操作ではない。
+
+Malherbe--Vayatis\cite[命題6]{malherbe2017}の下界は
+\begin{equation}
+ \inf_{\mathcal A}\sup_{f\in\operatorname{Lip}(k)}
+ \E[s_T^{\mathrm{best}}]
+ \ge\frac{\operatorname{rad}(\X)}{8\sqrt d}\,kT^{-1/d}.
+ \label{eq:mv-bound}
+\end{equation}
+元の $\operatorname{Lip}(k)$ は実数値関数を許すので、値域制約は別に確認する。
+同命題の下界証明\cite{malherbe2017appendix}は、
+\begin{equation}
+ g(x)=\left(\frac{kD}{2}-k\norm{x-c}\right)_+,
+ \qquad
+ D=\frac{2\operatorname{rad}(\X)}{\sqrt d\,\lceil(2T)^{1/d}\rceil}
+ \label{eq:mv-bump}
+\end{equation}
+という関数を用いる。$\X=[0,1]^d$ では $\operatorname{rad}(\X)=1/2$ である。
+$k=\min\{L,1\}$ とすれば、$0\le g\le kD/2\le1$、
+かつ $g$ は $k$-リプシッツなので $g\in\F$ である。
+よって、値域を制限した本設定でも同じ下界構成が使える。
+
+原命題の方策は履歴に依存する分布から次の点を選ぶので乱択を含む。
+固定した有限予算を知る方策も、その後の選択を任意に定めて無限列へ延長すれば同方策クラスに含まれる。
+式\eqref{eq:minimax-transfer}に\eqref{eq:mv-bound}を入れると
+\begin{equation}
+ V_T(L)\ge\frac{\min\{L,1\}}{16\sqrt d}\,T^{(d-1)/d}.
+\end{equation}
+固定した $d,L$ における上界との次数一致は定理3から従う。
+\end{proof}
+
+\begin{statement}{prop-direct-lower}{補足命題B.2}{値域制約を含む直接下界の再提示}
+$\F$ と $V_T(L)$ を第3.1節のとおりとすると、
+\begin{equation}
+ V_T(L)\ge c_d\min\{T,LT^{(d-1)/d}\},
+ \qquad c_d=\frac{1}{8\,2^{1/d}}.
+ \label{eq:direct-lower}
+\end{equation}
+したがって
+\begin{equation}
+ V_T(L)=\Theta_d\!\left(\min\{T,LT^{(d-1)/d}\}\right)
+ \label{eq:uniform-minimax}
+\end{equation}
+と書ける。定数 $c_d$ の最適性を主張しない。
+これは既存の局所関数を隠す構成と同種の、自己完結な再証明である。
+\end{statement}
+\begin{proof}
+$q=\lceil(2T)^{1/d}\rceil$、$N=q^d\ge2T$ とする。
+単位立方体を辺長 $1/q$ の $N$ 個の小立方体に分け、中心を $z_1,\ldots,z_N$ とする。
+$r=1/(2q)$、$a=\min\{1,Lr\}$ とし、
+\begin{equation}
+ f_j(x)=\pos{a-L\norm{x-z_j}}\qquad(1\le j\le N)
+ \label{eq:direct-bumps}
+\end{equation}
+を作る。
+
+\step{関数クラスへの所属。}
+距離関数は1-リプシッツで、正部分を取る写像も1-リプシッツなので
+\begin{equation}
+ |f_j(x)-f_j(y)|\le L\big|\norm{x-z_j}-\norm{y-z_j}\big|
+ \le L\norm{x-y}.
+\end{equation}
+また $0\le f_j\le a\le1$、$f_j(z_j)=a$ である。
+正の領域 $P_j=\{x:f_j(x)>0\}$ は半径 $a/L\le r$ の開球であり、
+小立方体の内部に含まれる。したがって $P_j$ は互いに交わらない。
+
+\step{乱択を固定したときの履歴の一致。}
+任意の適応的乱択方策を取り、全内部乱数を $u$ に固定する。
+すべての観測が0であった場合の決定的な評価点列を
+$x_1^0(u),\ldots,x_T^0(u)$ と書く。この $T$ 点が入る正の領域は高々 $T$ 個である。
+
+その点列が一度も $P_j$ に入らない添字 $j$ を固定する。
+初回点は観測前なので、実際の $f_j$ の下でも $x_1^0(u)$ であり、観測は0となる。
+第 $t-1$ 回までの履歴が0の履歴と一致したなら、
+第 $t$ 回の選択も $x_t^0(u)$ で、やはり観測は0となる。
+帰納法により全 $T$ 回の履歴が一致する。
+このとき $R_T(\mathcal A,f_j;u)=Ta$ である。
+
+\step{関数分布と内部乱数の順序。}
+関数の添字を、方策の乱数とは独立に $\{1,\ldots,N\}$ から一様に選ぶ。
+各 $u$ で少なくとも $N-T$ 個の添字が前の条件を満たすため
+\begin{equation}
+ \frac1N\sum_{j=1}^{N}R_T(\mathcal A,f_j;u)
+ \ge\frac{N-T}{N}Ta\ge\frac12Ta.
+\end{equation}
+内部乱数の期待値を取ると
+\begin{equation}
+ \sup_{f\in\F}\E_{\mathcal A}[R_T]
+ \ge\frac1N\sum_{j=1}^{N}\E_{\mathcal A}[R_T(\mathcal A,f_j)]
+ \ge\frac T2\min\{1,L/(2q)\}.
+\end{equation}
+$q\le2(2T)^{1/d}$ なので
+\begin{align}
+ \frac T2\min\{1,L/(2q)\}
+ &\ge\frac T2\min\left\{1,\frac{L}{4(2T)^{1/d}}\right\}\\
+ &\ge\frac{1}{8\,2^{1/d}}
+       \min\{T,LT^{(d-1)/d}\}.
+\end{align}
+任意の方策について成立するので下界を得る。
+上界は定理3と $R_T\le T$ を組み合わせる。
+関数分布は予算に依存するが、実現した乱数にも途中の評価点にも依存しない。
+\end{proof}
+
+\noindent\textbf{一次元の初回下界。}
+$a=\min\{L,1\}$、$f_0(x)=ax$、$f_1(x)=a(1-x)$ とすれば
+\begin{equation}
+ \frac12\bigl(\E R_1(\mathcal A,f_0)+\E R_1(\mathcal A,f_1)\bigr)=a/2.
+\end{equation}
+以後の損失は非負なので $V_T(L)\ge a/2$。
+これは一次元で式\eqref{eq:direct-lower}より大きい定数を与える。
+
+\noindent\textbf{使用しない総和。}
+一般には $\sup_f\sum_t\E\Delta_t(f)\le\sum_t\sup_f\E\Delta_t(f)$ である。
+したがって右辺の下界を左辺の下界として使わない。
+Singh\cite[注6]{singh2021}の時刻ごとの単純リグレット下界の総和は本証明に用いない。
+式\eqref{eq:lower-transfer}と単一の固定関数分布に対する議論だけで十分である。

@@ -1,0 +1,87 @@
+\section{ノイズなし PS 型楽観的方策}
+\subsection{リグレット解析}
+\place{対応：原稿第4.1節。定理3、注意4、補題5・6の差し替え本文。}
+
+\begin{statement}{thm-ps}{定理3}{無雑音 PS 方策の累積リグレット上界}
+仮定1の下で、任意の $T\ge1$ に対して式\eqref{eq:ps-envelope}--\eqref{eq:ps-select}を実行する。
+任意の初期点と任意の同点処理について、
+\begin{equation}
+ R_T\le
+ \begin{cases}
+  2L, & d=1,\\
+  3\sqrt d\,L T^{(d-1)/d}, & d\ge2.
+ \end{cases}
+ \label{eq:ps-final}
+\end{equation}
+より強い中間評価として、すべての $d\ge1$ で
+\begin{equation}
+ \sum_{t=1}^{T}\Delta_t^d\le(3L\sqrt d)^d
+ \label{eq:ps-moment-main}
+\end{equation}
+が成立する。初回の評価も $R_T$ に含む。
+\end{statement}
+\proofloc{proof-ps-main}{付録B.3}
+
+\begin{statement}{remark-ps}{注意4}{定数次数と次元依存の解釈}
+$d=1$ では $R_T$ 自体が $T$ に依存しない上限を持つ。
+これは $R_T$ が最初から一定であることではなく、非負の増分の総和が有界であることを意味する。
+$d\ge2$ では、$d$ 乗和の上界を通常の和に戻す際に $T^{(d-1)/d}$ が生じる。
+下界の系3aと合わせ、固定した $d,L$ に関してこの指数はミニマックスで一致する。
+\end{statement}
+任意の点列の最近傍距離和を定数で抑えるわけではない。
+PS 方策と真の関数値の整合性を保持した次の二点間評価が重要である。
+
+\begin{statement}{lem-ps-pair}{補題5}{二点間のギャップ評価と最近傍上界}
+定理3の条件で、任意の $1\le i<j\le T$ について
+\begin{align}
+ \Delta_i&\le L\norm{x_j-x_i},\label{eq:ps-old-gap}\\
+ \Delta_j&\le2L\norm{x_j-x_i},\label{eq:ps-new-gap}\\
+ \Delta_i+\Delta_j&\le3L\norm{x_j-x_i}.
+ \label{eq:ps-pair}
+\end{align}
+特に、原稿の最近傍上界
+\begin{equation}
+ \Delta_{t+1}\le2L d_t(x_{t+1})\qquad(1\le t<T)
+ \label{eq:ps-nearest}
+\end{equation}
+も成立する。
+\end{statement}
+\proofloc{proof-ps-pair}{付録B.1}
+
+\begin{statement}{lem-gap-packing}{補題6}{異なる半径の領域の充填によるギャップ和評価}
+$x_1,\ldots,x_n\in[0,1]^d$ と非負の数 $a_1,\ldots,a_n$ を考える。
+$K\ge1$ と $L>0$ について
+\begin{equation}
+ a_i\le L\sqrt d,\qquad
+ a_i+a_j\le KL\norm{x_i-x_j}\quad(i\ne j)
+ \label{eq:packing-premise}
+\end{equation}
+が成立するとする。このとき
+\begin{align}
+ \sum_{i=1}^{n}a_i^d&\le(KL\sqrt d)^d,\label{eq:packing-moment}\\
+ \sum_{i=1}^{n}a_i&\le KL\sqrt d\,n^{(d-1)/d}.
+ \label{eq:packing-sum}
+\end{align}
+$n=0$ の場合、両方の和を $0$ とする。
+\end{statement}
+\proofloc{proof-gap-packing}{付録B.3}
+
+\begin{statement}{cor-minimax}{系3a}{既存の単純リグレット下界から得られる累積下界}
+任意の $d\ge1,L>0,T\ge1$ について
+\begin{equation}
+ V_T(L)\ge\frac{\min\{L,1\}}{16\sqrt d}\,T^{(d-1)/d}.
+ \label{eq:literature-lower}
+\end{equation}
+したがって固定した $d,L$ では
+\begin{equation}
+ V_T(L)=\Theta_{d,L}\!\left(T^{(d-1)/d}\right),
+ \quad\text{特に } V_T(1)=\Theta(1)\ (d=1).
+ \label{eq:minimax-order}
+\end{equation}
+これは Malherbe--Vayatis\cite[命題6]{malherbe2017}の下界からの系であり、
+新しいミニマックス下界の初出とは主張しない。
+\end{statement}
+\proofloc{proof-literature-lower}{付録B.4}
+同付録には値域と乱択の扱いを独立に確認する直接構成も載せる。
+そこではより一様な $\min\{T,LT^{(d-1)/d}\}$ 型の評価を得るが、
+使用する隠れた局所関数の構成は既存下界と同種である。

@@ -1,0 +1,159 @@
+\begin{thebibliography}{23}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abbasi-Yadkori et~al.(2011)Abbasi-Yadkori, P{\'a}l, and
+  Szepesv{\'a}ri]{abbasi2011improved}
+Yasin Abbasi-Yadkori, D{\'a}vid P{\'a}l, and Csaba Szepesv{\'a}ri.
+\newblock Improved algorithms for linear stochastic bandits.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~24, pages 2312--2320, 2011.
+
+\bibitem[Auer et~al.(2007)Auer, Ortner, and Szepesv{\'a}ri]{auer2007continuous}
+Peter Auer, Ronald Ortner, and Csaba Szepesv{\'a}ri.
+\newblock Improved rates for the stochastic continuum-armed bandit problem.
+\newblock In \emph{Annual Conference on Learning Theory}, pages 454--468, 2007.
+
+\bibitem[Azar et~al.(2014)Azar, Lazaric, and Brunskill]{azar2014hct}
+Mohammad~Gheshlaghi Azar, Alessandro Lazaric, and Emma Brunskill.
+\newblock Online stochastic optimization under correlated bandit feedback.
+\newblock In \emph{International Conference on Machine Learning}, pages
+  1557--1565, 2014.
+
+\bibitem[Bouttier et~al.(2020)Bouttier, Cesari, Ducoffe, and
+  Gerchinovitz]{bouttier2020ps}
+Cl{\'e}ment Bouttier, Tommaso Cesari, M{\'e}lanie Ducoffe, and S{\'e}bastien
+  Gerchinovitz.
+\newblock Regret analysis of the piyavskii-shubert algorithm for global
+  lipschitz optimization.
+\newblock \emph{arXiv preprint arXiv:2002.02390}, 2020.
+
+\bibitem[Bubeck et~al.(2011)Bubeck, Munos, Stoltz, and
+  Szepesv{\'a}ri]{bubeck2011xarmed}
+S{\'e}bastien Bubeck, R{\'e}mi Munos, Gilles Stoltz, and Csaba Szepesv{\'a}ri.
+\newblock X-armed bandits.
+\newblock \emph{Journal of Machine Learning Research}, 12\penalty0
+  (46):\penalty0 1655--1695, 2011.
+
+\bibitem[Bull(2011)]{bull2011ego}
+Adam~D. Bull.
+\newblock Convergence rates of efficient global optimization algorithms.
+\newblock \emph{Journal of Machine Learning Research}, 12:\penalty0 2879--2904,
+  2011.
+\newblock URL \url{https://www.jmlr.org/papers/volume12/bull11a/bull11a.pdf}.
+
+\bibitem[G{\"o}kcesu and G{\"o}kcesu(2022)]{gokcesu2022minimax}
+Kaan G{\"o}kcesu and Hakan G{\"o}kcesu.
+\newblock Efficient minimax optimal global optimization of {L}ipschitz
+  continuous multivariate functions, 2022.
+\newblock arXiv:2206.02383.
+
+\bibitem[G{\"o}kcesu and G{\"o}kcesu(2024)]{gokcesu2024ps_aaai}
+Kaan G{\"o}kcesu and Hakan G{\"o}kcesu.
+\newblock Cumulative regret analysis of the piyavskii--shubert algorithm and
+  its variants for global optimization.
+\newblock In \emph{AAAI Conference on Artificial Intelligence}, pages
+  20700--20708, 2024.
+
+\bibitem[Grill et~al.(2015)Grill, Valko, and Munos]{grill2015poo}
+Jean-Bastien Grill, Michal Valko, and R{\'e}mi Munos.
+\newblock Black-box optimization of noisy functions with unknown smoothness,
+  2015.
+
+\bibitem[Iwazaki(2025)]{iwazaki2025noisefree_gpucb}
+Shogo Iwazaki.
+\newblock Gaussian process upper confidence bound achieves nearly-optimal
+  regret in noise-free {G}aussian process bandits.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2025.
+\newblock arXiv:2502.19006.
+
+\bibitem[Kleinberg(2004)]{kleinberg2004continuum}
+Robert Kleinberg.
+\newblock Nearly tight bounds for the continuum-armed bandit problem.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~17, 2004.
+
+\bibitem[Kleinberg et~al.(2008)Kleinberg, Slivkins, and
+  Upfal]{kleinberg2008metric}
+Robert Kleinberg, Aleksandrs Slivkins, and Eli Upfal.
+\newblock Multi-armed bandits in metric spaces.
+\newblock In \emph{Annual ACM Symposium on Theory of Computing}, 2008.
+
+\bibitem[Kleinberg et~al.(2019)Kleinberg, Slivkins, and
+  Upfal]{kleinberg2019metric}
+Robert Kleinberg, Aleksandrs Slivkins, and Eli Upfal.
+\newblock Bandits and experts in metric spaces.
+\newblock \emph{Journal of the ACM}, 66\penalty0 (4):\penalty0 1--77, 2019.
+
+\bibitem[Li et~al.(2023)Li, Li, Honorio, and Song]{li2023pyxab}
+Wenjie Li, Haoze Li, Jean Honorio, and Qifan Song.
+\newblock {PyXAB}: A python library for $\mathcal{X}$-armed bandit and online
+  blackbox optimization algorithms.
+\newblock \emph{arXiv preprint arXiv:2303.04030}, 2023.
+
+\bibitem[Malherbe and Vayatis(2017{\natexlab{a}})]{malherbe2017}
+C{\'e}dric Malherbe and Nicolas Vayatis.
+\newblock Global optimization of {L}ipschitz functions.
+\newblock In \emph{Proceedings of the 34th International Conference on Machine
+  Learning}, volume~70 of \emph{Proceedings of Machine Learning Research},
+  pages 2314--2323. PMLR, 2017{\natexlab{a}}.
+\newblock URL \url{https://proceedings.mlr.press/v70/malherbe17a.html}.
+
+\bibitem[Malherbe and Vayatis(2017{\natexlab{b}})]{malherbe2017appendix}
+C{\'e}dric Malherbe and Nicolas Vayatis.
+\newblock Global optimization of {L}ipschitz functions, 2017{\natexlab{b}}.
+\newblock URL \url{https://arxiv.org/html/1703.02628v3}.
+\newblock Version 3; proof of Proposition 5 (numbered Proposition 6 in the ICML
+  version).
+
+\bibitem[Piyavskii(1972)]{piyavskii1972absolute_extremum}
+S.~A. Piyavskii.
+\newblock An algorithm for finding the absolute extremum of a function.
+\newblock \emph{USSR Computational Mathematics and Mathematical Physics},
+  12\penalty0 (4):\penalty0 57--67, 1972.
+
+\bibitem[Shang et~al.(2019)Shang, Kaufmann, and
+  Valko]{shang2019general_parallel_optimization}
+Xuedong Shang, Emilie Kaufmann, and Michal Valko.
+\newblock General parallel optimization without a metric.
+\newblock In \emph{Proceedings of the 30th International Conference on
+  Algorithmic Learning Theory}, volume~98 of \emph{Proceedings of Machine
+  Learning Research}, pages 762--788. PMLR, 2019.
+
+\bibitem[Shubert(1972)]{shubert1972sequential}
+B.~O. Shubert.
+\newblock A sequential method seeking the global maximum of a function.
+\newblock \emph{SIAM Journal on Numerical Analysis}, 9\penalty0 (3):\penalty0
+  379--388, 1972.
+
+\bibitem[Singh(2021)]{pmlr-v130-singh21a}
+Shashank Singh.
+\newblock Continuum-armed bandits: A function space perspective.
+\newblock In \emph{International Conference on Artificial Intelligence and
+  Statistics}, pages 2620--2628, 2021.
+
+\bibitem[Srinivas et~al.(2010)Srinivas, Krause, Kakade, and
+  Seeger]{srinivas2010gpucb}
+Niranjan Srinivas, Andreas Krause, Sham~M. Kakade, and Matthias Seeger.
+\newblock Gaussian process optimization in the bandit setting: No regret and
+  experimental design.
+\newblock In \emph{International Conference on Machine Learning}, 2010.
+
+\bibitem[Valko et~al.(2013)Valko, Carpentier, and Munos]{valko2013stoso}
+Michal Valko, Alexandra Carpentier, and R{\'e}mi Munos.
+\newblock Stochastic simultaneous optimistic optimization.
+\newblock In \emph{International Conference on Machine Learning}, pages 19--27,
+  2013.
+
+\bibitem[Wang et~al.(2020)Wang, Ye, Geng, and
+  Rudin]{wang2020practical_lipschitz}
+Tianyu Wang, Weicheng Ye, Dawei Geng, and Cynthia Rudin.
+\newblock Towards practical lipschitz bandits.
+\newblock In \emph{Proceedings of the 2020 ACM-IMS on Foundations of Data
+  Science Conference}, pages 129--138, 2020.
+\newblock \doi{10.1145/3412815.3416885}.
+
+\end{thebibliography}

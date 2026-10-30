@@ -1,0 +1,54 @@
+{
+ "ExactGridUCB": {
+  "choice": [
+   1.0
+  ],
+  "scores": [
+   0.5,
+   0.500002
+  ]
+ },
+ "FastTHOO": {
+  "actual_depth": 5,
+  "specified_depth": 4
+ },
+ "GridUCB": {
+  "choice": [
+   0.0
+  ],
+  "scores": [
+   0.5,
+   0.500002
+  ]
+ },
+ "ReferenceTHOO": {
+  "actual_depth": 4,
+  "specified_depth": 4
+ },
+ "legacy_matched_hoo_off_path": [
+  {
+   "current_u": 0.9576939460867427,
+   "depth": 1,
+   "stored_u": 0.9566703112347212,
+   "visits": 9
+  },
+  {
+   "current_u": 0.7365409191301143,
+   "depth": 2,
+   "stored_u": 0.7341607590278305,
+   "visits": 4
+  },
+  {
+   "current_u": 0.7365409191301143,
+   "depth": 2,
+   "stored_u": 0.735005466852082,
+   "visits": 4
+  },
+  {
+   "current_u": 0.7365409191301143,
+   "depth": 2,
+   "stored_u": 0.7332554611157698,
+   "visits": 4
+  }
+ ]
+}

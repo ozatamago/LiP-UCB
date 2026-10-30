@@ -1,0 +1,68 @@
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+VEUPWK+LMSans10-Bold                 CID Type 0C       Identity-H       yes yes yes    305  0
+KVXULQ+HaranoAjiMincho-Bold          CID Type 0C       Identity-H       yes yes yes    306  0
+DCFBIG+LMRoman10-Bold                CID Type 0C       Identity-H       yes yes yes    307  0
+GMRLJD+LMRoman9-Italic               CID Type 0C       Identity-H       yes yes yes    308  0
+WWOPZD+HaranoAjiMincho-Regular       CID Type 0C       Identity-H       yes yes yes    309  0
+PONSGO+LMRoman10-Regular             CID Type 0C       Identity-H       yes yes yes    310  0
+MCEOYT+LMMathItalic10-Regular        Type 1            Custom           yes yes no     311  0
+KMAASP+LMMathItalic7-Regular         Type 1            Custom           yes yes no     312  0
+XGDHOX+LMRoman10-Regular             Type 1            Custom           yes yes no     313  0
+DMPXID+LMMathSymbols10-Regular       Type 1            Custom           yes yes no     314  0
+YPAKAK+LMRoman7-Regular              Type 1            Custom           yes yes no     315  0
+CTYCMY+LMMathSymbols7-Regular        Type 1            Custom           yes yes no     316  0
+PIPXRL+LMMathSymbols5-Regular        Type 1            Custom           yes yes no     317  0
+HUZHTW+LMMathExtension10-Regular     Type 1            Custom           yes yes no     318  0
+AANYNE+LMRoman7-Regular              CID Type 0C       Identity-H       yes yes yes    319  0
+JHITRX+LMRoman6-Regular              CID Type 0C       Identity-H       yes yes yes    320  0
+UXKXXN+LMRoman8-Regular              CID Type 0C       Identity-H       yes yes yes    322  0
+PWXIKH+LMMathItalic10-Bold           Type 1            Custom           yes yes no     341  0
+FTNZUE+LMRoman9-Bold                 Type 1            Custom           yes yes no     342  0
+XIRVNE+LMMathSymbols7-Bold           Type 1            Custom           yes yes no     343  0
+JEVZTO+LMMathItalic9-Regular         Type 1            Custom           yes yes no     344  0
+XXCIZF+LMRoman9-Regular              Type 1            Custom           yes yes no     345  0
+YTONTU+LMRoman6-Regular              Type 1            Custom           yes yes no     346  0
+YJNAQM+LMMathSymbols6-Regular        Type 1            Custom           yes yes no     347  0
+IFVEJX+LMMathItalic6-Regular         Type 1            Custom           yes yes no     348  0
+EJMZWV+LMMathItalic5-Regular         Type 1            Custom           yes yes no     349  0
+REQQCT+LMRoman5-Regular              Type 1            Custom           yes yes no     350  0
+QYCUXV+LMRoman9-Regular              CID Type 0C       Identity-H       yes yes yes    353  0
+CHEAYR+MSAM10                        Type 1            Builtin          yes yes no     458  0
+NIGQLB+MSBM10                        Type 1            Builtin          yes yes no     459  0
+KNXPEJ+LMRoman10-Italic              CID Type 0C       Identity-H       yes yes yes    461  0
+HCDTYZ+DejaVuSerif-Italic            CID TrueType      Identity-H       yes yes yes    514  0
+BXGEVL+DejaVuSerif                   CID TrueType      Identity-H       yes yes yes    515  0
+EUPODS+STIXNonUnicode-Italic         CID TrueType      Identity-H       yes yes yes    516  0
+GYKUUQ+STIXSizeTwoSym-Regular        CID TrueType      Identity-H       yes yes yes    517  0
+TDTMCA+LMRoman10-Bold                Type 1            Custom           yes yes no     583  0
+EDQXKT+Helvetica                     CID TrueType      Identity-H       yes yes yes    649  0
+GCWXDV+DejaVuSans-Oblique            CID TrueType      Identity-H       yes yes yes    650  0
+BMQQDV+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    651  0
+TYYBQI+LMMono10-Regular              CID Type 0C       Identity-H       yes yes yes    746  0
+GCWXDV+DejaVuSans-Oblique            CID TrueType      Identity-H       yes yes yes    757  0
+BMQQDV+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    758  0
+GCWXDV+DejaVuSans-Oblique            CID TrueType      Identity-H       yes yes yes    776  0
+BMQQDV+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    777  0
+EDQXKT+Helvetica                     CID TrueType      Identity-H       yes yes yes    865  0
+GCWXDV+DejaVuSans-Oblique            CID TrueType      Identity-H       yes yes yes    866  0
+BMQQDV+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    867  0
+CCLFKW+MSBM7                         Type 1            Builtin          yes yes no    1046  0
+TPUADE+LMSans10-Regular              Type 1            Custom           yes yes no    1239  0
+NQKMOY+LMMono9-Regular               CID Type 0C       Identity-H       yes yes yes   1388  0
+GYGXVH+HaranoAjiGothic-Regular       CID Type 0C       Identity-H       yes yes yes   1401  0
+WLQEAC+LMMathSymbols9-Regular        Type 1            Custom           yes yes no    1433  0
+SFMIPC+LMMathSymbols10-Bold          Type 1            Custom           yes yes no    1495  0
+GCWXDV+DejaVuSans-Oblique            CID TrueType      Identity-H       yes yes yes   1514  0
+BMQQDV+DejaVuSans                    CID TrueType      Identity-H       yes yes yes   1515  0
+GCWXDV+DejaVuSans-Oblique            CID TrueType      Identity-H       yes yes yes   1533  0
+BMQQDV+DejaVuSans                    CID TrueType      Identity-H       yes yes yes   1534  0
+GOFYPY+ArialMT                       CID TrueType      Identity-H       yes yes yes   1559  0
+EEHVLI+IPAexGothic                   CID TrueType      Identity-H       yes yes yes   1560  0
+ZIFYZH+LMRoman9-Bold                 CID Type 0C       Identity-H       yes yes yes   1580  0
+GOFYPY+ArialMT                       CID TrueType      Identity-H       yes yes yes   1596  0
+EEHVLI+IPAexGothic                   CID TrueType      Identity-H       yes yes yes   1597  0
+GOFYPY+ArialMT                       CID TrueType      Identity-H       yes yes yes   1627  0
+EEHVLI+IPAexGothic                   CID TrueType      Identity-H       yes yes yes   1628  0
+GOFYPY+ArialMT                       CID TrueType      Identity-H       yes yes yes   1685  0
+EEHVLI+IPAexGothic                   CID TrueType      Identity-H       yes yes yes   1686  0

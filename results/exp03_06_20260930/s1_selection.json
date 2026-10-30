@@ -1,0 +1,8 @@
+{
+ "sine_1d|GridUCB": 0.002,
+ "sine_1d|HOO": 0.008,
+ "sine_1d|LiP-UCB": 0.004,
+ "triangle_1d|GridUCB": 0.125,
+ "triangle_1d|HOO": 0.125,
+ "triangle_1d|LiP-UCB": 1.0
+}

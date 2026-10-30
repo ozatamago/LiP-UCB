@@ -1,0 +1,17 @@
+{
+ "GridUCB matched": {
+  "coefficient": 0.0625,
+  "tuning_median": 244.03370824503364,
+  "tuning_seeds": 40
+ },
+ "HOO": {
+  "coefficient": 0.0156,
+  "tuning_median": 140.8837649308869,
+  "tuning_seeds": 40
+ },
+ "LiP-UCB": {
+  "coefficient": 1.0,
+  "tuning_median": 247.6332741661576,
+  "tuning_seeds": 40
+ }
+}

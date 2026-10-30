@@ -1,0 +1,132 @@
+\subsection{幅と観測後誤差に基づくリグレットへの帰着}
+\begin{statement}{lem-width}{補題18}{幅による瞬時リグレットの制御}
+$1\le t<T$ とし、$x_{t+1}\in\argmax_x\ub_t(x)$ とする。
+$E_t$ 上で
+\begin{equation}
+ \Delta_{t+1}\le2w_t(x_{t+1}).
+ \label{eq:width-instant}
+\end{equation}
+\end{statement}
+\begin{proof}
+妥当性と最大化から
+\begin{align}
+ f(x^\star)-f(x_{t+1})
+ &\le\ub_t(x^\star)-\lb_t(x_{t+1})\\
+ &\le\ub_t(x_{t+1})-\lb_t(x_{t+1})=2w_t(x_{t+1}).
+\end{align}
+\end{proof}
+
+\begin{statement}{lem-width-sum}{補題19}{累積幅による従来の上界}
+$E_T$ 上で
+\begin{equation}
+ R_T\le\min\{1,L\sqrt d\}+2\sum_{t=1}^{T-1}w_t(x_{t+1}).
+ \label{eq:legacy-width-sum}
+\end{equation}
+\end{statement}
+\begin{proof}
+$R_T=\Delta_1+\sum_{t=1}^{T-1}\Delta_{t+1}$ と書き、
+$\Delta_1\le\min\{1,L\sqrt d\}$ と補題18を適用する。
+$E_T\subseteq E_t$ なので全時刻に同時に適用できる。
+\end{proof}
+
+\begin{statement}{lem-post-reduction}{補題19a}{観測後誤差と幾何項による上界}
+$E_T$ 上で、上側包絡線が $f\le\ub_t$、$\ub_t\le\ub_{t-1}$ を満たし、
+$L$-リプシッツであるとする。厳密最大化で選んだ点列について
+\begin{equation}
+ R_T\le5L\sqrt d\,T^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t.
+ \label{eq:post-general}
+\end{equation}
+この結果は、包絡線のセルによる具体的な構成を必要としない。
+\end{statement}
+\begin{proof}
+\step{過去の観測後誤差を将来の選択へ適用する。}
+$1\le i<j\le T$ とする。妥当性、選択則、時間についての単調性、
+空間についてのリプシッツ性をこの順に用いると
+\begin{align}
+ f^\star
+ &\le\ub_{j-1}(x^\star)\\
+ &\le\ub_{j-1}(x_j)\\
+ &\le\ub_i(x_j)\\
+ &\le\ub_i(x_i)+L\norm{x_j-x_i}\\
+ &=f(x_i)+\omega_i+L\norm{x_j-x_i}.
+\end{align}
+したがって
+\begin{equation}
+ \Delta_i\le\omega_i+L\norm{x_j-x_i}.
+ \label{eq:post-past-gap}
+\end{equation}
+この箇所で再帰的縮小を使う。過去の上界を保持しない別方策に、
+同じ不等式を仮定せず適用することはできない。
+
+\step{誤差で説明できる部分と、それ以外を分ける。}
+\begin{equation}
+ \mathcal G=\{t\le T:\Delta_t>2\omega_t\},\qquad
+ \mathcal B=[T]\setminus\mathcal G
+\end{equation}
+とする。$\omega_t\ge0$ なので
+\begin{equation}
+ \sum_{t\in\mathcal B}\Delta_t\le2\sum_{t\in\mathcal B}\omega_t.
+ \label{eq:bad-gap}
+\end{equation}
+$i<j$ がともに $\mathcal G$ に属する場合、\eqref{eq:post-past-gap}から
+\begin{align}
+ \Delta_i&\le\omega_i+L\norm{x_j-x_i}
+             <\Delta_i/2+L\norm{x_j-x_i},\\
+ \Delta_i&\le2L\norm{x_j-x_i},\\
+ \Delta_j&\le\Delta_i+L\norm{x_j-x_i}\le3L\norm{x_j-x_i}.
+\end{align}
+よって
+\begin{equation}
+ \Delta_i+\Delta_j\le5L\norm{x_i-x_j}
+ \qquad(i,j\in\mathcal G,\ i\ne j).
+\end{equation}
+補題6を $\mathcal G$ 上、$a_t=\Delta_t,K=5$ として使うと
+\begin{equation}
+ \sum_{t\in\mathcal G}\Delta_t
+ \le5L\sqrt d\,|\mathcal G|^{(d-1)/d}
+ \le5L\sqrt d\,T^{(d-1)/d}.
+\end{equation}
+$\mathcal G$ が空なら左辺は0とする。
+これに\eqref{eq:bad-gap}を加えて主張を得る。
+\end{proof}
+
+\begin{statement}{lem-post-one}{補題19b}{一次元における係数の改善}
+補題19aの条件で $d=1$ なら
+\begin{equation}
+ R_T\le2L+2\sum_{t=1}^{T}\omega_t.
+ \label{eq:post-one}
+\end{equation}
+したがって $b_d$ を式\eqref{eq:base-constant}とすると、全次元で
+\begin{equation}
+ R_T\le b_d L T^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t.
+ \label{eq:post-unified}
+\end{equation}
+\end{statement}
+\begin{proof}
+式\eqref{eq:post-past-gap}と $\Delta_j\le\Delta_i+L|x_j-x_i|$ より、$i<j$ について
+\begin{equation}
+ \Delta_i+\Delta_j\le2\omega_i+3L|x_i-x_j|.
+ \label{eq:post-pair-one}
+\end{equation}
+実評価点全てと、解析用の最適点 $x^\star$ を座標順に並べる。
+$z_1\le\cdots\le z_{T+1}$、$a_k=\Delta(z_k)$ とすると
+$\sum_k a_k=R_T$。
+隣接する二つの実評価点について\eqref{eq:post-pair-one}を使う。
+一方が解析用の最適点なら、他方のギャップは距離の $L$ 倍以下なので、誤差項は不要である。
+
+各実評価点は高々二つの隣接対に含まれる。
+その点が先に評価された側である場合だけ $2\omega_t$ を数えるので、
+誤差項の総和は高々 $4\sum_t\omega_t$ である。したがって
+\begin{equation}
+ 2R_T-a_1-a_{T+1}
+ \le3L(z_{T+1}-z_1)+4\sum_{t=1}^{T}\omega_t.
+\end{equation}
+$z_1\le x^\star\le z_{T+1}$ から
+$a_1+a_{T+1}\le L(z_{T+1}-z_1)$。
+よって
+\begin{equation}
+ 2R_T\le4L(z_{T+1}-z_1)+4\sum_t\omega_t
+ \le4L+4\sum_t\omega_t.
+\end{equation}
+両辺を2で割る。重複点や $T=1$ でも同じ議論が成立する。
+\end{proof}

@@ -1,0 +1,76 @@
+\subsection{On the Existing Proof of the Noisy Lower Bound}
+\label{app:singh_lower_bound_proof}
+
+The noisy lower bound in Table~\ref{tab:regret_comparison_combined} rests on \citet[Theorem~9]{pmlr-v130-singh21a}.
+This subsection examines the direction of the KL divergence $\kl(P\|Q)=\int\log(dP/dQ)\,dP$ in the Fano-type lemma used in the proof of that theorem.
+The examination concerns Lemma~8 and the proof of the noisy Theorem~9 of that paper; we do not conclude that the proof of the noiseless Theorem~4 or any other result of that paper is incorrect.
+We do not repair the proof.
+For Gaussian noise, Proposition~\ref{prop:gaussian_lower_bound} in Appendix~\ref{app:gaussian_lower_bound} proves a lower bound without using the theorems of that paper.
+That lower bound, however, does not contain the factor $(\log(T/\sigma^2))^{1/(d+2)}$ that appears in the lower bound of \citet[Theorem~9]{pmlr-v130-singh21a}.
+
+\paragraph{Direction of the KL divergence.}
+\citet[Lemma~8]{pmlr-v130-singh21a} is stated as a simplified form of \citet[Theorem~2.5]{tsybakov2009}.
+For an element $P_0$ of a family $\mathcal P$ of distributions and a subset $\Theta\subseteq\mathcal P$, the lemma assumes
+\begin{equation*}
+ \frac1{|\Theta|}\sum_{P\in\Theta}\kl(P_0\|P)\le\frac{\log|\Theta|}{16}
+\end{equation*}
+and concludes that every estimator $\widehat P$ satisfies
+$\sup_{P\in\mathcal P}\Pr\bigl[\rho(P,\widehat P)\ge\frac12\inf_{Q,R\in\Theta}\rho(Q,R)\bigr]\ge1/8$,
+where $\rho$ is a pseudometric on $\mathcal P$.
+The assumption of the cited \citet[Theorem~2.5]{tsybakov2009} is, for hypothesis distributions $P_1,\ldots,P_M$ and a reference distribution $P_0$,
+\begin{equation*}
+ \frac1M\sum_{j=1}^M\kl(P_j\|P_0)\le\alpha\log M,\qquad 0<\alpha<\frac18;
+\end{equation*}
+each hypothesis distribution is the first argument and the reference distribution is the second.
+Lemma~8 reverses this direction.
+The proof of Theorem~9 bounds $\kl(P_0\|P_f)$ using expectations under the zero function and then applies Lemma~8.
+
+\paragraph{Why the direction matters.}
+Draw a hypothesis label $\theta$ from the uniform distribution on $[M]$, and let the observation $H$ follow $P_j$ when $\theta=j$.
+With $\bar P=\frac1M\sum_{j=1}^MP_j$,
+\begin{equation*}
+ \frac1M\sum_{j=1}^M\kl(P_j\|P_0)
+ =\frac1M\sum_{j=1}^M\kl(P_j\|\bar P)+\kl(\bar P\|P_0)
+ =I(\theta;H)+\kl(\bar P\|P_0)
+ \ge I(\theta;H),
+\end{equation*}
+where $I(\theta;H)$ is the mutual information between $\theta$ and $H$.
+An identity of the same form appears in \citet[Eq.~(2.69)]{tsybakov2009}, and the bound on the mutual information through an arbitrary reference distribution appears in \citet[Lemma~4]{scarlett2019fano}.
+A Fano-type argument needs an upper bound on the mutual information, and by the relation above this upper bound is given by KL divergences with the hypothesis distributions as the first argument.
+The reverse sum $\frac1M\sum_{j=1}^M\kl(P_0\|P_j)$ has no such relation to the mutual information.
+
+\paragraph{An example in which the reverse condition does not give the conclusion.}
+Let $M=16^{16}$ and $\beta=1/16$, and let the sample space be $\{0,1,\ldots,M\}$. Define the probability mass functions
+\begin{equation*}
+ P_0(y)=(1-\beta)\ind\{y=0\}+\frac{\beta}{M}\ind\{y\ne0\},
+ \qquad
+ P_j(y)=\beta P_0(y)+(1-\beta)\ind\{y=j\}\quad(j\in[M]),
+\end{equation*}
+and let $\mathcal P=\{P_0,\ldots,P_M\}$ and $\Theta=\{P_1,\ldots,P_M\}$. Every distribution assigns positive probability to every point.
+Since $P_j(y)\ge\beta P_0(y)$, we have $\kl(P_0\|P_j)\le\log(1/\beta)=\log16=(\log M)/16$, so the assumption of Lemma~8 holds.
+The estimator that returns $\widehat P=P_y$ for the observation $y$, however, satisfies
+\begin{equation*}
+ P_0(\widehat P\ne P_0)=\beta=\frac1{16},\qquad
+ P_j(\widehat P\ne P_j)=\beta\Bigl(1-\frac{\beta}{M}\Bigr)<\frac1{16}.
+\end{equation*}
+With the pseudometric $\rho(P,Q)=\ind\{P\ne Q\}$ and the separation taken between distinct hypotheses, $\frac12\inf_{Q\ne R}\rho(Q,R)=\frac12$, so the event in Lemma~8 coincides with $\widehat P\ne P$.
+The maximum error probability of this estimator is $1/16<1/8$, so the conclusion of Lemma~8 fails.
+The separation $\inf_{Q,R\in\Theta}\rho(Q,R)$ in Lemma~8 does not require $Q\ne R$; read literally, the separation is zero and the conclusion is trivial.
+The example above addresses the reading in which the separation is taken between distinct hypotheses, which is how the lemma is used in Theorem~9.
+
+\paragraph{Asymmetry under adaptive observations.}
+When a policy runs with Gaussian observations of mean function $f_j$ and variance $\sigma^2$, let $P_0$ and $P_j$ be the history distributions under the zero function and under $f_j$, and let $\E_0$ and $\E_j$ be the corresponding expectations. Then
+\begin{equation*}
+ \kl(P_0\|P_j)=\frac1{2\sigma^2}\E_0\Bigl[\sum_{t=1}^Tf_j(x_t)^2\Bigr],
+ \qquad
+ \kl(P_j\|P_0)=\frac1{2\sigma^2}\E_j\Bigl[\sum_{t=1}^Tf_j(x_t)^2\Bigr]
+\end{equation*}
+\citep[Lemma~15.1]{lattimore2020bandit}.
+Although the KL divergence of a single observation is symmetric in the difference of the means, the KL divergence of the whole history is in general not symmetric, because the environments that generate the query points differ.
+A bound through the visit counts under the zero function controls the former, whereas the cited theorem requires the latter.
+
+\paragraph{Summary.}
+\citet[Lemma~8]{pmlr-v130-singh21a} reverses the direction of the KL divergence relative to the cited \citet[Theorem~2.5]{tsybakov2009}, and the reverse condition alone does not in general give the intended lower bound on the identification error.
+Moreover, the bound obtained in the proof of Theorem~9 from the visit counts under the zero function is not a bound in the direction that the cited theorem requires.
+The application of the Fano-type lower bound in that proof is therefore not justified by the cited theorem.
+We do not claim that the conclusion of that theorem is false.

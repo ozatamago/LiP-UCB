@@ -1,0 +1,183 @@
+\subsection{近最適次元による条件付きの精緻化}
+\place{対応：原稿C.10。局所的な計数は維持し、粗尺度項と有限深さの条件を明示する。}
+この小節は厳密最大化を行う方策の補足である。
+新定理12の $d$ を、無条件に近最適次元に置換するものではない。
+中心集合の大域個数を抑える仮定9だけでは、以下の局所条件は従わない。
+
+$\X_\eps=\{x\in\X:\Delta(x)\le\eps\}$ とし、$\kappa\ge17/8$ を固定する。
+原稿の近最適次元は
+\begin{equation}
+ d_{\mathrm{near}}=\inf\left\{q\ge0:
+ \begin{array}{l}
+ \exists C_q,\eps_0>0,\quad\forall\eps\in(0,\eps_0],\\
+ \Pack(\X_{\kappa\eps},\eps/(8L))\le C_q(L/\eps)^q
+ \end{array}\right\}.
+ \label{eq:near-dimension}
+\end{equation}
+$q>d_{\mathrm{near}}$ を取る場合でも、点集合の充填数とセル中心の個数を区別する。
+以下では必要な二つの評価を明示的な仮定として置く。
+
+\begin{statement}{prop-local}{命題27}{有限深さを含む局所的な閾値上界}
+仮定1・2・9と $r_m=\eps_m/(8L)$ の下で厳密最大化を行う。
+深さ $M$ は有限とし、この命題では仮定7の特定の値でなくてもよい。
+$q>0$、整数 $m_0\ge1$ と定数 $C_p,C_{\mathrm{loc}}>0$ を取り、
+$\eps_{m_0}\le\min\{1/2,L\}$ とする。
+全ての保持された尺度 $m\ge m_0$ で
+\begin{align}
+ \Pack(\X_{\kappa\eps_m},r_m)&\le C_p(L/\eps_m)^q,\\
+ |Z_m^{\mathrm{near}}|&\le C_{\mathrm{loc}}(L/\eps_m)^q,
+ \quad Z_m^{\mathrm{near}}=\{z:C_m(z)\cap\X_{2\eps_m}\ne\varnothing\}
+ \label{eq:local-cover-assumptions}
+\end{align}
+を仮定する。$\overline\Delta=\min\{1,L\sqrt d\}$、
+$J=\min\{M,\lfloor\log_2(2/\eps)\rfloor\}$、
+\begin{equation}
+ B_0(T)=\min\left\{\overline\Delta T,
+ \sum_{m=0}^{\min\{M,m_0-1\}}
+  \min\{\overline\Delta,2\eps_m\}|Z_m|n_m^{\mathrm{loc}}\right\}
+ \label{eq:local-coarse}
+\end{equation}
+と置く。このとき $E_T$ 上で、全ての $\eps\in(\eps_M,1)$ について
+\begin{align}
+ R_T&\le\overline\Delta+B_0(T)+\eps T\\
+ &\quad+2(C_p+C_{\mathrm{loc}})L^q
+                \sum_{m=m_0}^{J}\eps_m^{1-q}\\
+ &\quad+256C_{\mathrm{loc}}L^q\sigma^2\Lambda_T
+                \sum_{m=m_0}^{J}\eps_m^{-(q+1)}.
+ \label{eq:local-finite-bound}
+\end{align}
+$J<m_0$ の和は0とする。
+\end{statement}
+\begin{proof}
+命題25と同じ分解により、初回は $\overline\Delta$ 以下、小ギャップは $\eps T$ 以下。
+それ以外は $m\le J$ のスライスに入る。
+$t\in\mathcal T_m$ なら $\Delta_{t+1}\le2\eps_m$ なので、遠方ラウンドの点は
+$\X_{2\eps_m}\subseteq\X_{\kappa\eps_m}$ に属する。
+同じ尺度の遠方点は $r_m$-分離されているから、$m\ge m_0$ では
+\begin{equation}
+ |\mathcal T^{\mathrm{far}}_{m,\ge\eps}|\le C_p(L/\eps_m)^q.
+\end{equation}
+近傍ラウンドに割り当てるセルは $Z_m^{\mathrm{near}}$ に属する。
+補題23の閾値到達後の矛盾と補題24の計数をその中心だけに適用して
+\begin{equation}
+ |\mathcal T^{\mathrm{near}}_{m,\ge\eps}|
+ \le C_{\mathrm{loc}}n_m^{\mathrm{loc}}(L/\eps_m)^q.
+\end{equation}
+各ラウンドのギャップは $2\eps_m$ 以下なので、細尺度 $m$ の寄与は
+\begin{align}
+ &2\eps_m[C_p+C_{\mathrm{loc}}n_m^{\mathrm{loc}}](L/\eps_m)^q\\
+ &\quad\le2(C_p+C_{\mathrm{loc}})L^q\eps_m^{1-q}
+       +256C_{\mathrm{loc}}L^q\sigma^2\Lambda_T\eps_m^{-(q+1)}.
+\end{align}
+
+$m<m_0$ の粗尺度には局所条件を用いない。
+補題23で示した閾値到達後の矛盾は、近傍という条件を使わない。
+従って全スライスについて $|\mathcal T_m|\le n_m^{\mathrm{loc}}|Z_m|$。
+$\Delta_{t+1}\le\min\{\overline\Delta,2\eps_m\}$ と合わせて、粗尺度和は
+式\eqref{eq:local-coarse}の有限和以下である。
+スライスが互いに素なので $\overline\Delta T$ 以下でもある。
+以上を足して結論を得る。
+\end{proof}
+
+\step{粗尺度項の明示的な大きさ。}
+式\eqref{eq:local-count-cap}を使うと
+\begin{equation}
+ B_0(T)\le K_0+K_1\sigma^2\Lambda_T,
+ \label{eq:local-coarse-size}
+\end{equation}
+ここで、有限和の上限を $\min\{M,m_0-1\}$ として
+\begin{align}
+ K_0&=\sum_m\min\{\overline\Delta,2\eps_m\}|Z_m|,\\
+ K_1&=128\sum_m\min\{\overline\Delta,2\eps_m\}|Z_m|\eps_m^{-2}.
+\end{align}
+固定した $m_0,d,L,c,C_Z$ では、仮定9の大域上界を各 $|Z_m|$ に用いることにより、
+これらを $T$ に依存しない定数で上から抑えられる。
+この形で粗尺度項を残すため、「粗尺度を除けば」という省略は不要になる。
+
+\step{細尺度の和。}
+$J\ge m_0$ のとき、等比級数を直接評価すると
+\begin{equation}
+ L^q\sum_{m=m_0}^{J}\eps_m^{1-q}\le
+ \begin{cases}
+ C_qL^q\eps^{-(q-1)},&q>1,\\
+ L\,[2+\log_2^+(\eps_{m_0}/\eps)],&q=1,\\
+ \displaystyle\frac{L^q\eps_{m_0}^{1-q}}{1-2^{-(1-q)}},&0<q<1.
+ \end{cases}
+ \label{eq:local-geometric-sum}
+\end{equation}
+ここで $\log_2^+(u)=\max\{0,\log_2u\}$。
+$q>1$ の場合は比 $2^{q-1}>1$ の有限和、$q<1$ の場合は比 $2^{-(1-q)}<1$ の和である。
+$q=1$ では項数が $J-m_0+1$ となる。
+また、全 $q>0$ で
+\begin{equation}
+ L^q\sum_{m=m_0}^{J}\eps_m^{-(q+1)}\le C_qL^q\eps^{-(q+1)}.
+ \label{eq:local-statistical-sum}
+\end{equation}
+空和の場合もこれらの非負上界は使える。
+
+\begin{statement}{cor-local-rate}{系28}{局所的な統計次数に必要な深さ条件}
+命題27の条件で $\sigma>0$ とし、
+\begin{equation}
+ \eta_{q,T}=\left(\frac{L^q\sigma^2\Lambda_T}{T}\right)^{1/(q+2)}
+\end{equation}
+を定める。さらに
+\begin{equation}
+ 2\eps_M\le\eta_{q,T}<\eps_{m_0}
+ \label{eq:local-depth-condition}
+\end{equation}
+を仮定する。
+固定した $q,d,L,\sigma,m_0$ と被覆定数の下で、
+$\Lambda_T=O(\log T)$ でありこの条件が十分大きい $T$ で成立するなら、
+少なくとも $1-\delta$ の確率で
+\begin{equation}
+ R_T=O\!\left(
+ (L^q\sigma^2\Lambda_T)^{1/(q+2)}T^{(q+1)/(q+2)}\right).
+ \label{eq:local-rate}
+\end{equation}
+定数は固定した局所被覆条件にも依存する。
+\end{statement}
+\begin{proof}
+$\eps=\eta_{q,T}$ を命題27へ代入できるのは、
+式\eqref{eq:local-depth-condition}により $\eps>\eps_M$ であるためである。
+定義から
+\begin{align}
+ \eps T&=(L^q\sigma^2\Lambda_T)^{1/(q+2)}T^{(q+1)/(q+2)},\\
+ L^q\sigma^2\Lambda_T\eps^{-(q+1)}&=\eps T.
+\end{align}
+$q>1$ では幾何項 $L^q\eps^{-(q-1)}$ と $\eps T$ の比は
+\begin{equation}
+ \frac{L^q\eps^{-(q-1)}}{\eps T}
+ =\frac{L^q}{T\eps^q}
+ =\frac{\eps^2}{\sigma^2\Lambda_T}\longrightarrow0.
+\end{equation}
+$q=1$ の幾何項は対数、$q<1$ は定数であり、どちらも $\eps T$ に漸近的に吸収される。
+式\eqref{eq:local-coarse-size}の粗尺度項も $O(1+\Lambda_T)=O(\log T)$ なので同様である。
+命題27と補題16から結論を得る。
+\end{proof}
+
+\noindent\textbf{既定の深さについての制限。}
+仮定7は入力次元 $d$ から深さを決める。
+$q<d$ では、必要な $\eta_{q,T}$ が保持最細尺度より小さいことがあり、
+式\eqref{eq:local-depth-condition}は自動的には成立しない。
+その場合に無条件で使えるのは命題27の有限尺度上界であり、系28の次数ではない。
+例えば $\eps=\max\{2\eps_M,\eta_{q,T}\}<1$ を使うと、
+打ち切りによる $2T\eps_M$ の寄与が残る。
+
+$\eps_M\le1/(2T)$ を満たす、より深い別の尺度族を用いれば、
+固定した正の雑音に対しては十分大きい $T$ で必要な尺度に達する。
+ただしそれは実装の変更であり、本資料は原稿の実験にその変更を遡及適用しない。
+
+\noindent\textbf{無雑音の局所的補足。}
+$\sigma=0$ の命題27では統計項が消える。
+$q>1$ で $2\eps_M\le LT^{-1/q}<\eps_{m_0}$ なら $\eps=LT^{-1/q}$ により
+$R_T\le\overline\Delta+B_0(T)+O_q(LT^{(q-1)/q})$。
+$q=1$ で必要な深さがあれば $\eps=L/T$ から対数上界を得る。
+$0<q<1$ で $2\eps_M\le1/T<\eps_{m_0}$ なら $\eps=1/T$ とし、
+全項が $T$ に依存しない定数で抑えられる。
+これらは局所計数の補足であり、$d=1$ における新定理3・系14aの定数上界を弱めるものではない。
+
+\noindent\textbf{有限格子への自動適用はしない。}
+この小節は厳密最大化による $\Delta_{t+1}\le2\eps_m$ を使用する。
+近似最大化では $2\eps_m+\zeta$ へ変わるので、近最適集合と交わるセルの条件も確認し直す必要がある。
+大域的な有限格子保証は系13で既に与えており、
+原稿の有限格子実験に対する局所指数の説明を、新たな無条件の定理に読み替えない。

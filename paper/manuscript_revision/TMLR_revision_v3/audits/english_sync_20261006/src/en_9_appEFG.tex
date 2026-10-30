@@ -1,0 +1,451 @@
+\section{Comparisons with a Common Exploration Coefficient}
+\label{app:matched}
+
+To examine practical performance after controlling the exploration coefficient, we gave LiP-UCB, GridUCB, and HOO the common schedule \(\beta_t=C\log(t+1)\) and compared the cumulative regret \(R_T\) at \(T=10^4\).
+This setting controls the exploration coefficient and differs from the confidence radii used in the theorems.
+Here \(t\) is the number of observations made so far, and the upper bound used for the \((t+1)\)th query is computed with \(\beta_t=C\log(t+1)\). The total observation count of GridUCB and the post-observation update time of LiP-UCB were aligned by this convention.
+For HOO, \(\beta_t\) increases with \(t\), so at every round we update the upper confidence bounds of all nodes, including those outside the selected path, and the bounds computed from their children. We do not use the path-only update of the fixed-\(\log T\) version. The runs used to select the coefficient and the runs used to evaluate the selected coefficient used disjoint seeds.
+For LiP-UCB, \(\beta_t\) replaces \(\log(2/\delta_{t,m,z})\) in the cell radius \(\gamma_t(z,m)\) of Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening}.
+At \(t=T\), this logarithm equals \(\Lambda_T\) of Definition~\ref{def:confidence_log_factor}.
+For HOO, in the upper bound \(\hat\mu_{h,i}+\sigma\sqrt{2\beta_t/N_{h,i}}+\nu\rho^h\) of node \((h,i)\), \(\beta_t\) replaces the \(\log T\) in the confidence term \(\sqrt{2\log T/N_{h,i}}\) of the original paper. Here \(N_{h,i}\) is the number of observations in the node, and the smoothness term \(\nu\rho^h\) keeps the calibration of Appendix~\ref{app:experimental_implementation_details}.
+For GridUCB, \(\beta_t\) in the bonus \(\sigma\sqrt{2\beta_t/N_i}\) of grid point \(i\) replaces \(\log(\pi^2KN_i^2/(3\delta))\) of Appendix~\ref{app:experimental_implementation_details}.
+The confidence radii of the three methods therefore all have the form \(\sigma\sqrt{2\beta_t/N}\), and \(C\) has the same meaning for all of them.
+We restricted the comparison to LiP-UCB, GridUCB, and HOO, for which \(C\) changes only the confidence radius.
+For Zooming, the confidence radius also determines which points count as covered and when a new arm is activated.
+For HCT, GPO(HCT), POO, and StoSOO, the confidence radius also affects the refinement of the partition.
+For these methods, changing the coefficient therefore changes more than the selection bonus.
+For each method and problem, \(C^\star\) denotes the coefficient, among the 13 candidates tested, that minimized the median of \(R_T\) on the tuning runs.
+The selected coefficient was evaluated on separate runs.
+
+Here \(p_{95}\) is the 95th percentile of the cumulative regret across the evaluation runs with the same problem, method, and coefficient.
+This statistic characterizes the upper tail of the distribution of \(R_T\), where the regret is large.
+A theoretical high-probability bound, by contrast, bounds the cumulative regret with probability at least \(1-\delta\).
+For \(\delta=0.05\), the two quantities concern the same probability level, but the empirical \(p_{95}\) is not the theoretical bound.
+Because this appendix uses exploration coefficients that differ from those of the theorems, these experiments do not test the theoretical guarantees.
+
+\paragraph{One-dimensional problems.}
+On \texttt{triangle\_1d} (\(d_{\mathrm{near}}\approx0\)) and \texttt{sine\_1d} (\(d_{\mathrm{near}}\approx0.5\)), we varied \(C\) over 13 values (Table~\ref{tab:matched}).
+We expected the coefficient that minimizes the median regret on the tuning runs to differ across methods.
+In that case, a comparison at a single common \(C\) could favor a particular method.
+The observed ratios varied substantially with \(C\), and the ordering of the methods changed.
+On \texttt{triangle\_1d}, the ratio of the median regret of LiP-UCB to that of GridUCB was \(3.44\) at \(C=0.002\) and \(0.70\) at \(C=1\).
+
+We next ran each method at its own \(C^\star\) and compared them on \(n=400\) evaluation runs (Table~\ref{tab:tuned}).
+On \texttt{triangle\_1d}, the ratio of medians between LiP-UCB and GridUCB was \(1.56\), and the ratio of 95th percentiles was \(2.48\). The corresponding ratios against HOO were \(3.32\) and \(2.24\).
+On \texttt{sine\_1d}, the corresponding ratios against GridUCB were \(0.26\) and \(1.49\), and those against HOO were \(1.58\) and \(4.40\).
+The coefficient of each method was selected on the tuning seeds and then applied, fixed, on independent evaluation seeds. Even on \texttt{sine\_1d}, where the median of LiP-UCB was below that of GridUCB, its 95th percentile was above.
+
+\begin{table}[!htb]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{\textbf{Exploration coefficient and cumulative regret.} The three methods used the common schedule $\beta_t=C\log(t+1)$ in confidence radii of the form $\sigma\sqrt{2\beta_t/N}$, where $N$ is the relevant observation count. Each cell shows the median cumulative regret at $T=10^4$ over 40 evaluation runs and, in brackets, the 25th and 75th percentiles (IQR). The IQR is not a confidence interval. Boldface marks the value at the $C^\star$ of each method. The coefficient $C^\star$ was selected from 13 candidates by minimizing the median cumulative regret on the tuning runs. The $C$ that minimizes the median on the evaluation runs differs from $C^\star$ for LiP-UCB and GridUCB on \texttt{sine\_1d}. Table~\ref{tab:tuned} compares the methods at these selected coefficients. Zooming is excluded because its confidence radius also determines coverage and arm activation. For HCT, POO, GPO(HCT), and StoSOO, changing the radius also changes the refinement of the partition. The minimizing coefficient differed across methods and problems, which shows that a comparison at a single common $C$ can favor a particular method.}
+\label{tab:matched}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{\texttt{triangle\_1d}} & \multicolumn{3}{c}{\texttt{sine\_1d}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$C$ & LiP-UCB & GridUCB & HOO & LiP-UCB & GridUCB & HOO \\
+\midrule
+$0.002$ & 355 [193, 453] & 103 [91, 162] & 121 [85, 311] & 74 [16, 162] & \textbf{184 [180, 195]} & 29 [19, 50] \\
+$0.004$ & 359 [158, 467] & 111 [92, 174] & 150 [88, 307] & \textbf{46 [17, 118]} & 181 [177, 191] & 32 [24, 49] \\
+$0.008$ & 284 [130, 452] & 102 [63, 161] & 151 [79, 250] & 41 [14, 125] & 187 [182, 196] & \textbf{28 [23, 38]} \\
+$0.0156$ & 279 [132, 537] & 101 [63, 146] & 88 [74, 169] & 46 [14, 107] & 193 [185, 201] & 31 [25, 43] \\
+$0.0312$ & 245 [125, 498] & 101 [63, 109] & 81 [32, 169] & 40 [22, 86] & 195 [188, 201] & 36 [31, 44] \\
+$0.0625$ & 336 [193, 599] & 105 [66, 149] & 82 [20, 163] & 41 [15, 79] & 201 [195, 206] & 49 [43, 55] \\
+$0.125$ & 259 [152, 467] & \textbf{77 [72, 110]} & \textbf{30 [20, 84]} & 33 [10, 65] & 213 [208, 219] & 65 [60, 71] \\
+$0.25$ & 253 [131, 486] & 91 [86, 118] & 41 [31, 50] & 34 [22, 45] & 235 [228, 240] & 92 [86, 97] \\
+$0.5$ & 228 [83, 382] & 113 [108, 121] & 57 [47, 64] & 88 [80, 109] & 270 [264, 274] & 117 [115, 123] \\
+$1$ & \textbf{117 [92, 159]} & 168 [163, 175] & 93 [88, 102] & 204 [190, 214] & 325 [323, 329] & 154 [148, 158] \\
+$2$ & 200 [189, 217] & 256 [247, 260] & 144 [139, 154] & 314 [305, 321] & 416 [414, 420] & 195 [192, 200] \\
+$4$ & 307 [297, 318] & 393 [384, 399] & 208 [201, 214] & 439 [434, 450] & 569 [563, 575] & 264 [258, 272] \\
+$8$ & 442 [431, 449] & 585 [578, 593] & 281 [275, 286] & 607 [596, 618] & 837 [833, 842] & 342 [340, 348] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{A two-dimensional problem.}
+We also compared the cumulative regret at \(T=10^4\) on \texttt{single\_peak\_2d\_mid} under Gaussian noise.
+For each method, we selected among the 13 candidates the coefficient \(C^\star\) that minimized the median of \(R_T\) over 40 tuning runs.
+We then estimated the median and the 95th percentile of \(R_T\) from 400 evaluation runs with different seeds (Table~\ref{tab:tuned}).
+
+The ratio of the median cumulative regret of LiP-UCB to that of GridUCB was \(1.05\), with a paired 95\% bootstrap confidence interval of \([1.02,1.09]\). The interval did not contain 1.
+The ratio of \(p_{95}\) of LiP-UCB to that of GridUCB was \(1.85\), with a 95\% confidence interval of \([1.62,2.19]\). The interval did not contain 1.
+The ratio of medians of LiP-UCB to HOO was \(1.57\), with a 95\% confidence interval of \([1.47,1.68]\). The interval did not contain 1.
+The ratio of \(p_{95}\) of LiP-UCB to HOO was \(2.17\), with a 95\% confidence interval of \([1.88,2.80]\). The interval did not contain 1.
+
+\begin{table}[!htb]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\caption{\textbf{Cumulative regret after tuning the exploration coefficient.} For each method and problem, $C^\star$ was selected from 13 candidates by minimizing the median of $R_T$. The tuning runs number 16 for the one-dimensional problems and 40 for the two-dimensional problem. Each selection was evaluated on 400 separate runs under Gaussian noise ($\sigma=0.1$) with $T=10^4$. GridUCB is the baseline with a matched number of arms. The method rows report the mean, the median [IQR], and $p_{95}$ of the evaluation regret. Boldface marks the smallest statistic within each problem and does not indicate statistical significance. The ratio rows divide the median or $p_{95}$ of LiP-UCB by the corresponding statistic of the named method. Brackets are 95\% percentile-bootstrap confidence intervals obtained by resampling pairs of evaluation runs with the same seed. An interval that excludes $1$ indicates a difference, marked by an asterisk. A ratio below $1$ favors LiP-UCB.}
+\label{tab:tuned}
+\begin{tabular}{lrlll}
+\toprule
+Method & $C^\star$ & Mean & \shortstack{Median [IQR]\\Ratio [95\% CI]} & \shortstack{$p_{95}$\\Ratio [95\% CI]} \\
+\midrule
+
+\multicolumn{5}{l}{\texttt{triangle\_1d}} \\
+\quad LiP-UCB & $1$ & 169.2 & 120.0 [95.7, 204.9] & 421.9 \\
+\quad GridUCB & $0.125$ & 92.0 & 76.8 [72.0, 110.3] & \textbf{170.3} \\
+\quad HOO & $0.125$ & \textbf{70.3} & \textbf{36.2} [20.9, 91.4] & 188.4 \\
+\addlinespace
+\quad \emph{LiP-UCB / GridUCB} & & & 1.56\,$^\ast$ [1.49, 1.67] & 2.48\,$^\ast$ [2.36, 3.39] \\
+\quad \emph{LiP-UCB / HOO} & & & 3.32\,$^\ast$ [2.10, 4.02] & 2.24\,$^\ast$ [1.76, 2.82] \\
+\midrule
+\multicolumn{5}{l}{\texttt{sine\_1d}} \\
+\quad LiP-UCB & $0.004$ & 90.5 & 48.0 [14.2, 120.1] & 334.8 \\
+\quad GridUCB & $0.002$ & 191.1 & 183.8 [179.6, 196.2] & 224.2 \\
+\quad HOO & $0.008$ & \textbf{38.0} & \textbf{30.5} [22.8, 47.9] & \textbf{76.0} \\
+\addlinespace
+\quad \emph{LiP-UCB / GridUCB} & & & 0.26\,$^\ast$ [0.21, 0.31] & 1.49\,$^\ast$ [1.20, 1.70] \\
+\quad \emph{LiP-UCB / HOO} & & & 1.58\,$^\ast$ [1.24, 1.89] & 4.40\,$^\ast$ [3.38, 5.06] \\
+\midrule
+\multicolumn{5}{l}{\texttt{single\_peak\_2d\_mid}} \\
+\quad LiP-UCB & $1$ & 328.1 & 259.6 [223.0, 385.5] & 686.1 \\
+\quad GridUCB & $0.0625$ & 278.3 & 246.7 [238.5, 317.2] & 370.0 \\
+\quad HOO & $0.0156$ & \textbf{174.5} & \textbf{165.0} [123.3, 213.2] & \textbf{316.2} \\
+\addlinespace
+\quad \emph{LiP-UCB / GridUCB} & & & 1.05\,$^\ast$ [1.02, 1.09] & 1.85\,$^\ast$ [1.62, 2.19] \\
+\quad \emph{LiP-UCB / HOO} & & & 1.57\,$^\ast$ [1.47, 1.68] & 2.17\,$^\ast$ [1.88, 2.80] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Contributions of the Algorithm Components}
+\label{app:components}
+
+We examined how each component of LiP-UCB affects the cumulative regret \(R_T\), the upper-bound function, and the selected points.
+The reference method is LiP-UCB with all three components: Lipschitz propagation, the multiscale envelope, and recursive interval tightening.
+The problems are \texttt{triangle\_peak08} and \texttt{sine\_peak08}, abbreviated below as \texttt{triangle} and \texttt{sine}.
+The observation noise is Gaussian.
+
+Unless stated otherwise, a regret ratio divides the median \(R_T\) of the reference method across the evaluation runs by the median of the variant.
+A ratio below \(1\) favors the reference method.
+The statistic \(p_{95}\) is the 95th percentile of the evaluation regret, and ratios of \(p_{95}\) use the same order of numerator and denominator.
+The 95\% bootstrap confidence intervals for ratios are obtained by resampling pairs of runs with the same seed.
+When the text refers to a significant difference, it means that this interval excludes \(1\).
+Boldface only marks the smallest displayed value in each table and does not indicate statistical significance.
+
+For the diagnostics of the upper-bound functions, we used the observation histories obtained by the reference method.
+These diagnostics compare upper bounds computed from the same observations.
+In this respect they differ from the regret experiments, in which each variant selects its own observation points.
+The fixed scale was selected by minimizing the median of \(R_T\) over 20 tuning runs; the evaluation runs were not used for the selection.
+The comparison with the worst displayed fixed scale in Appendix~\ref{app:components_multiscale} is a separate, descriptive comparison based on the evaluation results.
+
+Recursive interval tightening takes, at each point, the smaller of the newly computed upper bound and the upper bound retained from the previous rounds.
+Except in the propagation experiment, the noise standard deviation is \(\sigma=0.1\), and the candidate grid is fixed to its default for \(T=3\times10^4\).
+The locations and the number of grid points were not changed when the evaluation horizon \(T\) was varied.
+
+\subsection{Lipschitz Propagation}
+
+Lipschitz propagation applies the upper bound obtained from the observations in a cell also to points outside that cell.
+We compared the reference method with a variant that truncates propagation at the cell boundary and measured the change in the median regret at \(T=10^4\).
+We varied the noise standard deviation \(\sigma\) from \(0.01\) to \(0.32\) and performed 150 runs per condition.
+For a fixed number of observations and fixed other parameters, the confidence radius is proportional to \(\sigma\).
+We therefore expected that the larger the noise, the smaller the reduction of the upper bound and of the cumulative regret due to propagation, so that the effect of propagation is stronger at low noise.
+
+The upper row of Figure~\ref{fig:ablation42-propagation} shows the ratio of the median \(R_T\) with propagation to the median without propagation.
+At \(\sigma=0.01\), this ratio was \(0.94\) on \texttt{triangle} and \(0.83\) on \texttt{sine}.
+For \(\sigma\ge0.1\) on \texttt{triangle} and \(\sigma\ge0.18\) on \texttt{sine}, the 95\% confidence interval contained \(1\), and no difference in median regret was detected.
+
+The lower row uses the observation histories of the first 20 runs of the reference method.
+For each run, we subtracted the upper bound of the reference method from the upper bound without propagation, averaged the difference over all candidate grid points after each update, and then averaged over time.
+This diagnostic decreased by two to three orders of magnitude as \(\sigma\) increased.
+Among the tested conditions, an improvement in regret was detected only at low noise, in agreement with the expectation.
+This result is also consistent with the claim of Appendix~\ref{app:comparison_repeated_sampling_ps} that PS-type methods which use pointwise empirical means directly as candidate scores are vulnerable to noise, because estimation errors can propagate irreversibly through the candidate set. At low noise, the benefit of exploiting the observations of nearby cells through Lipschitz propagation appears; at high noise, the confidence radii grow, and the improvement of the upper bound obtained by propagation becomes small.
+Because the maximum scale \(M\) and the grid size also change with \(\sigma\), this experiment does not isolate the effect of noise alone.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/ablation42_propagation_en.pdf}
+\caption{\textbf{Effect of propagation at different noise levels.} The left column uses \texttt{triangle\_peak08} and the right column uses \texttt{sine\_peak08}, with $T=10^4$. (a,b) Ratio of the median cumulative regret of LiP-UCB with propagation to that of the variant that truncates propagation at the cell boundary. Each method was run 150 times. Bands are 95\% bootstrap confidence intervals for the ratio from runs paired by seed, and dashed lines mark a ratio of $1$. (c,d) Upper-bound differences under the same observation histories as the first 20 runs of the reference method. For each run, the upper bound without propagation minus the upper bound of the reference method was averaged over the grid points after each update and then over time. Curves and bands show the median and IQR of this diagnostic across 20 runs; the bands are not confidence intervals. The horizontal axis is the standard deviation $\sigma$ of the Gaussian noise.}
+\label{fig:ablation42-propagation}
+\end{figure}
+
+\subsection{The Multiscale Envelope}
+\label{app:components_multiscale}
+
+The multiscale envelope takes, at each point, the minimum of the upper bounds obtained from several scales.
+We examined whether its cumulative regret is at most that of a suitably selected fixed scale.
+The comparison used the fixed scale that minimized the median of \(R_T\) over 20 tuning runs.
+The term \emph{selected fixed scale} refers to this candidate, not to the scale with the smallest regret on the evaluation runs.
+
+First, using the constants from the analysis of each variant, we compared the methods on 55 evaluation runs, separate from the tuning runs, at each \(T\in\{10^3,3\times10^3,10^4,3\times10^4\}\) (upper block of Table~\ref{tab:ablation42-multiscale}).
+In all eight combinations of problem and horizon, the median regret of LiP-UCB was significantly larger than the median of the selected fixed scale.
+The ratio of medians of LiP-UCB to the fixed scale ranged from \(1.04\) to \(1.42\) on \texttt{triangle}.
+On \texttt{sine}, this ratio increased monotonically with \(T\), taking the values \(1.30\), \(1.67\), \(2.19\), and \(3.07\).
+No corresponding monotone trend appeared on \texttt{triangle}.
+These conditions therefore did not support the hypothesis that, with the constants from the analysis, the multiscale method attains a median regret at most that of the selected fixed scale.
+
+This comparison includes both the difference in the construction of the envelope and the difference in the confidence radii.
+A union bound over several scales increases the constant in the confidence radius.
+To remove this difference in constants, we gave all variants the common schedule \(\beta_t=C\log(t+1)\) and varied \(C\) over 10 values at \(T=10^4\).
+For each \(C\), the fixed scale was selected on 20 tuning runs and evaluated on 40 separate runs (lower blocks of Table~\ref{tab:ablation42-multiscale} and Figure~\ref{fig:ablation42-multiscale}).
+This experiment controls the exploration coefficient and does not use the confidence radii of the theorems.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/ablation42_multiscale_en.pdf}
+\caption{\textbf{Cumulative regret of the multiscale method and the fixed-scale methods as the exploration coefficient varies.} All variants used $\beta_t=C\log(t+1)$, $T=10^4$, and $\sigma=0.1$. Curves show the median cumulative regret $R_T$ over 40 evaluation runs, and bands show the IQR, not confidence intervals. In the legend, $m$ denotes the fixed scale. Each diamond marks the $C$ at which the evaluation median of that curve is smallest. These displayed minima differ from the coefficients and scales selected on the tuning runs. Comparisons with the fixed scale selected on the tuning runs use ratios of evaluation medians. Statistical significance is not inferred from the appearance of the curves.}
+\label{fig:ablation42-multiscale}
+\end{figure}
+
+The \texttt{triangle\_peak08} and \texttt{sine\_peak08} blocks of Table~\ref{tab:ablation42-multiscale} show the median of each variant at each \(C\) and the fixed scale selected at that \(C\).
+For \(C<1\), the 95\% confidence interval for the ratio of medians against the selected fixed scale contained \(1\) in 10 of the 12 conditions.
+The exceptions were \texttt{sine} at \(C=0.0625\) and \(C=0.5\), where the fixed scale had a significantly smaller median regret, with ratios \(2.32\) and \(2.35\).
+In every tested condition with \(C\ge1\), the fixed scale also had a significantly smaller median regret.
+In this range, the ratios were \(1.06\)--\(1.25\) on \texttt{triangle} and \(1.55\)--\(2.51\) on \texttt{sine}.
+The size of the difference depended on \(C\), but the difference persisted under a common coefficient.
+The difference in the constants of the analyses alone therefore does not explain the advantage of the fixed scale.
+This comparison does not determine how much of the original difference is due to the union bound.
+
+The multiscale method showed an advantage over poorly performing fixed scales.
+For each \(C\), we identified, among the fixed scales displayed in the lower two blocks of Table~\ref{tab:ablation42-multiscale}, the one with the largest median evaluation regret.
+In every tested condition with \(C\ge0.0625\), the median regret of LiP-UCB was significantly smaller than that of this scale.
+The ratios ranged from \(0.22\) to \(0.62\) on \texttt{triangle} and from \(0.25\) to \(0.60\) on \texttt{sine}.
+This comparison scale was chosen from the evaluation results in order to describe the loss incurred by a wrong choice of scale.
+At smaller \(C\), the advantage was not consistently significant; only \texttt{triangle} at \(C=0.0156\) showed a significant difference.
+
+Within the tested conditions, these results support interpreting the benefit of the multiscale envelope as protection against committing to a poorly performing fixed scale, rather than as performance above the scale selected by tuning.
+This interpretation is limited to the two problems, the displayed fixed scales, and the exploration coefficients tested at \(T=10^4\).
+With the constants from the analysis, the ratio of median regret against the selected fixed scale increased with \(T\) on \texttt{sine}.
+This observation over a finite range, however, does not establish an asymptotic growth rate.
+
+\begin{table}[p]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Median cumulative regret of the multiscale method and the fixed-scale methods.} Each cell is the median of the evaluation regret $R_T$ and, in brackets, the 25th and 75th percentiles (IQR); smaller values are better. The IQR is not a confidence interval. The ratios in the text are ratios of these medians. Boldface marks the smallest displayed median in each row and does not indicate significance. All experiments used Gaussian noise with $\sigma=0.1$ and the default candidate grid for $T=3\times10^4$. The upper block uses the constants from the analysis of each variant and 55 evaluation runs. The lower blocks use $T=10^4$, a common $\beta_t=C\log(t+1)$, and 40 evaluation runs, and they do not use the confidence radii of the theorems. ``Selected $m$'' is the scale that minimized the median cumulative regret on 20 independent tuning runs; in the lower blocks the selection was repeated for each $C$. Because the selection is based on the tuning runs, it need not coincide with the scale with the smallest median on the evaluation runs (boldface).}
+\label{tab:ablation42-multiscale}
+\begin{tabular}{llrrr}
+\toprule
+Problem & $T$ & LiP-UCB & \shortstack{Selected\\fixed scale} & \shortstack{Selected\\$m$} \\
+\midrule
+\texttt{triangle\_peak08} & 1000 & 45.4 [43.6, 47.7] & \textbf{33.6 [32.2, 35.3]} & 2 \\
+ & 3000 & 89.9 [85.2, 93.7] & \textbf{63.2 [60.9, 65.6]} & 2 \\
+ & 10000 & 163.0 [156.6, 173.7] & \textbf{156.3 [153.2, 159.4]} & 2 \\
+ & 30000 & 322.8 [314.3, 338.8] & \textbf{263.1 [252.2, 271.1]} & 4 \\
+\addlinespace
+\texttt{sine\_peak08} & 1000 & 46.7 [44.3, 48.2] & \textbf{35.8 [33.6, 37.3]} & 1 \\
+ & 3000 & 94.3 [92.2, 97.5] & \textbf{56.5 [53.1, 59.0]} & 1 \\
+ & 10000 & 194.2 [190.7, 200.0] & \textbf{88.6 [78.9, 92.5]} & 1 \\
+ & 30000 & 385.2 [376.0, 397.4] & \textbf{125.6 [117.9, 135.1]} & 1 \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{tabular}{rrrrrrr}
+\toprule
+\multicolumn{7}{l}{\texttt{triangle\_peak08}} \\
+$C$ & LiP-UCB & $m=0$ & $m=2$ & $m=4$ & $m=6$ & \shortstack{Selected\\$m$} \\
+\midrule
+0.0156 & \textbf{274.9 [132.5, 435.8]} & 423.4 [264.5, 1661.3] & 330.0 [169.2, 624.4] & 333.2 [96.5, 440.2] & 369.3 [228.7, 495.3] & 4 \\
+0.0312 & 272.9 [137.7, 425.2] & 430.2 [257.2, 1555.1] & 350.1 [142.9, 567.2] & \textbf{242.9 [120.1, 564.1]} & 269.6 [175.4, 546.2] & 4 \\
+0.0625 & 271.5 [126.7, 408.6] & 437.7 [274.2, 1630.3] & 333.0 [144.7, 513.9] & 301.8 [160.4, 463.7] & \textbf{245.1 [137.7, 432.5]} & 4 \\
+0.125 & \textbf{203.8 [149.4, 414.4]} & 427.8 [262.4, 1410.6] & 270.6 [129.5, 498.0] & 317.1 [164.5, 502.3] & 220.4 [129.0, 493.6] & 6 \\
+0.25 & 187.6 [112.2, 359.4] & 406.0 [219.3, 1557.2] & 229.2 [124.2, 496.6] & \textbf{184.9 [57.9, 428.7]} & 231.2 [100.7, 442.7] & 4 \\
+0.5 & 171.7 [78.1, 330.5] & 400.8 [272.2, 2000.1] & 136.7 [126.3, 497.8] & \textbf{135.7 [53.5, 328.7]} & 155.2 [64.2, 337.7] & 6 \\
+1 & 93.8 [75.6, 130.4] & 425.6 [252.0, 2000.5] & 133.4 [129.0, 186.8] & \textbf{75.1 [58.2, 166.2]} & 122.1 [93.9, 166.7] & 4 \\
+2 & 119.2 [106.5, 131.6] & 431.9 [311.6, 1487.3] & 140.5 [134.3, 143.1] & \textbf{107.3 [94.3, 120.4]} & 223.8 [187.5, 263.3] & 4 \\
+4 & 170.3 [161.0, 179.9] & 491.5 [414.0, 506.2] & \textbf{160.7 [157.7, 165.6]} & 189.7 [171.1, 203.6] & 439.1 [407.0, 465.8] & 2 \\
+8 & 245.4 [233.7, 253.3] & 516.8 [503.0, 525.1] & \textbf{205.0 [201.4, 208.8]} & 347.2 [335.8, 362.5] & 762.4 [712.3, 774.8] & 2 \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{tabular}{rrrrrrr}
+\toprule
+\multicolumn{7}{l}{\texttt{sine\_peak08}} \\
+$C$ & LiP-UCB & $m=0$ & $m=1$ & $m=2$ & $m=4$ & \shortstack{Selected\\$m$} \\
+\midrule
+0.0156 & 46.4 [16.5, 80.1] & 38.1 [12.0, 141.6] & 30.1 [8.4, 88.7] & 41.1 [11.4, 77.3] & \textbf{24.3 [8.4, 86.5]} & 1 \\
+0.0312 & \textbf{27.8 [12.4, 97.6]} & 68.6 [16.3, 175.3] & 29.7 [6.6, 87.9] & 47.4 [10.2, 98.9] & 33.2 [14.3, 70.7] & 4 \\
+0.0625 & 56.8 [28.4, 101.0] & 95.3 [34.7, 177.5] & 31.2 [10.0, 76.4] & 24.5 [13.5, 80.1] & \textbf{20.1 [11.5, 39.1]} & 2 \\
+0.125 & 35.0 [17.4, 65.4] & 99.0 [64.9, 174.5] & 27.5 [8.4, 77.5] & \textbf{23.8 [12.6, 43.1]} & 24.1 [14.1, 37.7] & 1 \\
+0.25 & 34.8 [27.1, 54.3] & 137.5 [89.6, 168.6] & 24.6 [11.4, 38.1] & \textbf{24.0 [18.9, 41.1]} & 35.6 [25.4, 48.6] & 1 \\
+0.5 & 61.9 [52.9, 74.0] & 174.0 [133.0, 200.1] & \textbf{26.3 [17.2, 38.9]} & 37.8 [31.9, 45.6] & 67.8 [59.4, 72.4] & 1 \\
+1 & 97.5 [91.2, 104.0] & 196.8 [174.8, 228.8] & \textbf{38.8 [29.7, 46.8]} & 67.9 [59.0, 75.9] & 118.8 [110.0, 133.5] & 1 \\
+2 & 139.7 [134.5, 146.9] & 246.0 [205.8, 272.8] & \textbf{55.8 [49.7, 65.6]} & 103.3 [99.8, 108.2] & 191.1 [179.4, 198.4] & 1 \\
+4 & 188.6 [183.0, 195.8] & 319.2 [304.3, 324.6] & \textbf{100.6 [93.2, 109.1]} & 157.0 [151.0, 163.5] & 304.1 [286.9, 313.5] & 1 \\
+8 & 263.2 [258.3, 273.8] & 376.0 [366.8, 380.8] & \textbf{169.8 [160.2, 175.0]} & 260.1 [247.2, 266.1] & 474.0 [455.1, 502.3] & 1 \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\end{table}
+
+\subsection{Recursive Interval Tightening}
+
+We assessed the effect of recursive interval tightening by comparison with a variant that does not retain the pointwise minimum with the past upper bounds and instead recomputes the upper bound from the active cells at every round.
+Each method was run 55 times, and each method selected its own observation points.
+The ratio of the median regret of LiP-UCB to that of the variant without tightening was \(0.90\)--\(0.97\) on \texttt{sine} and about \(0.98\) on \texttt{triangle} (upper block of Table~\ref{tab:ablation42-recursion}).
+
+For each of the first 20 runs of the reference method, we reconstructed from the same observations an upper bound without recursive interval tightening. The lower block reports diagnostics that compare this bound with the upper bound of the reference method.
+The rounds in which the point selected by the reference method was also a maximizer of this alternative bound made up only \(0.2\)--\(35\%\) of all rounds.
+At the maximizer of the alternative bound nearest to the point selected by the reference method, the true objective value was \(0.3\)--\(0.7\) lower than at the selected point.
+These diagnostics compare the next selection under a common history; they do not measure the agreement between two methods run independently.
+
+The results supported the expectation of a slight improvement in median regret, but not the expectation that tightening would rarely change the selected point.
+The diagnostics under a common history and the regret comparison between independently run methods measure different quantities. The diagnostics alone therefore do not determine the difference in cumulative regret. One possible reason for the small difference is that each variant updates its upper bound in response to the observations obtained at the points it selected itself, but this is one interpretation.
+
+\begin{table}[!htb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Effect of recursive interval tightening on cumulative regret and upper bounds.} We used $\sigma=0.1$ and the default candidate grid for $T=3\times10^4$. The upper block compares LiP-UCB with tightening against a variant that performs no tightening and reconstructs the upper bound from the active cells at every round, with 55 runs per method. Each method selected its own observation points. Each cell is the mean $\pm$ sample standard deviation (denominator $n-1$) and $p_{95}$ of $R_T$; smaller values are better. Standard deviations describe the variation across runs, not standard errors or confidence intervals. Boldface marks the smaller mean or $p_{95}$ in each condition and does not indicate significance. Medians are compared separately in the text. The lower block gives medians of diagnostics over the first 20 runs of the reference method, with both upper bounds computed from the same observations. Maximizer agreement is the fraction of rounds in which the point selected by the reference method also maximizes the upper bound without tightening. Objective gap is the temporal mean of the objective value at the nearest such maximizer minus the objective value at the point selected by the reference method. Both diagnostics exclude the initial round.}
+\label{tab:ablation42-recursion}
+\par\smallskip\textbf{Comparison of cumulative regret}\par\smallskip
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+ & & \multicolumn{2}{c}{LiP-UCB (with tightening)} & \multicolumn{2}{c}{Without tightening} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Problem & $T$ & Mean $\pm$ SD & $p_{95}$ & Mean $\pm$ SD & $p_{95}$ \\
+\midrule
+\texttt{triangle\_peak08} & 1000 & $\mathbf{45.9 \pm 3.6}$ & $51.9$ & $46.5 \pm 3.3$ & $\mathbf{51.8}$ \\
+ & 3000 & $\mathbf{90.1 \pm 7.0}$ & $\mathbf{103.2}$ & $92.3 \pm 7.5$ & $106.2$ \\
+ & 10000 & $\mathbf{164.3 \pm 12.3}$ & $\mathbf{183.9}$ & $167.9 \pm 9.9$ & $184.6$ \\
+ & 30000 & $\mathbf{326.2 \pm 19.1}$ & $356.0$ & $330.4 \pm 16.7$ & $\mathbf{355.4}$ \\
+\texttt{sine\_peak08} & 1000 & $\mathbf{46.3 \pm 2.9}$ & $\mathbf{50.0}$ & $52.1 \pm 2.9$ & $56.4$ \\
+ & 3000 & $\mathbf{94.6 \pm 4.3}$ & $\mathbf{100.1}$ & $101.0 \pm 4.2$ & $109.1$ \\
+ & 10000 & $\mathbf{195.0 \pm 7.3}$ & $\mathbf{205.9}$ & $204.8 \pm 7.9$ & $218.3$ \\
+ & 30000 & $\mathbf{386.5 \pm 13.2}$ & $\mathbf{406.8}$ & $398.2 \pm 11.9$ & $415.4$ \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\textbf{Selection diagnostics under a common history}\par\smallskip
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llrr}
+\toprule
+Problem & $T$ & \shortstack{Maximizer\\agreement} & \shortstack{Objective\\gap} \\
+\midrule
+\texttt{triangle\_peak08} & 1000 & 0.056 & -0.377 \\
+ & 3000 & 0.019 & -0.520 \\
+ & 10000 & 0.006 & -0.638 \\
+ & 30000 & 0.002 & -0.674 \\
+\texttt{sine\_peak08} & 1000 & 0.345 & -0.265 \\
+ & 3000 & 0.120 & -0.499 \\
+ & 10000 & 0.036 & -0.597 \\
+ & 30000 & 0.013 & -0.681 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Effects of the Finite Grid}
+\label{app:grid}
+
+The LiP-UCB implementation selects a point by maximizing the upper envelope \(\overline f_t\) over a finite grid \(\mathcal G\) (Corollary~\ref{cor:finite_grid_maximization}).
+Let
+\[
+e_t\triangleq\sup_{x\in\mathcal X}\overline f_t(x)-\overline f_t(x_{t+1})
+\]
+denote the envelope deficit of the selected point.
+The proof of the corollary (Appendix~\ref{app:finite_grid_maximization}) uses the grid only through the bound \(e_t\le\zeta\),
+where \(\zeta\triangleq L\rho(\mathcal G)\).
+Because \(\overline f_t\) is \(L\)-Lipschitz, a maximizer over the grid loses at most \(L\rho(\mathcal G)\), and this loss is the per-round maximization error \(\zeta\) added in the proof of the corollary.
+The same analysis applies to other selection rules that satisfy \(e_t\le\zeta\), provided that \(\zeta\le\varepsilon_M/4\) and the remaining hypotheses of Corollary~\ref{cor:finite_grid_maximization} hold. In the experiments we verified the maximization-error inequality and examined the cumulative regret \(R_T\) both in the range covered by this guarantee and at tolerances beyond it.
+
+We used \texttt{triangle\_peak08}, whose maximizer is \(x^\star=0.3\), with \(T=10^4\) and Gaussian noise with standard deviation \(\sigma=0.1\), and performed 120 runs per condition.
+We use the index
+\[
+\chi\triangleq\frac{4\zeta}{\varepsilon_M},
+\]
+which normalizes the maximization tolerance \(\zeta\) by the theoretical threshold \(\varepsilon_M/4\). Here \(\varepsilon_M=2^{-M}\) is the finest dyadic width retained under Assumption~\ref{ass:scale_depth}, and condition~\eqref{eq:grid_compatibility} is equivalent to \(\chi\le1\).
+For the grid methods, \(\zeta=L\rho(\mathcal G)\), so \(\chi=4L\rho(\mathcal G)/\varepsilon_M\). Here \(\rho(\mathcal G)\) is the covering radius of Corollary~\ref{cor:finite_grid_maximization}, that is, the maximum distance from a point of the domain to its nearest grid point.
+In this experiment we fixed \(L=1\) and \(\varepsilon_M=2^{-8}\) and varied the spacing \(h\) of the regular grid, which includes the endpoints, so that \(\rho(\mathcal G)=h/2\) and hence \(\chi\) took the values \(0.5,1,2,4,8,16,32,64\). The number of grid points is \(512/\chi+1\): \(1025\) points at \(\chi=0.5\) and \(9\) points at \(\chi=64\).
+The shifted grid used the same spacing \(h\) as the regular grid at each \(\chi\).
+The tolerance oracle used \(\zeta=\chi\varepsilon_M/4\) as its tolerance at each \(\chi\).
+The default grid of the implementation corresponds to \(\chi=0.5\) (Remark~\ref{rem:grid_instantiation}).
+
+At each \(\chi\), we compared three maximization methods, the regular grid, the shifted grid, and the tolerance oracle, with exact maximization of the envelope.
+The shifted grid is the regular grid shifted randomly while keeping its spacing, with both endpoints of the domain added.
+The shifted grid therefore has one more point than the regular grid.
+The tolerance oracle selects a point from the admissible set at time \(t\),
+\[
+\mathcal A_t(\zeta)\triangleq\left\{x\in\X:\ \sup_{x'\in\X}\overline f_t(x')-\overline f_t(x)\le\zeta\right\},
+\]
+that is, the set of points whose envelope value is within \(\zeta\) of the maximum.
+The three methods share the common error limit \(\zeta=L\rho(\mathcal G)\), but their selected points and observation histories differ.
+Below, the \emph{ratio to exact maximization} of a method is its median regret divided by the median regret under exact maximization.
+The horizontal axis of Figure~\ref{fig:oracle} is \(\chi\), and each value of \(\chi\) mentioned in the text corresponds to the point at that tick of the axis.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/oracle_gradation_camera_en.pdf}
+\caption{\textbf{Effect of the maximization method and the tolerance on cumulative regret and on the admissible set.} We used \texttt{triangle\_peak08}, $T=10^4$, and Gaussian noise with $\sigma=0.1$, with 120 runs per condition. The horizontal axis of both panels is the coarseness index $\chi=4\zeta/\varepsilon_M$, and the dotted line marks the boundary $\chi=1$ of the condition of Corollary~\ref{cor:finite_grid_maximization}. (a) Median and IQR of the cumulative regret $R_T$ for each method. The horizontal line and band for exact maximization are the common baseline for all tolerances. (b) For each oracle run, the fraction of audited rounds in which $x^\star$ belonged to the admissible set $\mathcal A_t(\zeta)$. The curve and band are the median and IQR of this fraction across 120 runs. The initial round is excluded. The bands in both panels describe the variation across runs and are not confidence intervals. Comparisons of medians with exact maximization use the 95\% confidence intervals of the ratios in Table~\ref{tab:oracle-merged}.}
+\label{fig:oracle}
+\end{figure}
+
+We measured \(e_t\) using the envelope \(\overline f_t\) obtained from the observation history of each run itself.
+The inequality \(e_t\le\zeta\) held at every audited round of every run (Table~\ref{tab:oracle-merged}).
+Excluding the initial round, we audited every round for the oracle and every tenth round for the two grid methods.
+The mean normalized error \(e_t/\zeta\) was about \(0.6\) for the oracle, \(0.76\)--\(0.96\) for the regular grid, and \(0.81\)--\(0.99\) for the shifted grid.
+Thus, a common error limit did not produce equal realized maximization errors.
+
+At the default grid coarseness (\(\chi=0.5\)), the ratios to exact maximization were \(1.005\) for the shifted grid and \(1.003\) for the oracle.
+Neither comparison detected a difference in median regret.
+The ratio of the regular grid, however, was \(0.939\), significantly below \(1\) (Figure~\ref{fig:oracle}(a) and Table~\ref{tab:oracle-merged}).
+The shifted grid showed no corresponding advantage.
+The alignment of the regular grid points with the dyadic partition points may contribute to this advantage.
+The numbers of grid points also differ, however, so this comparison does not identify the cause.
+
+As the grid became coarser, the change in cumulative regret depended on the maximization method.
+At \(\chi=4\), the ratio to exact maximization was significantly above \(1\) for both the shifted grid and the oracle.
+The ratio of the oracle kept increasing and reached \(2.89\) at \(\chi=64\).
+A smaller mean normalized maximization error did not consistently correspond to a smaller cumulative regret.
+At \(\chi=64\), for example, the mean errors were \(0.59\), \(0.96\), and \(0.99\) for the oracle, the regular grid, and the shifted grid, in this order.
+The ratios of median regret were \(2.89\), \(3.03\), and \(1.74\) in the same order.
+The mean error alone therefore does not explain the ordering of the cumulative regret.
+We did not isolate the effect of where or when the maximization errors occurred.
+
+Figure~\ref{fig:oracle}(b) relates the tolerance to the fraction of audited rounds in which the admissible set contained the true maximizer.
+The admissible set \(\mathcal A_t(\zeta)\) always contains a maximizer of the envelope, but it need not contain the maximizer \(x^\star\) of the objective.
+For each oracle run, we computed the fraction of audited rounds in which \(x^\star\) belonged to the admissible set.
+At \(\chi=0.5\), the median of this fraction across 120 runs was about \(0.12\).
+The corresponding median for the regular-grid runs was about \(0.09\).
+Satisfying the tolerance condition therefore does not guarantee that the true maximizer is available for selection.
+These comparisons describe the performance differences between maximization methods; they do not test the cumulative regret bound for approximate maximization.
+
+\begin{table}[!htb]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Normalized maximization error and cumulative regret.} We used \texttt{triangle\_peak08}, $T=10^4$, and $\sigma=0.1$, with $n=120$ runs per row. The coarseness index is $\chi=4\zeta/\varepsilon_M$ ($4L\rho(\mathcal G)/\varepsilon_M$ for the grids), and the default grid has $\chi=0.5$. At each $\chi$, the three methods share the error \emph{limit} $\zeta=L\rho(\mathcal G)$, not the realized error, the distribution of selections, or the observation history. The realized error is $e_t=\sup_x\overline f_t(x)-\overline f_t(x_{t+1})$. The mean of $e_t/\zeta$ averages over the audited rounds within each run and then over the 120 runs. The inequality $e_t\le\zeta$ held at all $11{,}519{,}040$ audited rounds of all runs (maximum $e_t/\zeta=1.000$, zero violations). Excluding the initial round, the oracle was audited at every round and the grid methods at every tenth round. The shifted grid keeps both endpoints and has one more point than the regular grid. The regret columns give the median and IQR across 120 runs. The ratio divides the median of each method by the median of exact maximization. The 95\% confidence intervals are percentile-bootstrap intervals from runs paired by seed. An asterisk indicates that the unrounded interval excludes $1$. No correction for multiple comparisons was applied. The ratios describe performance and do not test the cumulative regret bound for approximate maximization.}
+\label{tab:oracle-merged}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{rrlrll}
+\toprule
+ & & & Normalized error & \multicolumn{2}{c}{Cumulative regret} \\
+\cmidrule(lr){4-4}\cmidrule(lr){5-6}
+$\chi$ & $\zeta$ & Method & Mean $e_t/\zeta$ & Median [IQR] & \shortstack{Ratio to exact maximization\\{}[95\% CI]} \\
+\midrule
+\multicolumn{3}{l}{Exact maximization} & $0$ & 174.1 [167.1, 179.9] & --- \\
+\midrule
+$0.5$ & $0.00049$ & Regular grid & 0.760 & 163.5 [156.4, 168.1] & 0.939\,$^{*}$ [0.92, 0.95] \\
+ &  & Shifted grid & 0.812 & 175.0 [167.3, 181.5] & 1.005 [0.99, 1.01] \\
+ &  & Tolerance oracle & 0.619 & 174.6 [167.3, 182.8] & 1.003 [0.99, 1.01] \\
+\addlinespace
+$1$ & $0.00098$ & Regular grid & 0.789 & 159.5 [152.7, 166.3] & 0.916\,$^{*}$ [0.90, 0.93] \\
+ &  & Shifted grid & 0.857 & 173.6 [166.8, 180.7] & 0.997 [0.98, 1.01] \\
+ &  & Tolerance oracle & 0.641 & 176.3 [169.7, 182.8] & 1.013 [1.00, 1.03] \\
+\addlinespace
+$2$ & $0.00195$ & Regular grid & 0.815 & 164.3 [156.7, 171.9] & 0.943\,$^{*}$ [0.92, 0.96] \\
+ &  & Shifted grid & 0.888 & 174.3 [168.0, 185.2] & 1.001 [0.98, 1.02] \\
+ &  & Tolerance oracle & 0.652 & 177.4 [171.2, 183.9] & 1.019\,$^{*}$ [1.00, 1.04] \\
+\addlinespace
+$4$ & $0.00391$ & Regular grid & 0.839 & 159.7 [155.1, 166.0] & 0.917\,$^{*}$ [0.90, 0.93] \\
+ &  & Shifted grid & 0.916 & 186.8 [177.2, 191.9] & 1.073\,$^{*}$ [1.05, 1.09] \\
+ &  & Tolerance oracle & 0.648 & 188.0 [177.9, 196.0] & 1.079\,$^{*}$ [1.06, 1.09] \\
+\addlinespace
+$8$ & $0.00781$ & Regular grid & 0.809 & 151.3 [145.2, 158.8] & 0.869\,$^{*}$ [0.85, 0.88] \\
+ &  & Shifted grid & 0.954 & 175.7 [152.8, 196.0] & 1.009 [0.96, 1.07] \\
+ &  & Tolerance oracle & 0.623 & 213.0 [204.8, 221.0] & 1.223\,$^{*}$ [1.20, 1.24] \\
+\addlinespace
+$16$ & $0.01562$ & Regular grid & 0.803 & 205.6 [200.7, 210.5] & 1.181\,$^{*}$ [1.17, 1.19] \\
+ &  & Shifted grid & 0.976 & 157.8 [114.6, 204.9] & 0.906 [0.78, 1.00] \\
+ &  & Tolerance oracle & 0.603 & 253.9 [245.2, 262.2] & 1.458\,$^{*}$ [1.43, 1.48] \\
+\addlinespace
+$32$ & $0.03125$ & Regular grid & 0.918 & 165.7 [162.8, 168.3] & 0.952\,$^{*}$ [0.94, 0.96] \\
+ &  & Shifted grid & 0.984 & 186.2 [99.9, 279.2] & 1.069 [0.82, 1.26] \\
+ &  & Tolerance oracle & 0.604 & 335.8 [327.1, 346.2] & 1.928\,$^{*}$ [1.91, 1.96] \\
+\addlinespace
+$64$ & $0.06250$ & Regular grid & 0.958 & 527.9 [525.1, 530.4] & 3.031\,$^{*}$ [3.00, 3.06] \\
+ &  & Shifted grid & 0.987 & 302.7 [125.9, 483.9] & 1.739\,$^{*}$ [1.23, 2.09] \\
+ &  & Tolerance oracle & 0.593 & 502.5 [495.5, 513.5] & 2.886\,$^{*}$ [2.85, 2.92] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\end{document}

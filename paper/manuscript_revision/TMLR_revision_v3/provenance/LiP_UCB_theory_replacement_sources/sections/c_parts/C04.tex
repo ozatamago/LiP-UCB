@@ -1,0 +1,40 @@
+\subsection{単位立方体に対する充填上界}
+\begin{statement}{lem-packing}{補題20}{単位立方体の充填数}
+\begin{equation}
+ C_d^{\mathrm{pack}}=\frac{2^d(1+\sqrt d)^d}{v_d}
+ \label{eq:packing-constant}
+\end{equation}
+と置くと、
+\begin{equation}
+ \Pack([0,1]^d,r)\le C_d^{\mathrm{pack}}r^{-d}
+ \quad(0<r\le\sqrt d),\qquad
+ \Pack([0,1]^d,r)=1\quad(r>\sqrt d).
+ \label{eq:packing-bound}
+\end{equation}
+したがって、全ての $r>0$ で
+$\Pack([0,1]^d,r)\le1+C_d^{\mathrm{pack}}r^{-d}$ である。
+\end{statement}
+\begin{proof}
+相異なる点間距離が $r$ より大きい集合 $S$ の各点に半径 $r/2$ の開球を置く。
+球は互いに交わらず $[-r/2,1+r/2]^d$ 内に入るので
+\begin{equation}
+ |S|v_d(r/2)^d\le(1+r)^d.
+\end{equation}
+$r\le\sqrt d$ なら $(1+r)^d\le(1+\sqrt d)^d$ を使い、$S$ について上限を取る。
+$r>\sqrt d=\diam(\X)$ なら二点を置けないので充填数は1である。
+\end{proof}
+
+仮定9と $r_m=\eps_m/(8L)$ より、任意の保持尺度で
+\begin{align}
+ |Z_m|&\le C_Z\left[1+C_d^{\mathrm{pack}}
+             \left(\frac{8L}{c\eps_m}\right)^d\right]\\
+ &\le K_{\mathrm{cov}}\left[1+\left(\frac{L}{\eps_m}\right)^d\right],
+ \label{eq:cell-bound}
+\end{align}
+ただし
+\begin{equation}
+ K_{\mathrm{cov}}=
+ \max\left\{1,C_Z\max\left\{1,C_d^{\mathrm{pack}}(8/c)^d\right\}\right\}.
+ \label{eq:cov-constant}
+\end{equation}
+この $1+$ を残すことで、$L$ が小さくセル半径が領域直径を超える場合も、同じ式で扱える。

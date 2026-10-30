@@ -1,0 +1,15 @@
+{
+  "pages": 55,
+  "v2_files_checked": 426,
+  "v2_changed_files": [],
+  "compiled_pdf_sha256": "84fb84eb5380cbe4c7fd9963eda20d67fd458bdf3f2befc2d59afa4dc2d19295",
+  "source_sha256": "730480d21a18906befc558d18302192deb786cab0ece507044f22799d3357f20",
+  "pdf_matches_build": true,
+  "all_fonts_embedded": true,
+  "latex_errors_or_reference_or_box_warnings": [],
+  "known_package_warning": "LuaTeX-ja microtype patch compatibility warning",
+  "font_info": "Japanese italic shapes fall back to upright Japanese fonts. No missing characters.",
+  "visual_review": "Previous full-document review retained; updated table, corollary and proof inspected on pages 2, 8 and 24.",
+  "scope": "Japanese identified reference; English and anonymous submission variants pending.",
+  "latest_revision": "Lower bound corollary restricted to 0<L<=T^(1/d); table and summaries aligned; unrestricted appendix retained."
+}

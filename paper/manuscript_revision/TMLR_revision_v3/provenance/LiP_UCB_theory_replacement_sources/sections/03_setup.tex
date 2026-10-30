@@ -1,0 +1,98 @@
+\section{準備}
+\subsection{問題設定}
+\place{対応：原稿第3.1節。基本仮定は維持し、ミニマックス値を明示する。}
+整数 $d\ge1$ と $T\ge1$ を固定し、$\X=[0,1]^d$ とする。
+$\norm{x}$ はユークリッドノルム、$\|x\|_\infty=\max_k|x_k|$ は最大値ノルムである。
+$\log$ は自然対数、$\log_2$ は底2の対数、$[T]=\{1,\ldots,T\}$ とする。
+
+\begin{statement}{ass-lipschitz}{仮定1}{リプシッツ連続性}
+未知の関数 $f:\X\to[0,1]$ は試行開始前に固定され、既知の定数 $L>0$ に対して
+\begin{equation}
+ |f(x)-f(y)|\le L\norm{x-y}\qquad(x,y\in\X)
+ \label{eq:lipschitz}
+\end{equation}
+を満たす。$L$ は定数の上限であり、最小のリプシッツ定数に一致する必要はない。
+\end{statement}
+連続性とコンパクト性から最大化点が存在する。
+\begin{equation}
+ f^\star=\max_{x\in\X}f(x),\qquad
+ x^\star\in\argmax_{x\in\X}f(x),\qquad
+ \Delta(x)=f^\star-f(x)
+ \label{eq:gap}
+\end{equation}
+と置く。$\Delta$ 自体も $L$-リプシッツである。実際、
+\begin{equation}
+ |\Delta(x)-\Delta(y)|=|f(y)-f(x)|\le L\norm{x-y}.
+ \label{eq:gap-lipschitz}
+\end{equation}
+また、すべての $x$ について
+\begin{equation}
+ 0\le\Delta(x)\le\min\{1,L\norm{x-x^\star}\}
+ \le\min\{1,L\sqrt d\}.
+ \label{eq:gap-cap}
+\end{equation}
+
+各ラウンドで方策は $x_t\in\X$ を選び、$Y_t=f(x_t)+\eta_t$ を観測する。
+$x_t$ は観測直前の情報 $\mathcal F_{t-1}$ に可測とし、
+$\mathcal F_{t-1}$ にはその選択に必要な内部乱数を含める。
+関数はアルゴリズムの実現した乱数を見て変更されない。
+
+\begin{statement}{ass-noise}{仮定2}{条件付き準ガウス雑音}
+既知の $\sigma\ge0$ に対して、すべての $t$ と $\lambda\in\R$ について
+\begin{equation}
+ \E[\eta_t\mid\mathcal F_{t-1}]=0,\qquad
+ \E[e^{\lambda\eta_t}\mid\mathcal F_{t-1}]
+ \le e^{\lambda^2\sigma^2/2}
+ \label{eq:noise-assumption}
+\end{equation}
+がほとんど確実に成立する。独立同分布は要求しない。
+\end{statement}
+無雑音の場合は $Y_t=f(x_t)$ である。
+$\Delta_t=\Delta(x_t)$ とし、すべての評価を含む累積リグレットを
+\begin{equation}
+ R_T=\sum_{t=1}^{T}\Delta_t
+ \label{eq:regret}
+\end{equation}
+と定義する。無料の初期評価は与えない。式\eqref{eq:gap-cap}より、方策によらず
+\begin{equation}
+ R_T\le\min\{T,L\sqrt d\,T\}.
+ \label{eq:trivial-regret}
+\end{equation}
+
+無雑音のミニマックス値は
+\begin{equation}
+ V_T(L)=\inf_{\mathcal A}\sup_{f\in\F}
+ \E_{\mathcal A}[R_T(\mathcal A,f)],\qquad
+ \F=\{f:\X\to[0,1]: f\text{ は }L\text{-リプシッツ}\}
+ \label{eq:minimax}
+\end{equation}
+とする。期待値は内部乱数について取る。方策は $L,d,T$ を知ってよく、
+計算量は制限しない。無雑音の上界は各乱数実現に対して成立する。
+雑音ありの上界の確率は、観測雑音と内部乱数の両方を含む。
+
+$B(z,r)=\{x\in\R^d:\norm{x-z}\le r\}$、
+$v_d=\pi^{d/2}/\Gamma(d/2+1)$、
+$d_t(x)=\min_{i\le t}\norm{x-x_i}$ と置く。
+添字付きの $d_t$ は距離であり、入力次元 $d$ とは区別する。
+
+\subsection{Piyavskii--Shubert アルゴリズム}
+\place{対応：原稿第3.2節・アルゴリズム1。方策は変更しない。}
+任意の初期点 $x_1\in\X$ を選び、正確な $f(x_1)$ を観測する。
+$t\ge1$ 回の評価の後、
+\begin{align}
+ \widehat f_t(x)&=\min_{1\le i\le t}
+       \{f(x_i)+L\norm{x-x_i}\},\label{eq:ps-envelope}\\
+ x_{t+1}&\in\argmax_{x\in\X}\widehat f_t(x)
+ \label{eq:ps-select}
+\end{align}
+とし、$f(x_{t+1})$ を観測する。同点処理は任意の可測な規則でよい。
+有限個の連続関数の最小値は連続なので、最大化点は存在する。
+本資料では\eqref{eq:ps-select}を厳密に解く。
+
+任意の $i\le t$ に対して $f(x)\le f(x_i)+L\norm{x-x_i}$ であるから、
+\begin{equation}
+ f(x)\le\widehat f_t(x)\qquad(x\in\X).
+ \label{eq:ps-optimism}
+\end{equation}
+この楽観性と選択則を、無雑音解析の全体で用いる。
+観測済み点を再評価することも禁止しない。

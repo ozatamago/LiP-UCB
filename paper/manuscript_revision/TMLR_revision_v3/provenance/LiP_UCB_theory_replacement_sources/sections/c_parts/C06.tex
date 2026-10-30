@@ -1,0 +1,64 @@
+\subsection{近傍観測による局所的な幅と観測後誤差の制御}
+$t\le T$ なので、全ての活性セルについて
+\begin{align}
+ \log(2/\delta_{t,m,z})
+ &=\log\frac{\pi^2t^2S_M}{3\delta}\le\Lambda_T,\\
+ \gamma_t(z,m)&\le\overline\gamma_T(N_t(z,m)).
+ \label{eq:radius-domination}
+\end{align}
+$\overline\gamma_T(n)$ は $n$ について非増加である。
+ラウンド依存の $\gamma_t$ 自体は、セルを訪問しなければ増大し得るため、
+無条件に $t$ について減少するとは述べない。
+
+\begin{statement}{lem-local-width}{補題22}{活性セルが導く幅の上界}
+任意の $t\ge1,x\in\X,(z,m)\in A_t$ について
+\begin{equation}
+ w_t(x)\le\gamma_t(z,m)+Lr_m+L\norm{x-z}
+ \le\overline\gamma_T(N_t(z,m))+Lr_m+L\norm{x-z}.
+ \label{eq:local-width}
+\end{equation}
+\end{statement}
+\begin{proof}
+更新式から $\ub_t(x)\le U_{t,z,m}(x)$、$\lb_t(x)\ge L_{t,z,m}(x)$ である。
+よって
+\begin{align}
+ 2w_t(x)&=\ub_t(x)-\lb_t(x)\\
+ &\le U_{t,z,m}(x)-L_{t,z,m}(x)\\
+ &=2\gamma_t(z,m)+2Lr_m+2L\norm{x-z}.
+\end{align}
+2で割り、式\eqref{eq:radius-domination}を使う。
+この上界自体には良事象は不要である。
+\end{proof}
+
+\begin{statement}{lem-post-cell}{補題22a}{観測点を含むセルによる観測後誤差の上界}
+$E_T$ 上で、尺度 $m$ と時刻 $t$ を固定する。
+$x_t\in C_m(z_t)$ となる中心 $z_t$ を一つ選ぶ。
+このとき $N_t(z_t,m)\ge1$ であり、
+\begin{equation}
+ 0\le\omega_t\le4Lr_m+2\gamma_t(z_t,m).
+ \label{eq:post-cell}
+\end{equation}
+\end{statement}
+\begin{proof}
+現在の観測 $x_t$ 自体が当該セルに入るので $N_t\ge1$。
+このセルの過去の任意の観測点 $x_s$ に対して
+\begin{equation}
+ \norm{x_s-x_t}\le\norm{x_s-z_t}+\norm{x_t-z_t}\le2r_m.
+\end{equation}
+したがって
+\begin{align}
+ \bar f_t(z_t,m)-f(x_t)
+ &=\frac{1}{N_t(z_t,m)}\sum_{s\le t:x_s\in C_m(z_t)}(f(x_s)-f(x_t))\\
+ &\le\frac{1}{N_t(z_t,m)}\sum_{s\le t:x_s\in C_m(z_t)}2Lr_m
+ =2Lr_m.
+\end{align}
+$E_T$ 上で $\widehat\mu_t\le\bar f_t+\gamma_t$ であり、$\norm{x_t-z_t}\le r_m$ なので
+\begin{align}
+ \ub_t(x_t)
+ &\le\widehat\mu_t(z_t,m)+\gamma_t(z_t,m)+Lr_m+L\norm{x_t-z_t}\\
+ &\le\bar f_t(z_t,m)+2\gamma_t(z_t,m)+2Lr_m\\
+ &\le f(x_t)+4Lr_m+2\gamma_t(z_t,m).
+\end{align}
+$f(x_t)$ を引く。非負性は補題17による。
+この議論は近傍ラウンドと遠方ラウンドの区別を必要としない。
+\end{proof}

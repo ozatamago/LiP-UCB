@@ -1,0 +1,51 @@
+{
+ "ablation_4_2": {
+  "minimum_grid_error_slack": null,
+  "mismatches": [],
+  "resolved_tie_counts": {
+   "random": 30700
+  }
+ },
+ "e1": {
+  "minimum_grid_error_slack": 0.000488281249,
+  "mismatches": [],
+  "resolved_tie_counts": {
+   "random": 1400
+  }
+ },
+ "e3": {
+  "minimum_grid_error_slack": null,
+  "mismatches": [],
+  "resolved_tie_counts": {
+   "random": 520
+  }
+ },
+ "e4": {
+  "minimum_grid_error_slack": null,
+  "mismatches": [],
+  "resolved_tie_counts": {
+   "random": 400
+  }
+ },
+ "e5": {
+  "minimum_grid_error_slack": null,
+  "mismatches": [],
+  "resolved_tie_counts": {
+   "random": 120
+  }
+ },
+ "oracle_4_3": {
+  "minimum_grid_error_slack": null,
+  "mismatches": [],
+  "resolved_tie_counts": {
+   "random": 3960
+  }
+ },
+ "s1": {
+  "minimum_grid_error_slack": null,
+  "mismatches": [],
+  "resolved_tie_counts": {
+   "random": 2256
+  }
+ }
+}

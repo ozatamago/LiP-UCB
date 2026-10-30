@@ -1,0 +1,88 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\paragraph{Setup.}
+We evaluated LiP-UCB on seven synthetic problems with \(d\in\{1,2\}\).
+The five observation models are Gaussian noise, Rademacher noise, uniform noise, Bernoulli reward observations, and asymmetric bounded zero-mean noise.
+The horizon is \(T=10{,}000\), and each pair of method and condition was run 40 times (seeds \(0,\ldots,39\)).
+In the main comparison, the confidence radii of LiP-UCB, GridUCB, Zooming, and StoSOO used the sub-Gaussian parameter \(\sigma\) of the observation model.
+The main comparison includes four baselines: two variants of GridUCB~\citep{kleinberg2004continuum,auer2007continuous}, which combines a uniform discretization with a finite-armed UCB (one with a coarse grid and one whose number of arms is matched to the finest scale of LiP-UCB), Zooming~\citep{kleinberg2008metric,kleinberg2019metric}, and StoSOO~\citep{valko2013stoso}.
+The analyses of HOO~\citep{bubeck2011xarmed}, HCT~\citep{azar2014hct}, POO~\citep{grill2015poo}, and GPO(HCT)~\citep{shang2019general_parallel_optimization} assume the reward range \([0,1]\) and have no \(\sigma\). We compared these four methods in two settings in which all methods have the same information. We compared the PS-type method based on repeated averaging~\citep{gokcesu2024ps_aaai} on two one-dimensional problems.
+The implementations of HOO, HCT, GPO(HCT), POO, and StoSOO build on PyXAB~\citep{li2023pyxab}.
+Appendix~\ref{app:experimental_implementation_details} gives the confidence radii, partitions, and maximization settings of every method.
+LiP-UCB maximized its upper envelope \(\overline f_t\) over a finite grid.
+The problem definitions, implementation details, statistical methods, and results for all 35 combinations of problem and observation model are given in Appendix~\ref{app:experimental_implementation_details}.
+
+\paragraph{Main results.}
+Figure~\ref{fig:gaussian-comparison} shows the cumulative regret under Gaussian noise with \(\sigma=0.1\)
+on two one-dimensional problems (\texttt{triangle\_peak08}, \texttt{sine\_peak08}) and two two-dimensional problems (\texttt{single\_peak\_2d\_mid}, \texttt{ridge\_2d}).
+The ranking of the methods depended on the problem.
+On all four problems, the mean cumulative regret of LiP-UCB was smaller than that of GridUCB with a matched number of arms (a grid whose number of arms $K$ equals the resolution $(L/\epsilon)^d$ at the scale $\epsilon=(L^d\sigma^2/T)^{1/(d+2)}$ corresponding to the statistical term of LiP-UCB), Zooming, and StoSOO. The comparison with GridUCB on a coarse grid depended on the problem: LiP-UCB was smaller on \texttt{triangle\_peak08} and \texttt{ridge\_2d} and larger on \texttt{sine\_peak08} and \texttt{single\_peak\_2d\_mid}.
+Over all 35 combinations, the median regret of LiP-UCB was smaller than that of Zooming and StoSOO under all 35 conditions, smaller than that of GridUCB with a matched number of arms under 20 conditions, and smaller than that of GridUCB on a coarse grid under only 9 conditions (Appendix~\ref{app:detailed_results}). Among the five methods, LiP-UCB ranked first under 9 conditions, second under 11, and third under 15.
+A coarse grid chosen without \(\sigma\) is a strong baseline on smooth synthetic problems. The advantage of LiP-UCB in not having to choose a grid scale appears in the multiscale results of Appendix~\ref{app:components}.
+The union bound of LiP-UCB ranges over all scales, cell centers, and visit counts.
+The comparison therefore also reflects the differences among the confidence radii prescribed by the analyses of the methods, all given the same \(\sigma\).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/gaussian_main_sigma_known.pdf}
+\caption{Cumulative regret under Gaussian noise (\(\sigma=0.1\), \(T=10{,}000\), 40 runs).
+All five methods use the \(\sigma\) of the observation model in their own analytical confidence radii.
+Columns, from left to right: \texttt{triangle\_peak08}, \texttt{sine\_peak08}, \texttt{single\_peak\_2d\_mid}, and \texttt{ridge\_2d}.
+Curves are means.
+Shaded regions are one sample standard deviation across runs, not confidence intervals.
+The vertical scale differs across panels.}
+\label{fig:gaussian-comparison}
+\end{figure}
+
+\paragraph{Auxiliary experiments.}
+The second half of Appendix~\ref{app:detailed_results} and Appendices~\ref{app:matched}--\ref{app:grid} report experiments that supplement the main comparison.
+Under Bernoulli observations with only the reward range known, all methods use the sub-Gaussian upper bound \(1/2\). On the seven problems, the win--loss--undecided record of LiP-UCB against HOO was 3--4--0 (Appendix~\ref{par:bernoulli-nine}).
+On noiseless one-dimensional problems, running PS \eqref{eq:ps_proxy_noiseless}--\eqref{eq:ps_proxy_argmax_noiseless} with exact maximization over the continuous domain, the cumulative regret stayed below \(0.6\) times the upper bound $2L$ of Theorem~\ref{thm:regret_bound_d_geometric} at every time up to $T=10^5$, for all five initial points and both tie-breaking rules (Appendix~\ref{par:noiseless-ps-2L}).
+In the comparison with the PS-type method based on repeated averaging (\(K=465\) repetitions), the median regret of LiP-UCB was smaller under 9 of the 10 conditions; the exception was \texttt{triangle\_1d} under Bernoulli observations (Appendix~\ref{par:gg-comparison}).
+
+We also compared the methods under a common logarithmic exploration schedule \(\beta_t=C\log(t+1)\) with the coefficient \(C\) tuned for each method (Appendix~\ref{app:matched}).
+The median regret of LiP-UCB was smaller than that of GridUCB on \texttt{sine\_1d} (ratio \(0.26\)) and larger on \texttt{triangle\_1d} (ratio \(1.56\)).
+It was larger than that of HOO on all three problems tested. Combined with the Bernoulli results, this shows that LiP-UCB does not outperform HOO in either setting.
+This comparison is not a test of the theorems, because its constants differ from those of the theorems.
+We also examined the contributions of the components of LiP-UCB (Appendix~\ref{app:components}).
+Lipschitz propagation reduced the median regret detectably only at low noise.
+Recursive interval tightening slightly reduced the median regret on \texttt{sine\_peak08}.
+The multiscale envelope did not outperform the fixed scale selected on tuning runs.
+It did, however, prevent the loss incurred by committing to a poorly performing fixed scale.
+We also examined the effect of the finite grid (Appendix~\ref{app:grid}).
+The hypothesis of Corollary~\ref{cor:finite_grid_maximization} held at every audited round.
+At the default grid, neither a randomly shifted grid nor a tolerance oracle differed detectably from exact maximization in median regret.
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this paper, we analyzed the cumulative regret in the original $d$-dimensional input space while keeping Piyavskii--Shubert (PS)-type maximization of a conical envelope. In the noiseless setting, we showed that, for every initial point and tie-breaking rule,
+\[
+R_T\le
+\begin{cases}
+2L,&d=1,\\
+3\sqrt d\,LT^{(d-1)/d},&d\ge2.
+\end{cases}
+\]
+For the class of functions with range $[0,1]$, we also proved a matching cumulative lower bound, so the minimax regret of noiseless Lipschitz optimization is $\Theta_d(\min\{T,LT^{(d-1)/d}\})$, and for $0<L\le T^{1/d}$ the PS policy attains this rate in both $L$ and $T$ (Proposition~\ref{v3:cor-minimax}). We also confirmed, with runs of PS that maximize the envelope exactly over the continuous domain, that the upper bound for $d=1$ does not grow with $T$: for every initial point and tie-breaking rule tested, the cumulative regret stayed below $0.6$ times $2L$ up to $T=10^5$. In the noisy setting, we proposed LiP-UCB and proved the high-probability upper bound
+\[
+R_T=O_{d,c,C_{\mathcal Z}}\!\left(LT^{(d-1)/d}+
+(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right)
+\]
+under conditionally sub-Gaussian noise. The logarithmic factor $\Lambda_T$ appears only in the statistical term. For fixed $d,L,\sigma>0$, the statistical term dominates asymptotically, and with $\delta=T^{-2}$ the dependence of the expected cumulative regret on $T$ and $\log T$ matches the lower bound of \citet[Theorem~9]{pmlr-v130-singh21a} (Corollary~\ref{cor:fixed_positive_noise_rate}).
+
+In numerical experiments that combined seven synthetic problems and five observation models, with the \(\sigma\) of the observation model given to every method, the median regret of LiP-UCB was smaller than that of Zooming and StoSOO under all 35 conditions and smaller than that of GridUCB with a matched number of arms under 20 conditions, but smaller than that of GridUCB on a coarse grid under only 9 conditions. LiP-UCB did not outperform HOO, either under Bernoulli observations with only the reward range given or with the exploration coefficient tuned for each method. It outperformed the PS-type method based on repeated averaging under 9 of 10 conditions. In the component analysis, the effect of Lipschitz propagation was limited to low noise, and the multiscale envelope did not outperform the fixed scale selected by tuning but avoided the loss incurred by committing to a poorly performing fixed scale (median ratio \(0.22\)--\(0.62\) relative to the worst fixed scale). The finite-grid condition held at every audited round, and at the default grid no difference from exact maximization was detected. The central contribution of this paper is the cumulative regret guarantees; the numerical experiments supplement them by describing the finite-horizon behavior of LiP-UCB.
+
+The core of the analysis is the two-point gap constraint obtained from the selection rule and the packing of balls of variable radii. In the noiseless setting, this constraint directly bounds a power sum of the gaps. In the noisy setting, recursive interval tightening connects the post-observation error to future selections and splits the regret into a geometric term and the sum of the observation errors. Combining this split with a bound on the sum of the confidence radii over the cell visit counts yields the main theorem without changing the scale depth of the algorithm. The finite-grid guarantee also applies to the run that performs approximate maximization itself. Improving computational efficiency, including approximate envelope maximization, adaptive estimation of $L$ and $\sigma$, and extensions to high-dimensional problems remain as future work.
+
+Finally, we describe the broader implication of this work for Lipschitz bandits. A Lipschitz bandit is a geometric sequential decision problem that exploits the metric structure of the action space. In existing methods such as HOO and Zooming, the algorithmic geometry is represented mainly by hierarchical cells or adaptively placed covering balls, and covering and packing numbers are used in the analysis to control the complexity of exploration. This work instead converts cell-level statistics into a global confidence envelope of Lipschitz cones and connects the spatial shrinkage of that envelope to the cumulative regret through the packing geometry of the original \(d\)-dimensional space. This connection captures, on the same multiscale geometry, how many unresolved regions can coexist at each spatial resolution and how far an observation in one region can shrink the uncertainty around it through Lipschitz propagation. This representation opens the possibility of using covering and packing geometry not only as a complexity measure that evaluates the exploration sequence after the run but also as part of the acquisition rule that determines the next query point. More broadly, it can serve as a starting point for extending the geometry of Lipschitz bandits from an analytical quantity that describes the difficulty of a problem after the fact to a design principle that actively guides the allocation of observations.
+
+% References
+\bibliography{bib}
+
+\newpage
+
+\appendix
+
+\numberwithin{figure}{section}
+\numberwithin{table}{section}

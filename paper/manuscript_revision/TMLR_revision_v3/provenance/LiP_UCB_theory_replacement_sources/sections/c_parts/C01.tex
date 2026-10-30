@@ -1,0 +1,56 @@
+\subsection{設定と記法}
+セル統計と包絡線は第5.1節のとおりとする。
+$t\le T$ までに制限した良事象を $E_t$ とし、$E_0$ は全確率空間とする。
+$E_T\subseteq E_t$ である。
+セル内の真の関数値の平均は同じセルに入った観測点の平均であり、
+セル中心の値そのものではない。その差は後でリプシッツ条件により評価する。
+
+\noindent\textbf{観測後の誤差。}
+本資料で追加する解析量は
+\begin{equation}
+ \omega_t=\ub_t(x_t)-f(x_t)\qquad(1\le t\le T)
+ \label{eq:post-error}
+\end{equation}
+である。$E_T$ 上で非負となる。
+$x_t$ を選ぶ前の $\ub_{t-1}$ ではなく、$Y_t$ を取り込んだ後の $\ub_t$ を使う。
+原稿付録Gの最大化誤差 $e_t$ とは別の記号である。
+
+\noindent\textbf{保持尺度とセル数。}
+$M=\lceil\log_2(2/a_T)\rceil$ より
+\begin{align}
+ \log_2(2/a_T)\le M&<\log_2(2/a_T)+1,\\
+ \frac{a_T}{4}<\eps_M&\le\frac{a_T}{2}.
+ \label{eq:depth-interval}
+\end{align}
+$r_m$ は $m$ について減少するから、
+$cr_m\ge cr_M>ca_T/(32L)$ である。
+補題20の充填上界と、$r>\sqrt d$ のとき $\Pack(\X,r)=1$ であることから
+\begin{align}
+ |Z_m|
+ &\le C_Z\left[1+C_d^{\mathrm{pack}}\left(\frac{32L}{ca_T}\right)^d\right],\\
+ S_M
+ &\le C_Z(M+1)\left[1+C_d^{\mathrm{pack}}
+             \left(\frac{32L}{ca_T}\right)^d\right].
+ \label{eq:total-cells}
+\end{align}
+固定した $d,L,\sigma,c,C_Z$ では、
+$a_T\ge\min\{1,LT^{-1/d}\}$ と $M=O(\log T)$ より
+$S_M$ は $T$ の多項式と $\log T$ の積で抑えられる。
+したがって $\log S_M=O(\log T)$ である。
+この計算は付録C.4の補題20を用いるが、補題20の証明は純粋に幾何学的であり循環しない。
+
+\noindent\textbf{旧計数のための二進集合。}
+$m=0,\ldots,M$ と $\eps\in(\eps_M,1)$ について
+\begin{align}
+ \mathcal T_m
+ &=\{t\in\{1,\ldots,T-1\}:\eps_{m+1}<w_t(x_{t+1})\le\eps_m\},\\
+ \mathcal T_{m,\ge\eps}
+ &=\{t\in\mathcal T_m:\Delta_{t+1}\ge\eps\},\\
+ \mathcal T^{\mathrm{near}}_{m,\ge\eps}
+ &=\{t\in\mathcal T_{m,\ge\eps}:d_t(x_{t+1})\le r_m\},\\
+ \mathcal T^{\mathrm{far}}_{m,\ge\eps}
+ &=\{t\in\mathcal T_{m,\ge\eps}:d_t(x_{t+1})>r_m\}
+ \label{eq:dyadic-sets}
+\end{align}
+とする。近傍と遠方は互いに素で、その和集合が $\mathcal T_{m,\ge\eps}$ である。
+これらの集合は命題25とC.10に用い、新しい定理12の主証明には用いない。

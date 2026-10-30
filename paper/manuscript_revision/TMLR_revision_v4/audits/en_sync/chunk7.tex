@@ -1,0 +1,180 @@
+\begin{lemma}
+\label{v3:lem-post-cell}
+On $\mathcal E_T$, fix a scale $m$ and a round $t$. Since the cell family at each scale covers $\X$ (Section~\ref{sec:noisy_algorithm}), we can choose a center $z_t$ with $x_t\in C_m(z_t)$.
+Then $N_t(z_t,m)\ge1$ and
+\begin{equation*}
+ 0\le\omega_t\le4Lr_m+2\gamma_t(z_t,m).
+\end{equation*}
+\end{lemma}
+\begin{proof}
+Since $x_t$ itself lies in this cell, $N_t(z_t,m)\ge1$. For any observation point $x_s$ ($s\le t$) in this cell,
+\begin{equation*}
+ \norm{x_s-x_t}\le\norm{x_s-z_t}+\norm{x_t-z_t}\le2r_m
+\end{equation*}
+so by Assumption~\ref{asm:lipschitz},
+\begin{align*}
+ \mu_t(z_t,m)-f(x_t)
+ &=\frac{1}{N_t(z_t,m)}\sum_{s\le t:x_s\in C_m(z_t)}(f(x_s)-f(x_t))\\
+ &\le\frac{1}{N_t(z_t,m)}\sum_{s\le t:x_s\in C_m(z_t)}2Lr_m
+ =2Lr_m.
+\end{align*}
+Since $(z_t,m)$ is an active cell, \eqref{eq:upper-envelope} gives $\ub_t(x_t)\le U_{t,z_t,m}(x_t)$. Moreover, on $\mathcal E_T$ we have $\hat\mu_t\le\mu_t+\gamma_t$, and $\norm{x_t-z_t}\le r_m$, so
+\begin{align*}
+ \ub_t(x_t)
+ &\le\hat\mu_t(z_t,m)+\gamma_t(z_t,m)+Lr_m+L\norm{x_t-z_t}\\
+ &\le\mu_t(z_t,m)+2\gamma_t(z_t,m)+2Lr_m\\
+ &\le f(x_t)+4Lr_m+2\gamma_t(z_t,m).
+\end{align*}
+Subtracting $f(x_t)$ from both sides gives the upper bound. Nonnegativity follows from Lemma~\ref{lem:validity_interval_tightening}.
+\end{proof}
+
+\begin{lemma}
+\label{v3:lem-radius-sum}
+For any scale $m\in\{0,\dots,M\}$, assign to each round one center satisfying $x_t\in C_m(z_t)$.
+Independently of the selection rule and of the good event,
+\begin{equation*}
+ \sum_{t=1}^{T}\gamma_t(z_t,m)
+ \le2\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+For each center $z\in\mathcal Z_m$, define the set of rounds to which $z$ is assigned as $\mathcal T_z\coloneqq\{t\le T:z_t=z\}$. Since each round is assigned exactly one center, $\{\mathcal T_z\}_{z\in\mathcal Z_m}$ is a partition of $[T]$, and $\sum_{z\in\mathcal Z_m}|\mathcal T_z|=T$.
+At the $k$th round $t$ of $\mathcal T_z$, the cell $C_m(z)$ contains at least $k$ points including $x_t$, so $N_t(z,m)\ge k$, and $\Lambda_t\le\Lambda_T$ ($t\le T$) gives $\gamma_t(z,m)\le\sigma\sqrt{2\Lambda_T/k}$.
+Therefore, by $\sum_{k=1}^{a}k^{-1/2}\le2\sqrt a$ and the Cauchy--Schwarz inequality,
+\begin{equation*}
+ \sum_{t=1}^{T}\gamma_t(z_t,m)
+ =\sum_{z\in\mathcal Z_m}\sum_{t\in\mathcal T_z}\gamma_t(z,m)
+ \le2\sigma\sqrt{2\Lambda_T}\sum_{z\in\mathcal Z_m}\sqrt{|\mathcal T_z|}
+ \le2\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}.
+\end{equation*}
+\end{proof}
+
+\begin{lemma}
+\label{lem:cube_packing_bound}
+Let $V_d=\pi^{d/2}/\Gamma(d/2+1)$ be the volume of the unit ball in $\mathbb R^d$, and let $C_d^{\mathrm{pack}}\coloneqq2^d(1+\sqrt d)^d/V_d$. For the packing number of Section~\ref{sec:problem_setting}, for every $r>0$,
+\begin{equation*}
+ \Pack([0,1]^d,r)\le1+C_d^{\mathrm{pack}}r^{-d}.
+\end{equation*}
+Hence, under the generalized condition of Appendix~\ref{app:noisy_setup}, if we let $K_{\mathrm{cov}}\coloneqq\max\{1,C_{\mathcal Z}\max\{1,C_d^{\mathrm{pack}}(8/c)^d\}\}$, then at each scale $m\in\{0,\dots,M\}$,
+\begin{equation}
+ |\mathcal Z_m|\le K_{\mathrm{cov}}\left(1+\left(\frac{L}{\eps_m}\right)^d\right)
+ \label{eq:cell-bound}
+\end{equation}
+holds, and for the total number of cells,
+\begin{equation}
+ S_M\le C_{\mathcal Z}(M+1)\left(1+C_d^{\mathrm{pack}}\left(\frac{32L}{ca_T}\right)^d\right)
+ \label{eq:total-cells}
+\end{equation}
+holds.
+\end{lemma}
+\begin{proof}
+If we place an open ball of radius $r/2$ at each point of a set $S$ whose distinct points are more than $r$ apart, then the balls are pairwise disjoint and lie in $[-r/2,1+r/2]^d$, so
+\begin{equation*}
+ |S|V_d(r/2)^d\le(1+r)^d.
+\end{equation*}
+If $r\le\sqrt d$, then $(1+r)^d\le(1+\sqrt d)^d$ gives $|S|\le C_d^{\mathrm{pack}}r^{-d}$, and if $r>\sqrt d=\diam(\X)$, two such points cannot be placed, so $|S|\le1$. Taking the supremum over $S$ gives the first claim.
+
+By the generalized condition and $r_m=\eps_m/(8L)$, we have $|\mathcal Z_m|\le C_{\mathcal Z}(1+C_d^{\mathrm{pack}}(8L/(c\eps_m))^d)$, which is at most the right-hand side of \eqref{eq:cell-bound}. Keeping this $1+$ lets the same expression handle the case in which $L$ is small and the cell radius exceeds the diameter of the domain.
+Moreover, since $r_m$ decreases in $m$ and $\eps_M>a_T/4$ gives $cr_m\ge cr_M>ca_T/(32L)$, we have, for each $m$, $|\mathcal Z_m|\le C_{\mathcal Z}(1+C_d^{\mathrm{pack}}(32L/(ca_T))^d)$. Summing over the $M+1$ scales gives \eqref{eq:total-cells}.
+\end{proof}
+
+\begin{proposition}
+\label{v3:prop-single-scale}
+Under Assumption~\ref{asm:lipschitz}, let $r_m=\eps_m/(8L)$. If exact maximization is used, then on the good event $\mathcal E_T$, for every scale $m\in\{0,\dots,M\}$,
+\begin{equation*}
+ R_T\le b_d LT^{(d-1)/d}+\eps_mT
+       +8\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}
+\end{equation*}
+holds. Here $b_d$ is as in Lemma~\ref{v3:lem-post-one}.
+\end{proposition}
+\begin{proof}
+Applying Lemmas~\ref{v3:lem-post-reduction}, \ref{v3:lem-post-one}, \ref{v3:lem-post-cell}, and~\ref{v3:lem-radius-sum} in this order, and finally using $8Lr_m=\eps_m$, we obtain
+\begin{align*}
+ R_T
+ &\le b_d LT^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t\\
+ &\le b_d LT^{(d-1)/d}+2\sum_{t=1}^{T}
+        (4Lr_m+2\gamma_t(z_t,m))\\
+ &=b_d LT^{(d-1)/d}+8Lr_mT+4\sum_{t=1}^{T}\gamma_t(z_t,m)\\
+ &\le b_d LT^{(d-1)/d}+8Lr_mT
+             +8\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}\\
+ &=b_d LT^{(d-1)/d}+\eps_mT
+             +8\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}.
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:regret_bound_local_threshold_maintext}]
+By Lemma~\ref{lem:clean_event_probability}, $\Prob(\mathcal E_T)\ge1-\delta$. Below we argue deterministically on $\mathcal E_T$.
+
+By \eqref{eq:cell-bound} and $\sqrt{a+b}\le\sqrt a+\sqrt b$, Proposition~\ref{v3:prop-single-scale} gives
+\begin{align}
+ R_T
+ &\le b_dLT^{(d-1)/d}+\eps_mT
+  +8\sigma\sqrt{2\Lambda_TK_{\mathrm{cov}}T
+                      (1+(L/\eps_m)^d)}\notag\\
+ &\le b_dLT^{(d-1)/d}+\eps_mT
+  +8\sqrt{2K_{\mathrm{cov}}}\left(
+      \sigma\sqrt{\Lambda_TT}+\sqrt{L^d\sigma^2\Lambda_TT\eps_m^{-d}}\right)
+ \label{eq:single-scale-expanded}
+\end{align}
+The coefficient $8\sqrt{2K_{\mathrm{cov}}}$ depends only on $d,c,C_{\mathcal Z}$.
+
+First, we handle the coarse case. The inequality $\Lambda_T>1$ follows from $T\ge2,S_M\ge1,\delta<1$.
+If $LT^{-1/d}\ge1$, the geometric term is at least $T$, and if $(L^d\sigma^2\Lambda_T/T)^{1/(d+2)}\ge1$, the statistical term is at least $T$.
+In either case, by $R_T\le T$, if $C_{d,c,C_{\mathcal Z}}\ge1$, then \eqref{eq:lip-main-general} holds.
+Below we assume that
+\begin{equation}
+ LT^{-1/d}<1,\qquad
+ \left(\frac{L^d\sigma^2\Lambda_T}{T}\right)^{1/(d+2)}<1
+ \label{eq:fine-case}
+\end{equation}
+holds.
+
+Next, we choose the scale used in the analysis. Consider the two conditions
+\begin{equation}
+ \eps_m\ge LT^{-1/d},\qquad
+ \eps_m\ge\left(\frac{L^d\sigma^2\Lambda_T}{T}\right)^{1/(d+2)}
+ \label{eq:scale-conditions}
+\end{equation}
+and let $m$ be the largest integer $m\ge0$ that satisfies both.
+Since $\eps_0=1$ and \eqref{eq:fine-case} imply that $m=0$ satisfies both conditions, this $m$ exists.
+Since $\Lambda_T>1$, $\eps_T^\star$ is at most the maximum of the two right-hand sides in \eqref{eq:scale-conditions}, and by \eqref{eq:fine-case} this maximum is less than 1.
+Hence $a_T=\eps_T^\star$, and $\eps_M\le a_T/2$ gives $\eps_M\le\eps_T^\star/2$.
+Therefore $\eps_M$ fails at least one of the two conditions, and $m<M$.
+Moreover, by the maximality of $m$, $\eps_{m+1}=\eps_m/2$ also fails at least one of the two conditions, so
+\begin{equation}
+ \eps_m<2\max\left\{LT^{-1/d},
+ \left(\frac{L^d\sigma^2\Lambda_T}{T}\right)^{1/(d+2)}\right\}.
+ \label{eq:scale-selection}
+\end{equation}
+
+At this scale, we bound the approximation error and the statistical error. By \eqref{eq:scale-selection} and $\max\{a,b\}\le a+b$,
+\begin{equation}
+ \eps_mT<2\left(LT^{(d-1)/d}+(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right).
+ \label{eq:bias-balanced}
+\end{equation}
+For $\sigma>0$, substituting the second condition in \eqref{eq:scale-conditions} gives
+\begin{equation}
+ \sqrt{L^d\sigma^2\Lambda_TT\eps_m^{-d}}\le(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}
+ \label{eq:variance-balanced}
+\end{equation}
+and for $\sigma=0$, both sides are 0.
+
+We compare the term remaining in \eqref{eq:single-scale-expanded}, $\sigma\sqrt{\Lambda_TT}$, with the statistical term.
+If $\sigma\sqrt{\Lambda_TT}\le LT$, then the right-hand side of $(\sigma\sqrt{\Lambda_TT})^{d+2}\le(LT)^d\sigma^2\Lambda_TT$ equals the statistical term raised to the power $d+2$, so $\sigma\sqrt{\Lambda_TT}$ is at most the statistical term (including $\sigma=0$).
+In this case, \eqref{eq:single-scale-expanded}, \eqref{eq:bias-balanced}, and \eqref{eq:variance-balanced} give
+\begin{equation*}
+ R_T\le(b_d+2)LT^{(d-1)/d}
+ +\left(2+16\sqrt{2K_{\mathrm{cov}}}\right)
+  (L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}.
+\end{equation*}
+If $\sigma\sqrt{\Lambda_TT}>LT$, then $\sigma^2\Lambda_TT>(LT)^2$ implies that the statistical term raised to the power $d+2$, $(LT)^d\sigma^2\Lambda_TT$, exceeds $(LT)^{d+2}$, so the statistical term exceeds $LT$, and the trivial bound that follows from \eqref{eq:gap-cap}, $R_T\le L\sqrt d\,T$, shows that $R_T$ is at most $\sqrt d$ times the statistical term.
+
+Consequently, choosing, for example,
+\begin{equation}
+ C_{d,c,C_{\mathcal Z}}
+ =\max\left\{1,\sqrt d,\,b_d+2,\,2+16\sqrt{2K_{\mathrm{cov}}}\right\}
+ \label{eq:explicit-main-constant}
+\end{equation}
+makes \eqref{eq:lip-main-general} hold in every case.
+Restoring the probability of the good event and setting $c=C_{\mathcal Z}=1$ gives Theorem~\ref{thm:regret_bound_local_threshold_maintext}.
+\end{proof}

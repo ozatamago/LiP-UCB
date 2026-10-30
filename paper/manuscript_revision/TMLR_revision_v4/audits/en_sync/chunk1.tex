@@ -1,0 +1,189 @@
+\begin{abstract}
+The Piyavskii--Shubert (PS) algorithm is a classical method for optimizing functions with Lipschitz constant $L$, but the order of the cumulative regret that it attains in Lipschitz bandits is not well understood.
+We analyze the cumulative regret of the PS algorithm and of its extension to noisy observations in the original space of input dimension $d$.
+In the noiseless setting, we show for every $d$ that the upper bound on the cumulative regret of the PS algorithm matches a lower bound in order. In particular, in one dimension the cumulative regret is at most $2L$ regardless of the horizon $T$.
+In the noisy setting, we propose Lipschitz Propagation Upper Confidence Bound (LiP-UCB), which propagates confidence intervals estimated from nearby observations across the space through Lipschitz continuity. LiP-UCB shares nearby observations without requiring a fixed number of repetitions at the same point and satisfies a high-probability upper bound on the cumulative regret, and its expected cumulative regret matches, up to a logarithmic factor, the order of the lower bound that we prove under Gaussian noise.
+\footnote{We used OpenAI Codex and Anthropic Claude to assist with drafting and editing the manuscript and checking the mathematical exposition. The authors take full responsibility for the scientific claims, results, and final content.}
+\end{abstract}
+
+
+\long\def\RegretComparisonTable{%
+\begin{table*}[t]
+\centering
+\caption{
+Comparison of regret upper and lower bounds across problem settings.
+Here $d$ is the input dimension, $d'$ is the intrinsic dimension of the cited results on metric spaces (the near-optimality or zooming dimension in the upper bounds and the packing or covering dimension in the lower bounds), and $\alpha$ is the H\"older regularity exponent of \citet{gokcesu2024ps_aaai} ($0<\alpha\le1$).
+$\sigma^2$ is the sub-Gaussian variance proxy of the observation noise (Assumption~\ref{ass:conditional_subgaussian_noise}), and in the entries of \citet{pmlr-v130-singh21a} the variance proxy of that paper is written as $\sigma^2$. For fixed $\sigma^2>0$, $\log(T/\sigma^2)$ agrees asymptotically with $\log T$. Our noisy lower bound holds under Gaussian noise when $T\ge\sigma^2\max\{L^{-2},L^d\}$ and contains no logarithmic factor. A question about the proof of the lower bound of \citet{pmlr-v130-singh21a} is stated in Section~\ref{sec:discussion}. The assumptions behind each entry (the difference between guarantees in expectation and high-probability guarantees, the noiseless comparison range $0<L\le T^{1/d}/\sqrt d$, the conversion of the average-regret upper and lower bounds of \citet{gokcesu2022minimax} to cumulative form, and the derivation of the multidimensional noisy rate of \citet{gokcesu2024ps_aaai}) are stated in Appendix~\ref{app:table_assumptions}.
+}
+\label{tab:regret_comparison_combined}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{5pt}
+\small
+
+\newcommand{\RegCellUpper}[1]{%
+  \parbox[c][24mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\RegCellLower}[1]{%
+  \parbox[c][14mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\RegCellLowerTall}[1]{%
+  \parbox[c][25mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\OneLineAuthor}[1]{%
+  \mbox{\scriptsize ##1}%
+}
+
+\begin{tabularx}{\textwidth}{
+>{\centering\arraybackslash}m{1.6cm}
+>{\centering\arraybackslash}m{2.2cm}
+>{\centering\arraybackslash}X
+>{\centering\arraybackslash}X
+>{\centering\arraybackslash}X
+}
+\toprule
+\textbf{Bound} & \textbf{Noise setting} & \boldmath\(d=1\) & \boldmath\(d>1\) & \boldmath\(d'\) \\
+\midrule
+
+\multirow{2}{*}{Upper}
+& Noiseless
+&
+\RegCellUpper{
+\(O(L\log T)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(O(L)\)\\
+{\footnotesize (this work)}
+}
+&
+\RegCellUpper{
+\(O\!\left(T^{1-\alpha/d}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(O\!\left(\sqrt d\,L\,T^{(d-1)/d}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2022minimax}~(\citeyear{gokcesu2022minimax})}\\[0.4mm]
+{\footnotesize (this work)}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+& Noisy
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{1+\alpha}{1+2\alpha}}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(O\!\bigl((L\sigma^2\log T)^{1/3}T^{2/3}\bigr)\)\\
+{\footnotesize (this work)}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d+\alpha}{d+2\alpha}}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(O\!\bigl((L^d\sigma^2\log T)^{\frac1{d+2}}T^{\frac{d+1}{d+2}}\bigr)\)\\
+{\footnotesize (this work)}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+\addlinespace[1.5mm]
+\midrule
+\addlinespace[1.0mm]
+
+\multirow{2}{*}{Lower}
+& Noiseless
+&
+\RegCellLower{
+\(\Omega(L)\)\\
+{\footnotesize Proposition~\ref{v3:cor-minimax} (this work)}
+}
+&
+\RegCellLower{
+\(\Omega\!\left(\sqrt d\,LT^{(d-1)/d}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2022minimax}~(\citeyear{gokcesu2022minimax})}\\[0.4mm]
+{\footnotesize Proposition~\ref{v3:cor-minimax} (this work)}
+}
+&
+\RegCellLower{
+---
+}
+\\
+
+& Noisy
+&
+\RegCellLowerTall{
+\(\Omega\!\bigl((\sigma^2\log(T/\sigma^2))^{1/3}T^{2/3}\bigr)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}\\[0.8mm]
+\(\Omega\!\bigl((L\sigma^2)^{1/3}T^{2/3}\bigr)\)\\
+{\footnotesize Proposition~\ref{prop:gaussian_lower_bound} (this work)}
+}
+&
+\RegCellLowerTall{
+\(\Omega\!\bigl((\sigma^2\log(T/\sigma^2))^{\frac1{d+2}}T^{\frac{d+1}{d+2}}\bigr)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}\\[0.8mm]
+\(\Omega\!\bigl((L^d\sigma^2)^{\frac1{d+2}}T^{\frac{d+1}{d+2}}\bigr)\)\\
+{\footnotesize Proposition~\ref{prop:gaussian_lower_bound} (this work)}
+}
+&
+\RegCellLowerTall{
+\(\Omega\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+}
+
+\RegretComparisonTable
+
+\section{Introduction}
+\label{sec:intro}
+
+Lipschitz bandits are the problem of optimizing, over the action space $[0,1]^d$, an unknown mean reward function $f$ with Lipschitz constant $L$ from sequential noisy observations, and performance is measured by the cumulative regret $R_T$, the sum over $T$ rounds of the differences between the optimal value and the mean reward of the selected action.
+Studies of continuum-armed and metric bandits~\citep{kleinberg2004continuum,auer2007continuous,kleinberg2008metric,bubeck2011xarmed,kleinberg2019metric} have analyzed, in this setting, policies that select actions among the cells of covers or hierarchical partitions, and have attained minimax rates by combining confidence widths with the geometry of the metric space.
+The same Lipschitz condition has long been used in deterministic global optimization, and its classical method is the Piyavskii--Shubert (PS) algorithm~\citep{piyavskii1972absolute_extremum,shubert1972sequential}.
+The PS algorithm sequentially evaluates the point that maximizes the upper envelope of the Lipschitz cones $f(x)\le f(x_i)+L\|x-x_i\|$ (where $\|\cdot\|$ is the Euclidean norm) obtained from the function values $f(x_i)$ at the evaluation points $x_i$, and it has been analyzed through the number of evaluations or the simple regret~\citep{malherbe2017,bouttier2020ps}.
+That is, Lipschitz bandits and PS-type global optimization address the same function class but have developed with different evaluation criteria and different structures of action selection.
+
+The problem this paper addresses is at what order the cumulative regret can be bounded when the PS algorithm is used as a policy for Lipschitz bandits, and how far that order matches a lower bound.
+The existing upper bound on the cumulative regret of the PS algorithm is $O(L\log T)$ for one-dimensional Lipschitz continuous functions~\citep{gokcesu2024ps_aaai}.
+In Gaussian process bandits, on the other hand, under noiseless observations the Gaussian process upper confidence bound (GP-UCB)~\citep{srinivas2010gpucb} attains a constant cumulative regret independent of $T$ for the squared exponential kernel and sufficiently smooth Mat\'ern kernels, as shown by \citet{iwazaki2025noisefree_gpucb}.
+For the PS algorithm as well, which realizes the same principle of optimism, maximization of an upper confidence bound, through the Lipschitz condition instead of kernel smoothness, it is unclear whether the noiseless cumulative regret is bounded by a constant multiple of $L$ without a logarithmic factor, and whether it reaches a rate that matches a lower bound in multiple dimensions as well.
+This question remains open for two reasons.
+First, the only analysis of the cumulative regret of the PS algorithm~\citep{gokcesu2024ps_aaai} reduces the multidimensional problem to a one-dimensional path through the centers of hypercubes, and does not count the cumulative regret of envelope maximization directly in the original $d$-dimensional input space.
+For methods that generate candidates by a fixed geometric rule, the minimax order of the average regret, including the dimension factor $\sqrt d$, is known~\citep{gokcesu2022minimax}. A lower bound on the cumulative regret of adaptive randomized policies can also be derived from an existing simple-regret lower bound~\citep{malherbe2017} (Appendix~\ref{app:table_assumptions}), but its dimension dependence is $1/\sqrt d$, and no non-asymptotic lower bound has been given whose dimension dependence matches the upper bound and that makes the saturation due to the range and the constants explicit.
+Second, when observations contain noise, a single observation is not a valid upper bound on the mean reward, and the same paper, under noise, averages repeated observations at the same point and uses them in place of noiseless evaluations.
+This pointwise treatment does not use the spatial information that Lipschitz continuity provides, so no noisy analysis of a PS-type method that shares nearby observations exists.
+The question therefore takes the following form.
+Can a PS-type method extend its envelope maximization by the principle, established for continuum-armed bandits, of combining confidence widths with geometry, and attain, both with and without noise, a cumulative regret that matches the order of a lower bound (up to a logarithmic factor in the noisy case)?
+
+Answering this question requires that the following two requirements be satisfied.
+First, the cumulative regret of the noiseless PS algorithm must be bounded from above by the geometry of the original $d$-dimensional space alone, without a reduction to a one-dimensional path, and this upper bound must have a rate that matches a lower bound for adaptive randomized policies.
+Second, under noise, the upper envelope obtained by propagating confidence intervals from nearby observations across the space through the Lipschitz condition must be valid with high probability, and the cumulative regret of maximizing it must be evaluable through the same geometry as in the noiseless setting.
+If the former holds, the cumulative regret of the PS algorithm matches the noiseless lower bound in order, and if the latter holds, the same geometric evaluation extends to a noisy policy that shares nearby observations without requiring a fixed number of repetitions at the same point.
+Throughout this paper, the Lipschitz constant $L$ is assumed to be known, and in the noisy setting the sub-Gaussian parameter $\sigma$ is also assumed to be known.
+There are also methods that optimize while estimating $L$~\citep{malherbe2017} and methods that do not use the Lipschitz constant~\citep{jones1993direct}, but this paper does not treat the case where $L$ is unknown.
+
+The noiseless upper bound is derived from an inequality, obtained from the selection rule of the PS algorithm, that bounds the sum of the optimality gaps of two evaluation points by their distance, together with a packing argument.
+The lower bound is derived by bounding, by volume, the probability that an evaluation point hits a hidden local peak whose center is chosen uniformly.
+In the noisy setting, we construct Lipschitz Propagation Upper Confidence Bound (LiP-UCB), which propagates the confidence interval of each cell at several levels of coarseness (scales) across the whole input space as Lipschitz cones and takes a maximizer of the tightened envelope as the next query, and we evaluate the cumulative regret by splitting it into a geometric term and a statistical term through the gap that remains between the envelope and the true value after an evaluation (the post-observation error).
+The noisy lower bound is derived by comparing visit counts among candidate functions that differ only in the location of a bump.
+
+The contribution of this paper is to bound from above, in the original $d$-dimensional input space, the cumulative regret of policies based on the basic principle of the PS algorithm, maximizing the upper envelope, and to show that these upper bounds match the order of lower bounds, within a constant factor in the noiseless setting and up to a logarithmic factor in the noisy setting. Specifically, the contributions are as follows.
+\begin{itemize}
+\item In the noiseless setting, we show that the PS algorithm satisfies $R_T\le2L$ for $d=1$ and $R_T\le3\sqrt d\,LT^{(d-1)/d}$ for $d\ge2$, for any initial point and any choice of a maximizer of the envelope (Theorem~\ref{thm:regret_bound_d_geometric}). The upper bound for $d=1$ does not depend on the horizon $T$ and improves the logarithmic upper bound of \citet{gokcesu2024ps_aaai}. Together with a lower bound for adaptive randomized policies (Proposition~\ref{v3:cor-minimax}), we show that, for the Lipschitz class with range $[0,1]$, this upper bound cannot be improved except by a constant factor independent of $d$.
+\item In the noisy setting, we show that, for any $\delta\in(0,1)$, with probability at least $1-\delta$, the cumulative regret of LiP-UCB is bounded by the sum of a geometric term of the same order as in the noiseless setting and a statistical term, and that the logarithmic factor appears only in the statistical term (Theorem~\ref{thm:regret_bound_local_threshold_maintext}). The expectation version with $\delta=T^{-2}$ is, for fixed $d,L,\sigma$, $O\bigl((L^d\sigma^2\log T)^{1/(d+2)}T^{(d+1)/(d+2)}\bigr)$ (Corollary~\ref{cor:fixed_positive_noise_rate}). Maximizing the envelope over a sufficiently fine finite grid also preserves the same order (Corollary~\ref{cor:finite_grid_maximization}).
+\item We show a lower bound on the expected cumulative regret under Gaussian noise (Proposition~\ref{prop:gaussian_lower_bound}). For $T\ge\sigma^2\max\{L^{-2},L^d\}$, this lower bound is $\Omega\bigl((L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\bigr)$, and it differs from the expected-regret upper bound of LiP-UCB only by the factor $(\log T)^{1/(d+2)}$. We also point out that the Fano-type lemma used in the proof of an existing lower bound containing this logarithmic factor~\citep[Theorem~9]{pmlr-v130-singh21a} reverses the direction of the KL divergence relative to the theorem it cites (Section~\ref{sec:discussion}).
+\end{itemize}
+The next section states the problem setting, Section~\ref{sec:noiseless_ps_policy} analyzes the noiseless PS algorithm, and Section~\ref{sec:noisy_ps_ucb_interval_tightening} analyzes LiP-UCB.
+Table~\ref{tab:regret_comparison_combined} summarizes the upper and lower bounds of existing work and of this work, Appendix~\ref{app:table_assumptions} and the subsequent appendices give the assumptions behind the comparison and the details of existing methods, and the appendices contain all proofs. Section~\ref{sec:discussion}, after the conclusion, examines the proof of the existing noisy lower bound.
+

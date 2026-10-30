@@ -1,0 +1,168 @@
+\documentclass[10pt]{article}
+\usepackage{tmlr}
+
+% English language setting
+\usepackage[american]{babel}
+
+% Algorithms and pseudocode
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Figures and tables
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{placeins}
+\usepackage{rotating}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Mathematics
+\usepackage{amsmath,amssymb,amsfonts,amsthm,bm}
+\usepackage{mathtools}
+\usepackage{bbm}
+
+% Other utilities
+\usepackage{microtype}
+\usepackage{enumerate}
+\usepackage{color}
+
+\usepackage[colorlinks,citecolor=blue,urlcolor=blue,linkcolor=blue,linktocpage=true]{hyperref}
+\hypersetup{
+  pdftitle={Cumulative Regret Analysis of the Piyavskii--Shubert Method in Lipschitz Bandits},
+  pdfauthor={Anonymous},
+  pdfsubject={Anonymous manuscript for double-blind review}
+}
+
+% Citations
+\usepackage{natbib}
+\bibliographystyle{plainnat}
+\renewcommand{\bibsection}{\subsubsection*{References}}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{example}[theorem]{Example}
+% Operators
+\newcommand{\argmin}{\mathop{\mathrm{argmin}}}
+\newcommand{\argmax}{\mathop{\mathrm{argmax}}}
+\newcommand{\minimize}{\mathop{\mathrm{minimize}}}
+\newcommand{\st}{\mathop{\mathrm{subject\,\,to}}}
+
+% Footnote symbols
+\makeatletter
+\newcommand{\printfnsymbol}[1]{%
+  \textsuperscript{\@fnsymbol{#1}}%
+}
+\makeatother
+
+% Blackboard symbols
+\def\R{\mathbb{R}}
+\def\E{\mathbb{E}}
+\def\P{\mathbb{P}}
+\def\1{\mathbbm{1}}
+
+% Statistical and linear-algebra notation
+\def\Dis{\mathrm{Dis}}
+\def\kl{\mathrm{KL}}
+\def\Cov{\mathrm{Cov}}
+\def\Var{\mathrm{Var}}
+\def\half{\frac{1}{2}}
+\def\th{\mathrm{th}}
+\def\tr{\mathrm{tr}}
+\def\df{\mathrm{df}}
+\def\dim{\mathrm{dim}}
+\def\col{\mathrm{col}}
+\def\row{\mathrm{row}}
+\def\nul{\mathrm{null}}
+\def\rank{\mathrm{rank}}
+\def\nuli{\mathrm{nullity}}
+\def\spa{\mathrm{span}}
+\def\sign{\mathrm{sign}}
+\def\supp{\mathrm{supp}}
+\def\diag{\mathrm{diag}}
+\def\aff{\mathrm{aff}}
+\def\conv{\mathrm{conv}}
+
+% Hat and tilde notation
+\def\hy{\hat{y}}
+\def\ty{\tilde{y}}
+\def\hbeta{\hat{\beta}}
+\def\tbeta{\tilde{\beta}}
+\def\htheta{\hat{\Theta}}
+\def\halpha{\hat{\alpha}}
+\def\btheta{\boldsymbol{\theta}}
+\def\hf{\hat{f}}
+\def\hmu{\hat{\mu}}
+\def\hlambda{{\hat{\lambda}}}
+\def\heta{{\hat{\eta}}}
+\def\hR{{\widehat{R}}}
+
+% Calligraphic notation
+\def\cA{\mathcal{A}}
+\def\cB{\mathcal{B}}
+\def\cC{\mathcal{C}}
+\def\cD{\mathcal{D}}
+\def\cE{\mathcal{E}}
+\def\cF{\mathcal{F}}
+\def\cG{\mathcal{G}}
+\def\cH{\mathcal{H}}
+\def\cI{\mathcal{I}}
+\def\cJ{\mathcal{J}}
+\def\cK{\mathcal{K}}
+\def\cL{\mathcal{L}}
+\def\cM{\mathcal{M}}
+\def\cN{\mathcal{N}}
+\def\cO{\mathcal{O}}
+\def\cP{\mathcal{P}}
+\def\cQ{\mathcal{Q}}
+\def\cR{\mathcal{R}}
+\def\cS{\mathcal{S}}
+\def\cT{\mathcal{T}}
+\def\cU{\mathcal{U}}
+\def\cV{\mathcal{V}}
+\def\cW{\mathcal{W}}
+\def\cX{\mathcal{X}}
+\def\cY{\mathcal{Y}}
+\def\cZ{\mathcal{Z}}
+
+% Additional macros
+\newcommand{\swap}[3][-]{#3#1#2}
+
+\title{Cumulative Regret Analysis of the Piyavskii--Shubert Method\\
+in Lipschitz Bandits}
+
+\author{Anonymous authors}
+
+\newcommand{\X}{\mathcal X}
+\newcommand{\F}{\mathcal F_L}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ub}{\overline f}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Pack}{\operatorname{Pack}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\Vol}{\operatorname{vol}_d}
+\newcommand{\pos}[1]{\left(#1\right)_{+}}
+\allowdisplaybreaks[1]
+
+\begin{document}
+\raggedbottom
+\maketitle

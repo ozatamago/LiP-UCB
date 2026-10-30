@@ -1,0 +1,27 @@
+\section{ノイズ下における反復平均 PS 法との比較}
+\setcounter{subsection}{1}
+\subsection{期待値保証と高確率保証}
+\place{対応：原稿A.2の理論式のみ。A.1・A.3～A.5の比較・実験記述は本資料の対象外。}
+\target{proof-expectation}
+\begin{proof}[系14bの証明]
+$E_T$ 上で $R_T\le B_T(\delta)$、$\Prob(E_T^c)\le\delta$ である。
+式\eqref{eq:trivial-regret}を $D_T=T\min\{1,L\sqrt d\}$ と書くと、
+\begin{align}
+ \E[R_T]
+ &=\E[R_T\ind_{E_T}]+\E[R_T\ind_{E_T^c}]\\
+ &\le B_T(\delta)\Prob(E_T)+D_T\Prob(E_T^c)\\
+ &\le B_T(\delta)+\delta D_T.
+\end{align}
+ここでは実行に用いた信頼水準と、上界に代入する信頼水準を同一にする。
+$\delta=T^{-2}$ とすると、$D_T\le T$ から $\delta D_T\le T^{-1}$ である。
+また、
+\begin{equation}
+ \Lambda_T(T^{-2})=\log\frac{\pi^2T^4S_M}{3}
+\end{equation}
+なので、固定した問題パラメータでは対数の次数も $O(\log T)$ のままである。
+したがって期待値上界も、幾何項の次数と統計項の $T$ の指数を保つ。
+\end{proof}
+反復平均法との優越性は、この移行だけでは主張しない。
+Gökcesu--Gökcesu\cite{gokcesu2024}の反復平均による期待値保証と、
+本資料の条件付き準ガウス雑音の下での高確率保証では仮定と方策が異なる。
+元原稿にある比較の実験内容は変更しない。

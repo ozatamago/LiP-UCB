@@ -1,0 +1,158 @@
+\subsection{近傍項の上界と観測後の信頼半径の総和}
+まず、原稿の近傍計数を補助結果として再掲する。
+$\overline\gamma_T(n)\le\eps_m/8$ は $n\ge128\sigma^2\Lambda_T/\eps_m^2$ と同値なので
+\begin{align}
+ n_m^{\mathrm{loc}}
+ &=\max\left\{1,\left\lceil128\sigma^2\Lambda_T/\eps_m^2\right\rceil\right\}
+ \le1+128\sigma^2\Lambda_T\eps_m^{-2},\label{eq:local-count-cap}\\
+ \overline\gamma_T(n_m^{\mathrm{loc}})&\le\eps_m/8.
+ \label{eq:local-threshold-radius}
+\end{align}
+$\sigma=0$ では $n_m^{\mathrm{loc}}=1$ である。
+
+\begin{statement}{lem-near}{補題23}{局所閾値による近傍項上界}
+$E_T$、厳密最大化、仮定7・9の下で $\eps\in(\eps_M,1)$ とする。
+$D=\sqrt d$ とし、
+\begin{equation}
+ \mathcal M_{\mathrm{fine}}=\{m:cr_m\le D\},\quad
+ \mathcal M_{\mathrm{coarse}}=\{0,\ldots,M\}\setminus\mathcal M_{\mathrm{fine}}
+\end{equation}
+と置く。$R_T^{\mathrm{near}}=\eps T+
+\sum_m\sum_{t\in\mathcal T^{\mathrm{near}}_{m,\ge\eps}}\Delta_{t+1}$ に対して
+\begin{align}
+ R_T^{\mathrm{near}}
+ &\le\eps T+2C_Z\sum_{\substack{m\in\mathcal M_{\mathrm{fine}}\\\eps_m\ge\eps/2}}
+     \eps_m n_m^{\mathrm{loc}}\Pack(\X,cr_m)\\
+ &\quad+\min\left\{DLT,C_ZDL\sum_{m\in\mathcal M_{\mathrm{coarse}}}n_m^{\mathrm{loc}}\right\}.
+ \label{eq:near-raw}
+\end{align}
+従って、$d,c,C_Z$ のみの定数 $C$ を用いて
+\begin{equation}
+ R_T^{\mathrm{near}}\le\eps T+C
+ \begin{cases}
+ \begin{aligned}
+ &L[1+\log(1/\eps)+\logplus(1/L)]\\
+ &\quad+\Lambda_T[L\sigma^2\eps^{-2}+\min\{LT,\sigma^2/L\}]
+ \end{aligned},&d=1,\\[2mm]
+ \begin{aligned}
+ &L^d\eps^{-(d-1)}+L[1+\logplus(1/L)]\\
+ &\quad+\Lambda_T[L^d\sigma^2\eps^{-(d+1)}+\min\{LT,\sigma^2/L\}]
+ \end{aligned},&d\ge2.
+ \end{cases}
+ \label{eq:near-expanded}
+\end{equation}
+\end{statement}
+
+各近傍ラウンド $t$ に対して、$x_{t+1}\in C_m(z_t)$ を満たす中心を一つ割り当てる。
+$N_t(z_t,m)<n_m^{\mathrm{loc}}$ のラウンドを閾値到達前、それ以外を到達後と呼ぶ。
+
+\begin{statement}{lem-precount}{補題24}{閾値到達前のラウンド数}
+尺度 $m$ で、上記の閾値到達前の近傍ラウンドの数は
+\begin{equation}
+ |\mathcal T^{\mathrm{near,pre}}_{m,\ge\eps}|
+ \le n_m^{\mathrm{loc}}|Z_m|
+ \le C_Zn_m^{\mathrm{loc}}\Pack(\X,cr_m).
+ \label{eq:precount}
+\end{equation}
+\end{statement}
+\begin{proof}
+一つの中心 $z$ に割り当てられたラウンドでは、選択 $x_{t+1}$ がそのセルの観測数を増やす。
+到達前の $N_t(z,m)$ は $0,1,\ldots,n_m^{\mathrm{loc}}-1$ の相異なる値を取るので、
+そのラウンド数は高々 $n_m^{\mathrm{loc}}$。
+中心について足し、仮定9を使う。
+\end{proof}
+
+\begin{proof}[補題23の証明]
+\step{閾値到達後のラウンドがないこと。}
+到達後なら $N_t(z_t,m)\ge n_m^{\mathrm{loc}}$ で、セルは活性である。
+補題22と $x_{t+1}\in C_m(z_t)$ を使うと
+\begin{align}
+ w_t(x_{t+1})
+ &\le\overline\gamma_T(N_t(z_t,m))+2Lr_m\\
+ &\le\eps_m/8+\eps_m/4=3\eps_m/8<\eps_m/2=\eps_{m+1}.
+\end{align}
+これは $t\in\mathcal T_m$ の定義と矛盾する。
+したがって全近傍ラウンドは到達前であり、補題24が適用できる。
+この矛盾自体は $d_t(x_{t+1})\le r_m$ を用いておらず、同じ割当計数は全スライスにも適用可能である。
+
+\step{細尺度と粗尺度の和。}
+細尺度では $\Delta_{t+1}\le2\eps_m$ で、$\eps_m\ge\eps/2$ の尺度だけが寄与する。
+粗尺度では $\Pack(\X,cr_m)=1$ かつ $\Delta_{t+1}\le LD$。
+粗尺度の集合は時刻について重複しないので、その寄与は $LDT$ 以下でもある。
+これが式\eqref{eq:near-raw}を与える。
+
+細尺度には補題20と式\eqref{eq:local-count-cap}を適用して
+\begin{align}
+ \eps_m n_m^{\mathrm{loc}}\Pack(\X,cr_m)
+ &\le C_d^{\mathrm{pack}}(8/c)^d
+ \left[L^d\eps_m^{-(d-1)}
+ +128L^d\sigma^2\Lambda_T\eps_m^{-(d+1)}\right].
+\end{align}
+式\eqref{eq:dyadic-geometric}と\eqref{eq:dyadic-logarithmic}を使って足すと、細尺度の寄与は
+\begin{equation}
+ C
+ \begin{cases}
+ L(1+\log(1/\eps))+L\sigma^2\Lambda_T\eps^{-2},&d=1,\\
+ L^d\eps^{-(d-1)}+L^d\sigma^2\Lambda_T\eps^{-(d+1)},&d\ge2.
+ \end{cases}
+\end{equation}
+
+粗尺度が存在するには $cr_m>D$、すなわち $\eps_m>8DL/c$ が必要である。
+$\eps_m\le1$ なので、これは $L<c/(8D)$ の場合だけである。
+$h_0=8DL/c$ と置く。$h_0<1$ の場合、
+\begin{align}
+ |\mathcal M_{\mathrm{coarse}}|
+ &\le1+\log_2(1/h_0)\le1+\log_2(1/L),\\
+ \sum_{m\in\mathcal M_{\mathrm{coarse}}}\eps_m^{-2}
+ &\le\frac{4}{3}h_0^{-2}\le C_{d,c}L^{-2}.
+\end{align}
+式\eqref{eq:local-count-cap}から
+\begin{equation}
+ \sum_{m\in\mathcal M_{\mathrm{coarse}}}n_m^{\mathrm{loc}}
+ \le C_{d,c}[1+\logplus(1/L)+\sigma^2\Lambda_T/L^2].
+\end{equation}
+$\min\{p,q+s\}\le q+\min\{p,s\}$ と、$\Lambda_T>1$ に対する
+$\min\{p,\Lambda_Ts\}\le\Lambda_T\min\{p,s\}$ を用いれば、粗尺度寄与は
+\begin{equation}
+ C_{d,c,C_Z}\left[L(1+\logplus(1/L))+
+ \Lambda_T\min\{LT,\sigma^2/L\}\right]
+\end{equation}
+以下となる。粗尺度が空の場合もこの非負上界は成立する。
+全項を足して\eqref{eq:near-expanded}を得る。
+\end{proof}
+
+\begin{statement}{lem-radius-sum}{補題24a}{観測後のセル信頼半径の総和}
+任意の保持尺度 $m$ について、各時刻に $x_t\in C_m(z_t)$ を満たす中心を一つ割り当てる。
+選択則と良事象によらず
+\begin{equation}
+ \sum_{t=1}^{T}\gamma_t(z_t,m)
+ \le2\sigma\sqrt{2\Lambda_T|Z_m|T}.
+ \label{eq:radius-sum}
+\end{equation}
+\end{statement}
+\begin{proof}
+中心 $z$ に割り当てた回数を $a_z$ とする。各時刻はちょうど一つに割り当てるので
+$\sum_{z\in Z_m}a_z=T$ である。
+その中心への $k$ 回目の割当時刻を $t_{z,k}$ とすると、
+全ての割当点が当該セルに含まれ、現在の点も更新済みなので
+\begin{equation}
+ N_{t_{z,k}}(z,m)\ge k.
+\end{equation}
+他の中心へ割り当てた点もこのセルに入る場合、左辺はさらに大きくなるだけである。
+従って
+\begin{align}
+ \sum_{t=1}^{T}\gamma_t(z_t,m)
+ &\le\sigma\sqrt{2\Lambda_T}
+       \sum_{z\in Z_m}\sum_{k=1}^{a_z}k^{-1/2}\\
+ &\le2\sigma\sqrt{2\Lambda_T}\sum_{z\in Z_m}\sqrt{a_z}\\
+ &\le2\sigma\sqrt{2\Lambda_T}\sqrt{|Z_m|\sum_z a_z}\\
+ &=2\sigma\sqrt{2\Lambda_T|Z_m|T}.
+\end{align}
+二番目の不等式は、$a\ge1$ について
+\begin{equation}
+ \sum_{k=1}^{a}k^{-1/2}
+ \le1+\int_1^{a}u^{-1/2}du=2\sqrt a-1\le2\sqrt a
+\end{equation}
+から従う。最後はコーシー・シュワルツの不等式。
+$a_z=0$ の中心は空和として0を寄与する。
+\end{proof}

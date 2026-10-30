@@ -1,0 +1,16 @@
+{
+  "subsections": 8,
+  "missing_references": [],
+  "duplicate_labels": [],
+  "ordered_prerequisites": [
+    "eq:depth-interval",
+    "eq:base-constant",
+    "eq:gamma_le_gamma_bar",
+    "eq:cell-bound",
+    "eq:total-cells"
+  ],
+  "build_clean": true,
+  "pages": 51,
+  "tex_sha256": "b4f154a6779601b8bb6c524cac0386c6a7f5bbef2b8bd76c52a3a42791bdcfad",
+  "pdf_sha256": "967fdb80a7072f29f2b22b72d817195f283245b21a077cae44ec32fb42d1aa05"
+}

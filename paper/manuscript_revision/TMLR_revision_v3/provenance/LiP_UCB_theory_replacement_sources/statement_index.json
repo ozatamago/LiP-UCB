@@ -1,0 +1,282 @@
+[
+  {
+    "id": "ass-lipschitz",
+    "label": "仮定1",
+    "title": "リプシッツ連続性",
+    "source": "sections/03_setup.tex",
+    "line": 8
+  },
+  {
+    "id": "ass-noise",
+    "label": "仮定2",
+    "title": "条件付き準ガウス雑音",
+    "source": "sections/03_setup.tex",
+    "line": 40
+  },
+  {
+    "id": "thm-ps",
+    "label": "定理3",
+    "title": "無雑音 PS 方策の累積リグレット上界",
+    "source": "sections/04_noiseless.tex",
+    "line": 5
+  },
+  {
+    "id": "remark-ps",
+    "label": "注意4",
+    "title": "定数次数と次元依存の解釈",
+    "source": "sections/04_noiseless.tex",
+    "line": 25
+  },
+  {
+    "id": "lem-ps-pair",
+    "label": "補題5",
+    "title": "二点間のギャップ評価と最近傍上界",
+    "source": "sections/04_noiseless.tex",
+    "line": 34
+  },
+  {
+    "id": "lem-gap-packing",
+    "label": "補題6",
+    "title": "異なる半径の領域の充填によるギャップ和評価",
+    "source": "sections/04_noiseless.tex",
+    "line": 51
+  },
+  {
+    "id": "cor-minimax",
+    "label": "系3a",
+    "title": "既存の単純リグレット下界から得られる累積下界",
+    "source": "sections/04_noiseless.tex",
+    "line": 69
+  },
+  {
+    "id": "ass-depth",
+    "label": "仮定7",
+    "title": "尺度の深さ",
+    "source": "sections/05_noisy.tex",
+    "line": 24
+  },
+  {
+    "id": "def-packing",
+    "label": "定義8",
+    "title": "充填数",
+    "source": "sections/05_noisy.tex",
+    "line": 38
+  },
+  {
+    "id": "ass-cover",
+    "label": "仮定9",
+    "title": "複数尺度の被覆",
+    "source": "sections/05_noisy.tex",
+    "line": 43
+  },
+  {
+    "id": "remark-oracle",
+    "label": "注意10",
+    "title": "理論上の最大化と数値的な最大化",
+    "source": "sections/05_noisy.tex",
+    "line": 73
+  },
+  {
+    "id": "def-local-threshold",
+    "label": "定義11",
+    "title": "信頼区間の対数因子と局所閾値",
+    "source": "sections/05_noisy.tex",
+    "line": 94
+  },
+  {
+    "id": "thm-lip",
+    "label": "定理12",
+    "title": "LiP-UCB の累積リグレット上界",
+    "source": "sections/05_noisy.tex",
+    "line": 108
+  },
+  {
+    "id": "cor-grid",
+    "label": "系13",
+    "title": "有限格子上での包絡線最大化",
+    "source": "sections/05_noisy.tex",
+    "line": 125
+  },
+  {
+    "id": "cor-positive-noise",
+    "label": "系14",
+    "title": "正の雑音を固定した領域",
+    "source": "sections/05_noisy.tex",
+    "line": 147
+  },
+  {
+    "id": "cor-zero-noise",
+    "label": "系14a",
+    "title": "有限尺度 LiP-UCB の無雑音上界",
+    "source": "sections/05_noisy.tex",
+    "line": 160
+  },
+  {
+    "id": "cor-expectation",
+    "label": "系14b",
+    "title": "期待累積リグレットへの移行",
+    "source": "sections/05_noisy.tex",
+    "line": 178
+  },
+  {
+    "id": "lem-equal-packing",
+    "label": "補題15",
+    "title": "最近傍距離が大きいラウンドの充填上界",
+    "source": "sections/B_proofs.tex",
+    "line": 45
+  },
+  {
+    "id": "prop-distance",
+    "label": "補足命題B.1",
+    "title": "任意の点列の最近傍距離和：旧補題6",
+    "source": "sections/B_proofs.tex",
+    "line": 179
+  },
+  {
+    "id": "prop-direct-lower",
+    "label": "補足命題B.2",
+    "title": "値域制約を含む直接下界の再提示",
+    "source": "sections/B_proofs.tex",
+    "line": 275
+  },
+  {
+    "id": "thm-holder",
+    "label": "定理H.1",
+    "title": "ヘルダー条件下の無雑音上界と下界",
+    "source": "sections/H_holder.tex",
+    "line": 15
+  },
+  {
+    "id": "lem-concentration",
+    "label": "補題16",
+    "title": "良事象の確率",
+    "source": "sections/c_parts/C02.tex",
+    "line": 2
+  },
+  {
+    "id": "lem-validity",
+    "label": "補題17",
+    "title": "包絡線の妥当性・単調性・リプシッツ連続性",
+    "source": "sections/c_parts/C02.tex",
+    "line": 89
+  },
+  {
+    "id": "lem-width",
+    "label": "補題18",
+    "title": "幅による瞬時リグレットの制御",
+    "source": "sections/c_parts/C03.tex",
+    "line": 2
+  },
+  {
+    "id": "lem-width-sum",
+    "label": "補題19",
+    "title": "累積幅による従来の上界",
+    "source": "sections/c_parts/C03.tex",
+    "line": 19
+  },
+  {
+    "id": "lem-post-reduction",
+    "label": "補題19a",
+    "title": "観測後誤差と幾何項による上界",
+    "source": "sections/c_parts/C03.tex",
+    "line": 32
+  },
+  {
+    "id": "lem-post-one",
+    "label": "補題19b",
+    "title": "一次元における係数の改善",
+    "source": "sections/c_parts/C03.tex",
+    "line": 93
+  },
+  {
+    "id": "lem-packing",
+    "label": "補題20",
+    "title": "単位立方体の充填数",
+    "source": "sections/c_parts/C04.tex",
+    "line": 2
+  },
+  {
+    "id": "lem-far",
+    "label": "補題21",
+    "title": "充填による遠方項の上界",
+    "source": "sections/c_parts/C05.tex",
+    "line": 3
+  },
+  {
+    "id": "lem-local-width",
+    "label": "補題22",
+    "title": "活性セルが導く幅の上界",
+    "source": "sections/c_parts/C06.tex",
+    "line": 13
+  },
+  {
+    "id": "lem-post-cell",
+    "label": "補題22a",
+    "title": "観測点を含むセルによる観測後誤差の上界",
+    "source": "sections/c_parts/C06.tex",
+    "line": 33
+  },
+  {
+    "id": "lem-near",
+    "label": "補題23",
+    "title": "局所閾値による近傍項上界",
+    "source": "sections/c_parts/C07.tex",
+    "line": 13
+  },
+  {
+    "id": "lem-precount",
+    "label": "補題24",
+    "title": "閾値到達前のラウンド数",
+    "source": "sections/c_parts/C07.tex",
+    "line": 49
+  },
+  {
+    "id": "lem-radius-sum",
+    "label": "補題24a",
+    "title": "観測後のセル信頼半径の総和",
+    "source": "sections/c_parts/C07.tex",
+    "line": 124
+  },
+  {
+    "id": "prop-legacy-epsilon",
+    "label": "命題25",
+    "title": "従来の詳細な閾値形式：補助結果として維持",
+    "source": "sections/c_parts/C08.tex",
+    "line": 2
+  },
+  {
+    "id": "prop-single-scale",
+    "label": "命題25a",
+    "title": "任意の保持尺度による新しい上界",
+    "source": "sections/c_parts/C08.tex",
+    "line": 43
+  },
+  {
+    "id": "lem-approx",
+    "label": "補題13a",
+    "title": "一様な最大化誤差を許す観測後誤差上界",
+    "source": "sections/c_parts/C09.tex",
+    "line": 2
+  },
+  {
+    "id": "remark-implementation",
+    "label": "注意26",
+    "title": "実装の格子と増分更新の対応",
+    "source": "sections/c_parts/C09.tex",
+    "line": 110
+  },
+  {
+    "id": "prop-local",
+    "label": "命題27",
+    "title": "有限深さを含む局所的な閾値上界",
+    "source": "sections/c_parts/C10.tex",
+    "line": 20
+  },
+  {
+    "id": "cor-local-rate",
+    "label": "系28",
+    "title": "局所的な統計次数に必要な深さ条件",
+    "source": "sections/c_parts/C10.tex",
+    "line": 118
+  }
+]

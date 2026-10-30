@@ -1,0 +1,163 @@
+
+\subsection{\texorpdfstring{Proof of Corollary~\ref{cor:finite_grid_maximization}}{Proof of Corollary 4.4}}\label{v3:proof-grid}
+\begin{lemma}
+\label{v3:lem-approx}
+Assume the conditions on the envelope in Lemma~\ref{v3:lem-post-reduction}, and suppose that, for $t\ge2$, the approximation condition $\sup_{x\in\X}\ub_{t-1}(x)-\ub_{t-1}(x_t)\le\zeta$ of Corollary~\ref{cor:finite_grid_maximization} holds for some fixed $\zeta\ge0$. Then
+\begin{equation*}
+ R_T\le b_dLT^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t+T\zeta.
+\end{equation*}
+Moreover, under the conditions of Proposition~\ref{v3:prop-single-scale}, for every scale $m\in\{0,\dots,M\}$,
+\begin{equation}
+ R_T\le b_dLT^{(d-1)/d}+\eps_mT+8\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}+T\zeta.
+ \label{eq:approx-scale}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $i<j$. Using validity, the approximation condition, monotonicity in time, and Lipschitz continuity in space, the chain in the proof of Lemma~\ref{v3:lem-post-reduction} becomes
+\begin{align*}
+ f^\star
+ &\le\ub_{j-1}(x_j)+\zeta\\
+ &\le\ub_i(x_j)+\zeta\\
+ &\le f(x_i)+\omega_i+L\norm{x_j-x_i}+\zeta
+\end{align*}
+and hence $\Delta_i-\zeta\le\omega_i+L\norm{x_j-x_i}$.
+Let $q(x)=(\Delta(x)-\zeta)_+$ be the corrected gap function and $q_t=q(x_t)$. Since the positive-part map is 1-Lipschitz and $\Delta$ is $L$-Lipschitz, together with \eqref{eq:gap-cap} the relations
+\begin{equation*}
+ |q(x)-q(y)|\le L\norm{x-y},\qquad
+ 0\le q(x)\le\Delta(x)\le\min\{L\sqrt d,\,L\norm{x-x^\star}\}
+\end{equation*}
+hold. Moreover, since $\omega_i\ge0$, for $i<j$ we have
+\begin{equation}
+ q_i\le\omega_i+L\norm{x_j-x_i}.
+ \label{eq:approx-corrected}
+\end{equation}
+Therefore $q$ satisfies the properties of $\Delta$ used in the proofs of Lemmas~\ref{v3:lem-post-reduction} and~\ref{v3:lem-post-one}. Replacing \eqref{eq:post-past-gap} by \eqref{eq:approx-corrected} and $\Delta_t$ by $q_t$ in both proofs gives $\sum_tq_t\le b_dLT^{(d-1)/d}+2\sum_t\omega_t$. Since for all $t$ we have $\Delta_t\le q_t+\zeta$, the first claim follows.
+Since Lemmas~\ref{v3:lem-post-cell} and~\ref{v3:lem-radius-sum} do not depend on the selection rule, the second claim follows from the same summation as in Proposition~\ref{v3:prop-single-scale}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:finite_grid_maximization}]
+Lemma~\ref{lem:clean_event_probability} holds for every policy, so with probability at least $1-\delta$ the event $\mathcal E_T$ occurs. In what follows, we work on this event.
+For any $t\ge2$, we choose
+$\widetilde x_t\in\argmax_{x\in\X}\ub_{t-1}(x)$ for the analysis.
+By the covering radius, there exists $g_t\in\mathcal G$ with $\norm{g_t-\widetilde x_t}\le\rho(\mathcal G)$.
+Lemma~\ref{lem:validity_interval_tightening} and the selection rule on the grid give
+\begin{align*}
+ \ub_{t-1}(x_t)
+ &\ge\ub_{t-1}(g_t)\\
+ &\ge\ub_{t-1}(\widetilde x_t)-L\rho(\mathcal G)\\
+ &=\sup_{x\in\X}\ub_{t-1}(x)-L\rho(\mathcal G).
+\end{align*}
+Hence Lemma~\ref{v3:lem-approx} applies with $\zeta=L\rho(\mathcal G)$.
+
+For the grid, the covering-radius condition of Corollary~\ref{cor:finite_grid_maximization} gives $\zeta=L\rho(\mathcal G)\le\eps_M/4$, and for a general selection rule we assume $\zeta\le\eps_M/4$. By this, $\eps_M\le a_T/2$, and $\Lambda_T>1$,
+\begin{equation*}
+ T\zeta\le\frac{T\eps_T^\star}{8}
+ \le\frac18\left(LT^{(d-1)/d}+(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right).
+\end{equation*}
+The first three terms of \eqref{eq:approx-scale} can be handled by the scale choice and the case analysis of Theorem~\ref{thm:regret_bound_local_threshold_maintext}, and the trivial bounds $R_T\le T$ and $R_T\le L\sqrt d\,T$ used in the case analysis hold for any selection rule.
+Therefore, for the constant $C_{d,c,C_{\mathcal Z}}\ge1$ chosen in Theorem~\ref{thm:regret_bound_local_threshold_maintext}, $R_T$ is at most the bracketed quantity on the right-hand side of \eqref{eq:lip-main-general} multiplied by $(C_{d,c,C_{\mathcal Z}}+1/8)\le2C_{d,c,C_{\mathcal Z}}$.
+
+The cubic-grid condition stated in the main text can be verified as follows. For a cubic grid that includes the endpoints and has spacing $h$ along each axis, in each coordinate the distance to the nearest grid point is at most $h/2$, with equality at the centers of the grid cells, so $\rho(\mathcal G)=h\sqrt d/2$. Hence the grid condition of Corollary~\ref{cor:finite_grid_maximization} is equivalent to $h\le\eps_M/(2\sqrt d\,L)$.
+\end{proof}
+
+\subsection{\texorpdfstring{Proof of Corollary~\ref{cor:fixed_positive_noise_rate}}{Proof of Corollary 4.5}}\label{v3:proof-positive-noise}
+\begin{proof}[Proof of Corollary~\ref{cor:fixed_positive_noise_rate}]
+Since $\sigma>0$, the ratio of the geometric term to the statistical term is $(L/\sigma)^{2/(d+2)}\Lambda_T^{-1/(d+2)}T^{-2/(d(d+2))}$. This ratio is at most 1 when $T\ge(L/\sigma)^d\Lambda_T^{-d/2}$, and since $\Lambda_T>1$, $T\ge(L/\sigma)^d$ suffices.
+In this case the right-hand side of \eqref{eq:lip-main-general} is at most $2C_{d,c,C_{\mathcal Z}}$ times the statistical term, which is the first claim. The range of ``sufficiently large $T$'' depends on $L$ and $\sigma$, but the constant hidden in $O(\cdot)$ depends only on $d,c,C_{\mathcal Z}$.
+
+We run the algorithm with $\delta=T^{-2}$. On the good event $\mathcal E_T$ the bound \eqref{eq:lip-main-general} holds, and on the whole space the trivial bound that follows from \eqref{eq:gap-cap}, $R_T\le T\min\{1,L\sqrt d\}$, holds.
+By Lemma~\ref{lem:clean_event_probability}, $\Prob(\mathcal E_T^c)\le T^{-2}$, so
+\begin{equation}
+ \E[R_T]
+ \le C_{d,c,C_{\mathcal Z}}\left(LT^{(d-1)/d}
+   +(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right)
+   +T^{-1}.
+ \label{eq:expected-split}
+\end{equation}
+For $\delta=T^{-2}$, we have $\Lambda_T=\log(\pi^2T^4S_M/3)$.
+By \eqref{eq:total-cells} and $a_T\ge\min\{1,LT^{-1/d}\}$, for $T>L^d$ we have
+$S_M\le C_{\mathcal Z}(M+1)(1+C_d^{\mathrm{pack}}(32/c)^dT)$, and since $M=O(\log T)$, for sufficiently large $T$ we have $\log S_M\le2\log T$ and hence $\Lambda_T\le7\log T$.
+By the previous paragraph, for sufficiently large $T$ the geometric term is at most the statistical term, and so is $T^{-1}$.
+Therefore, for sufficiently large $T$, the right-hand side of \eqref{eq:expected-split} is at most
+$(L^d\sigma^2\log T)^{1/(d+2)}T^{(d+1)/(d+2)}$ times a constant depending only on $d,c,C_{\mathcal Z}$, which gives \eqref{eq:expected-bound}.
+\end{proof}
+
+\subsection{\texorpdfstring{Proof of Proposition~\ref{prop:gaussian_lower_bound}}{Proof of Proposition 4.6}}\label{app:gaussian_lower_bound}
+Let the observation noise $\eta_1,\ldots,\eta_T$ be independent with distribution $N(0,\sigma^2)$, and independent of the internal randomization of the policy. This noise belongs to $\mathcal P_\sigma$, so a lower bound under this noise is a lower bound on $V_T(L,\sigma)$. Below, $\E_f$ denotes the expectation over the observation noise and the internal randomization under the function $f$ and this noise.
+The proof applies the standard argument based on visit counts, the chain rule for the KL divergence, and Pinsker's inequality \citep{lattimore2020bandit} to the Gaussian model on a continuous domain.
+
+\begin{proof}[Proof of Proposition~\ref{prop:gaussian_lower_bound}]
+Fix an arbitrary policy $\mathcal A$.
+Choose an integer $k\ge2$ and partition $\X=[0,1]^d$ into $J=k^d$ cubes of side length $1/k$.
+Let $\xi_1,\ldots,\xi_J$ be their centers, and, with respect to the maximum norm $\|\cdot\|_\infty$, let $\mathcal Q_j=\{x:\|x-\xi_j\|_\infty<1/(2k)\}$ be the open cubes. The sets $\mathcal Q_1,\ldots,\mathcal Q_J$ are pairwise disjoint.
+For a height $0<\kappa\le\min\{1,L/(2k)\}$, define
+\begin{equation*}
+ f_0(x)=0,\qquad
+ f_j(x)=\kappa\pos{1-2k\|x-\xi_j\|_\infty}\quad(j\in[J])
+\end{equation*}
+Each $f_j$ takes values in $[0,\kappa]\subseteq[0,1]$, and
+\begin{equation*}
+ |f_j(x)-f_j(y)|\le2k\kappa\|x-y\|_\infty\le L\norm{x-y}
+\end{equation*}
+so $f_j\in\F$. Moreover, $\max_{x\in\X}f_j(x)=\kappa$, and for $x\notin\mathcal Q_j$ we have $f_j(x)=0$.
+
+When the policy runs in the environment $f_j$ ($j=0,1,\ldots,J$), let $P_j$ be the distribution of the history consisting of the internal randomization, the query points, and the observations, and let $\E_j$ denote its expectation.
+Let $\nu_j=\sum_{t=1}^T\ind\{x_t\in\mathcal Q_j\}$ be the number of visits to $\mathcal Q_j$.
+In every round with $x_t\notin\mathcal Q_j$, the loss under $f_j$ is $\kappa$, and $\mathcal Q_1,\ldots,\mathcal Q_J$ are pairwise disjoint, so for every realization
+\begin{equation}
+ R_T(\mathcal A,f_j)\ge\kappa(T-\nu_j),\qquad
+ \sum_{j=1}^J\nu_j\le T.
+ \label{eq:gaussian-visit}
+\end{equation}
+
+Let $\kl(P\|Q)=\int\log(dP/dQ)\,dP$.
+Since the same policy is used in the environments $f_0$ and $f_j$, the distribution of the internal randomization and the conditional distribution of the next query point given the history do not depend on the environment.
+By the chain rule for the KL divergence \citep[Lemma~15.1 and Exercise~15.8]{lattimore2020bandit}, the terms arising from the choice of query points vanish, and
+\begin{equation*}
+ \kl(P_0\|P_j)
+ =\sum_{t=1}^T\E_0\Bigl[\kl\bigl(N(0,\sigma^2)\,\big\|\,N(f_j(x_t),\sigma^2)\bigr)\Bigr]
+ =\frac1{2\sigma^2}\E_0\Bigl[\sum_{t=1}^Tf_j(x_t)^2\Bigr]
+ \le\frac{\kappa^2}{2\sigma^2}\E_0[\nu_j].
+\end{equation*}
+Since the first argument is $P_0$, the expectation is also taken under the zero function, as $\E_0$.
+
+Let $\mathrm{TV}(P,Q)=\sup_A|P(A)-Q(A)|$ be the total variation distance.
+Since $0\le\nu_j\le T$, we have $\E_j[\nu_j]\le\E_0[\nu_j]+T\,\mathrm{TV}(P_j,P_0)$.
+Pinsker's inequality $\mathrm{TV}(P_j,P_0)\le\sqrt{\kl(P_0\|P_j)/2}$ \citep[Eq.~(14.12)]{lattimore2020bandit} and the bound in the previous paragraph give
+\begin{equation*}
+ \E_j[\nu_j]\le\E_0[\nu_j]+\frac{T\kappa}{2\sigma}\sqrt{\E_0[\nu_j]}.
+\end{equation*}
+Averaging over $j$ and using the second relation in \eqref{eq:gaussian-visit} and the concavity of the square root, we obtain
+\begin{equation*}
+ \frac1J\sum_{j=1}^J\E_j[\nu_j]\le\frac TJ+\frac{T\kappa}{2\sigma}\sqrt{\frac TJ}.
+\end{equation*}
+Combining this with the first relation in \eqref{eq:gaussian-visit} gives
+\begin{equation}
+ \sup_{f\in\F}\E_f[R_T(\mathcal A,f)]
+ \ge\frac1J\sum_{j=1}^J\E_j[R_T(\mathcal A,f_j)]
+ \ge T\kappa\left(1-\frac1J-\frac{\kappa}{2\sigma}\sqrt{\frac TJ}\right).
+ \label{eq:gaussian-average}
+\end{equation}
+
+Set $\vartheta=(L^2T/\sigma^2)^{1/(d+2)}$, $k=\max\{2,\lceil\vartheta\rceil\}$, and $\kappa=\min\{1,L/(2k)\}$. Since $k\ge\vartheta$ and $\vartheta^{(d+2)/2}=L\sqrt T/\sigma$,
+\begin{equation*}
+ \frac{\kappa}{2\sigma}\sqrt{\frac{T}{k^d}}
+ \le\frac{L\sqrt T}{4\sigma k^{(d+2)/2}}
+ =\frac14\left(\frac{\vartheta}{k}\right)^{(d+2)/2}
+ \le\frac14.
+\end{equation*}
+Since $J=k^d\ge2$, the quantity in parentheses in \eqref{eq:gaussian-average} is at least $1/4$, and $\sup_{f\in\F}\E_f[R_T(\mathcal A,f)]\ge T\kappa/4$.
+From $k\le2\max\{1,\vartheta\}$,
+\begin{equation*}
+ \kappa\ge\min\left\{1,\frac{L}{4\max\{1,\vartheta\}}\right\}
+ =\min\left\{1,\frac L4,\frac{L}{4\vartheta}\right\}
+ \ge\frac14\min\left\{1,L,\frac L\vartheta\right\}.
+\end{equation*}
+Hence $\sup_{f\in\F}\E_f[R_T(\mathcal A,f)]\ge\frac1{16}\min\{T,LT,LT/\vartheta\}$, and
+$LT/\vartheta=L^{d/(d+2)}\sigma^{2/(d+2)}T^{(d+1)/(d+2)}$.
+This holds for every policy, and Gaussian noise belongs to $\mathcal P_\sigma$, so taking the infimum over policies gives the first inequality of Proposition~\ref{prop:gaussian_lower_bound}.
+The condition $T\ge\sigma^2\max\{L^{-2},L^d\}$ means $\vartheta\ge1$ and $\vartheta\ge L$, that is, $L/\vartheta\le\min\{1,L\}$, so \eqref{eq:gaussian-lower-large-T} follows.
+\end{proof}
+
+\FloatBarrier
+\end{document}

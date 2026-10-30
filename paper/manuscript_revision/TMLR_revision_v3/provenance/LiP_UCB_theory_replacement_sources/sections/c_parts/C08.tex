@@ -1,0 +1,199 @@
+\subsection{詳細な閾値形式と新しい主定理の証明}
+\begin{statement}{prop-legacy-epsilon}{命題25}{従来の詳細な閾値形式：補助結果として維持}
+仮定1・2・7・9、厳密最大化、良事象 $E_T$ の下で、全ての
+$\eps\in(\eps_M,1)$ に対して
+\begin{equation}
+ R_T\le
+ \begin{cases}
+ \begin{aligned}
+ &\min\{1,L\}+\eps T\\
+ &\quad+C\bigl\{L[1+\log(1/\eps)+\logplus(1/L)]\\
+ &\qquad+\Lambda_T[L\sigma^2\eps^{-2}+\min\{LT,\sigma^2/L\}]\bigr\}
+ \end{aligned},&d=1,\\[2mm]
+ \begin{aligned}
+ &\min\{1,L\sqrt d\}+\eps T\\
+ &\quad+C\bigl\{L^d\eps^{-(d-1)}+L[1+\logplus(1/L)]\\
+ &\qquad+\Lambda_T[L^d\sigma^2\eps^{-(d+1)}+\min\{LT,\sigma^2/L\}]\bigr\}
+ \end{aligned},&d\ge2
+ \end{cases}
+ \label{eq:legacy-epsilon}
+\end{equation}
+が成立する。$C$ は $d,c,C_Z$ のみに依存する。
+この命題は旧解析の正しい補助結果であり、新定理12の証明には用いない。
+\end{statement}
+\begin{proof}
+$E_T$ 上で $0\le w_t\le1/2<\eps_0$。
+$\Delta_{t+1}\ge\eps>\eps_M$ なら
+$w_t(x_{t+1})\ge\eps/2>\eps_{M+1}$ なので、
+このラウンドは保持尺度のいずれかの $\mathcal T_m$ に属する。
+一方、ギャップが $\eps$ 未満の全ラウンドの損失は高々 $\eps T$。
+従って
+\begin{align}
+ R_T
+ &\le\min\{1,L\sqrt d\}+\eps T\\
+ &\quad+\sum_{m=0}^{M}\sum_{t\in\mathcal T^{\mathrm{near}}_{m,\ge\eps}}\Delta_{t+1}
+       +\sum_{m=0}^{M}\sum_{t\in\mathcal T^{\mathrm{far}}_{m,\ge\eps}}\Delta_{t+1}.
+ \label{eq:legacy-regret-split}
+\end{align}
+遠方ラウンドで $\Delta_{t+1}\le2\eps_m$ なので補題21を適用する。
+$\eps T$ と近傍和には補題23を適用する。
+遠方上界は近傍上界の幾何項と同じ形なので、定数を増やして吸収する。
+\end{proof}
+
+\begin{statement}{prop-single-scale}{命題25a}{任意の保持尺度による新しい上界}
+仮定1・2の下で、各尺度が被覆であり、$r_m=\eps_m/(8L)$ とする。
+良事象 $E_T$ 上で厳密最大化を行えば、全ての保持尺度 $m$ について
+\begin{equation}
+ \boxed{
+ R_T\le b_d LT^{(d-1)/d}+\eps_mT
+       +8\sigma\sqrt{2\Lambda_T|Z_m|T}.}
+ \label{eq:single-scale-bound}
+\end{equation}
+ここで $b_d$ は式\eqref{eq:base-constant}である。
+これは尺度を一つだけ使う別アルゴリズムの解析ではない。
+全尺度を使う元の実行を、任意の一尺度で上から評価している。
+\end{statement}
+\begin{proof}
+補題19a・19b、22a、24aを順に使うと
+\begin{align}
+ R_T
+ &\le b_d LT^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t\\
+ &\le b_d LT^{(d-1)/d}+2\sum_{t=1}^{T}
+        [4Lr_m+2\gamma_t(z_t,m)]\\
+ &=b_d LT^{(d-1)/d}+8Lr_mT+4\sum_{t=1}^{T}\gamma_t(z_t,m)\\
+ &\le b_d LT^{(d-1)/d}+8Lr_mT
+             +8\sigma\sqrt{2\Lambda_T|Z_m|T}\\
+ &=b_d LT^{(d-1)/d}+\eps_mT
+             +8\sigma\sqrt{2\Lambda_T|Z_m|T}.
+\end{align}
+初回の観測後にもセルが活性であるため、$t=1$ を除く必要はない。
+\end{proof}
+
+\target{proof-lip-main}
+\begin{proof}[定理12の証明]
+補題16より $\Prob(E_T)\ge1-\delta$。以下では $E_T$ 上で決定的に評価する。
+記号を
+\begin{align}
+ \mathsf G_T&=LT^{(d-1)/d},\\
+ \mathsf S_T&=(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)},\\
+ A_T&=\sigma\sqrt{\Lambda_TT},\\
+ \eta_T&=\max\left\{LT^{-1/d},
+        \left(\frac{L^d\sigma^2\Lambda_T}{T}\right)^{1/(d+2)}\right\}
+ \label{eq:balanced-scale}
+\end{align}
+と定める。$\mathsf G_T$ は幾何項、$\mathsf S_T$ は統計項で、セル総数 $S_M$ とは別の量である。
+
+\step{1．セル数を代入する。}
+式\eqref{eq:cell-bound}と $\sqrt{a+b}\le\sqrt a+\sqrt b$ より、命題25aは
+\begin{align}
+ R_T
+ &\le b_d\mathsf G_T+\eps_mT
+  +8\sigma\sqrt{2\Lambda_TK_{\mathrm{cov}}T
+                      [1+(L/\eps_m)^d]}\\
+ &\le b_d\mathsf G_T+\eps_mT
+  +D_{\mathrm{cov}}\left[
+      A_T+\sqrt{L^d\sigma^2\Lambda_TT\eps_m^{-d}}\right],
+ \label{eq:single-scale-expanded}
+\end{align}
+ただし $D_{\mathrm{cov}}=8\sqrt{2K_{\mathrm{cov}}}$ である。
+この定数は $d,c,C_Z$ のみに依存する。
+
+\step{2．粗い場合を自明な上界で処理する。}
+$\Lambda_T>1$ は $T\ge2,S_M\ge1,\delta<1$ から従う。
+$\eta_T\ge1$ なら $\mathsf G_T\ge T$ または $\mathsf S_T\ge T$ なので
+$R_T\le T\le\mathsf G_T+\mathsf S_T$ である。
+以下は $\eta_T<1$ とする。
+
+\step{3．アルゴリズムの深さを変えずに尺度を選ぶ。}
+$\Lambda_T>1$ より $\eta_T\ge\eps_T^\star$。
+$\eta_T<1$ なので $a_T=\eps_T^\star$ で、\eqref{eq:depth-interval}から
+\begin{equation}
+ \eps_M\le\eps_T^\star/2\le\eta_T/2.
+\end{equation}
+$m=\lfloor\log_2(1/\eta_T)\rfloor$ と置けば、$0\le m\le M$ かつ
+\begin{equation}
+ \eta_T\le\eps_m<2\eta_T.
+ \label{eq:scale-selection}
+\end{equation}
+すなわち、必要な尺度は既に保持されている。
+$\Lambda_T$ を使って $M$ を再定義してはいない。
+
+\step{4．近似誤差と統計誤差を評価する。}
+$\eta_TT=\max\{\mathsf G_T,\mathsf S_T\}$ より
+\begin{equation}
+ \eps_mT\le2\eta_TT\le2(\mathsf G_T+\mathsf S_T).
+ \label{eq:bias-balanced}
+\end{equation}
+$\sigma>0$ とし、$Q=L^d\sigma^2\Lambda_T>0$ と書く。
+$\eps_m\ge(Q/T)^{1/(d+2)}$ なので
+\begin{align}
+ \sqrt{QT\eps_m^{-d}}
+ &\le Q^{1/2}T^{1/2}(Q/T)^{-d/(2(d+2))}\\
+ &=Q^{\frac12-\frac{d}{2(d+2)}}
+   T^{\frac12+\frac{d}{2(d+2)}}\\
+ &=Q^{1/(d+2)}T^{(d+1)/(d+2)}=\mathsf S_T.
+ \label{eq:variance-balanced}
+\end{align}
+$\sigma=0$ ではこの平方根項も $\mathsf S_T$ も0であり、除算をせずに同じ結論を用いる。
+
+\step{5．セル数上界の定数1に由来する項を吸収する。}
+$\sigma>0$ の場合、
+\begin{equation}
+ \mathsf S_T^{d+2}=(LT)^d A_T^2.
+ \label{eq:stat-identity}
+\end{equation}
+$A_T\le LT$ なら
+\begin{equation}
+ (\mathsf S_T/A_T)^{d+2}=(LT/A_T)^d\ge1,
+ \qquad A_T\le\mathsf S_T.
+\end{equation}
+この場合、\eqref{eq:single-scale-expanded}--\eqref{eq:variance-balanced}から
+\begin{equation}
+ R_T\le(b_d+2)\mathsf G_T+(2+2D_{\mathrm{cov}})\mathsf S_T.
+\end{equation}
+$A_T>LT$ なら\eqref{eq:stat-identity}から $\mathsf S_T>LT$ であり、
+自明な $R_T\le L\sqrt d\,T$ によって
+$R_T<\sqrt d\,\mathsf S_T$ を得る。
+$\sigma=0$ の場合は $A_T=\mathsf S_T=0$ なので前の場合と同様である。
+
+以上から、例えば
+\begin{equation}
+ C_{d,c,C_Z}=\max\{1,\sqrt d,b_d+2,2+2D_{\mathrm{cov}}\}
+ \label{eq:explicit-main-constant}
+\end{equation}
+と選べば、全ての場合で式\eqref{eq:lip-main}が成立する。
+良事象の確率を戻して主張を得る。
+\end{proof}
+
+\target{proof-positive-noise}
+\begin{proof}[系14の証明]
+$\sigma>0$ の場合、二つの主要項の比は
+\begin{align}
+ \frac{\mathsf G_T}{\mathsf S_T}
+ &=L^{1-d/(d+2)}\sigma^{-2/(d+2)}\Lambda_T^{-1/(d+2)}
+      T^{(d-1)/d-(d+1)/(d+2)}\\
+ &=\left(\frac L\sigma\right)^{2/(d+2)}
+      \Lambda_T^{-1/(d+2)}T^{-2/(d(d+2))}.
+\end{align}
+固定した $L,\sigma,d$ に対し、$\Lambda_T>1$ と $2/(d(d+2))>0$ から比は0に収束する。
+十分大きい $T$ で $\mathsf G_T\le\mathsf S_T$ となり、主定理の右辺は
+$2C_{d,c,C_Z}\mathsf S_T$ 以下。
+$\log S_M=O(\log T)$ は\eqref{eq:total-cells}で確認した。
+この主張は各予算で較正した方策についてのものであり、
+異なる $T$ に対する全実行で同時に成立する一つの確率事象を主張していない。
+\end{proof}
+
+\target{proof-zero-noise}
+\begin{proof}[系14aの証明]
+$\sigma=0$ なら雑音はほとんど確実に全て0であり、全ての $\gamma_t$ も0である。
+命題25aを $m=M$ で用いて
+\begin{equation}
+ R_T\le b_dLT^{(d-1)/d}+\eps_MT.
+\end{equation}
+仮定7と\eqref{eq:depth-interval}より
+\begin{equation}
+ \eps_M\le\frac12\min\{1,LT^{-1/d}\}\le\frac L2T^{-1/d}.
+\end{equation}
+従って $\eps_MT\le\frac12LT^{(d-1)/d}$ であり、結論を得る。
+この評価は $L,T$ の大小関係による追加条件を必要としない。
+\end{proof}

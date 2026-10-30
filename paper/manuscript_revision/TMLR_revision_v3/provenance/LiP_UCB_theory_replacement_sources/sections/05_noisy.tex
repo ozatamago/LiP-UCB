@@ -1,0 +1,186 @@
+\section{区間縮小を用いたノイズあり PS-UCB}
+\subsection{Lipschitz 伝播上側信頼限界}
+\place{対応：原稿第5.1節・アルゴリズム2。設定と更新則は維持する。}
+有限な深さ $M$、半径 $r_m>0$、中心集合 $Z_m\subset\X$ を試行前に固定する。
+$C_m(z)=\X\cap B(z,r_m)$ とし、各尺度でこれらのセルが $\X$ を覆う。
+$\delta\in(0,1)$ を固定し、
+\begin{align}
+ S_M&=\sum_{m=0}^{M}|Z_m|,
+ &\delta_{t,m,z}&=\frac{6\delta}{\pi^2t^2S_M},\label{eq:confidence-allocation}\\
+ N_t(z,m)&=\sum_{s=1}^{t}\ind\{x_s\in C_m(z)\},
+ &A_t&=\{(z,m):N_t(z,m)\ge1\}
+ \label{eq:cell-count}
+\end{align}
+とする。$N_t(z,m)\ge1$ のときに限り
+\begin{align}
+ \widehat\mu_t(z,m)
+ &=\frac{\sum_{s=1}^{t}Y_s\ind\{x_s\in C_m(z)\}}{N_t(z,m)},\\
+ \gamma_t(z,m)
+ &=\sigma\sqrt{\frac{2\log(2/\delta_{t,m,z})}{N_t(z,m)}}
+ \label{eq:cell-radius}
+\end{align}
+を定義する。セルが重複する場合、一つの観測をそれが属するすべてのセルへ入れる。
+
+\begin{statement}{ass-depth}{仮定7}{尺度の深さ}
+$d\ge1,L>0,\sigma\ge0,T\ge2$ に対して
+\begin{align}
+ \eps_T^\star
+ &=\max\left\{LT^{-1/d},\left(\frac{L^d\sigma^2}{T}\right)^{1/(d+2)}\right\},
+ &a_T&=\min\{1,\eps_T^\star\},\label{eq:depth-base}\\
+ M&=\left\lceil\log_2\frac{2}{a_T}\right\rceil,
+ &\eps_m&=2^{-m},\qquad r_m=\frac{\eps_m}{8L}\quad(0\le m\le M)
+ \label{eq:depth}
+\end{align}
+を用いる。解析の都合で $\eps_{M+1}=2^{-(M+1)}$ も定義するが、
+尺度 $M+1$ のセルを保持するという意味ではない。
+\end{statement}
+
+\begin{statement}{def-packing}{定義8}{充填数}
+$\Pack(\X,r)$ は、相異なる点間距離がすべて $r$ より大きい
+$\X$ の部分集合の最大濃度である。
+\end{statement}
+
+\begin{statement}{ass-cover}{仮定9}{複数尺度の被覆}
+尺度と $T$ に依存しない $c\in(0,1],C_Z>0$ があり、すべての保持尺度で
+\begin{equation}
+ \X\subseteq\bigcup_{z\in Z_m}C_m(z),\qquad
+ |Z_m|\le C_Z\Pack(\X,cr_m)
+ \label{eq:cover}
+\end{equation}
+を満たす。セル族は観測前に固定する。
+\end{statement}
+
+\noindent\textbf{アルゴリズム2の更新則。}
+$\lb_0\equiv0,\ub_0\equiv1$、すべてのセルで $N_0=0$ とする。
+$x_1$ は任意とし、$t\ge2$ では
+\begin{equation}
+ x_t\in\argmax_{x\in\X}\ub_{t-1}(x)
+ \label{eq:lip-select}
+\end{equation}
+を選ぶ。$Y_t$ を観測し、含まれるすべてのセルの統計を更新した後、
+\begin{align}
+ L_{t,z,m}(x)&=\widehat\mu_t(z,m)-\gamma_t(z,m)-Lr_m-L\norm{x-z},\\
+ U_{t,z,m}(x)&=\widehat\mu_t(z,m)+\gamma_t(z,m)+Lr_m+L\norm{x-z},\\
+ \gl_t(x)&=\max_{(z,m)\in A_t}L_{t,z,m}(x),
+ &\gu_t(x)&=\min_{(z,m)\in A_t}U_{t,z,m}(x),\\
+ \lb_t(x)&=\max\{0,\lb_{t-1}(x),\gl_t(x)\},
+ &\ub_t(x)&=\min\{1,\ub_{t-1}(x),\gu_t(x)\}
+ \label{eq:envelope-update}
+\end{align}
+とする。最後の二式が再帰的な区間縮小である。
+$w_t(x)=(\ub_t(x)-\lb_t(x))/2$ と置く。
+
+\begin{statement}{remark-oracle}{注意10}{理論上の最大化と数値的な最大化}
+主定理では式\eqref{eq:lip-select}を厳密に解く。
+有限格子や許容誤差のある最大化は系13で別に扱う。
+$x_1$ が任意であっても $\ub_0$ は定数なので初回は最大化点である。
+\end{statement}
+
+セル内の真の関数値の平均は
+\begin{equation}
+ \bar f_t(z,m)=\frac{1}{N_t(z,m)}
+       \sum_{s=1}^{t}f(x_s)\ind\{x_s\in C_m(z)\}
+ \label{eq:cell-true-mean}
+\end{equation}
+であり、良事象を
+\begin{equation}
+ E_T=\bigcap_{t=1}^{T}\bigcap_{(z,m)\in A_t}
+ \{ |\widehat\mu_t(z,m)-\bar f_t(z,m)|\le\gamma_t(z,m)\}
+ \label{eq:good-event}
+\end{equation}
+とする。$\bar f_t(z,m)$ は解析用の量である。
+
+\subsection{理論解析}
+\begin{statement}{def-local-threshold}{定義11}{信頼区間の対数因子と局所閾値}
+\begin{align}
+ \Lambda_T&=\log\frac{\pi^2T^2S_M}{3\delta},
+ &\overline\gamma_T(n)&=\sigma\sqrt{\frac{2\Lambda_T}{n}},\label{eq:lambda}\\
+ n_m^{\mathrm{loc}}
+ &=\min\{n\in\N:n\ge1,\ \overline\gamma_T(n)\le\eps_m/8\}
+ \label{eq:threshold}
+\end{align}
+とする。局所閾値は旧近傍・遠方解析を維持するための記号であり、
+新しい主定理の証明にその閾値計数は必要ない。
+\end{statement}
+原稿の $\ell_T=1+\Lambda_T+\logplus(T/L)$ は旧上界を記述する場合だけ残し、
+以下の主定理には用いない。
+
+\begin{statement}{thm-lip}{定理12}{LiP-UCB の累積リグレット上界}
+仮定1・2・7・9を満たす $d\ge1,L>0,\sigma\ge0,T\ge2,\delta\in(0,1)$ を考える。
+アルゴリズム2で厳密最大化を行うと、$d,c,C_Z$ のみに依存する有限定数 $C_{d,c,C_Z}$ が存在し、
+少なくとも $1-\delta$ の確率で
+\begin{equation}
+ \boxed{
+ R_T\le C_{d,c,C_Z}\left[
+ L T^{(d-1)/d}
+ +(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}
+ \right].}
+ \label{eq:lip-main}
+\end{equation}
+定数は $L,\sigma,T,\delta$ に依存しない。
+幾何項に対数因子は掛からず、$\Lambda_T$ は統計項の中にのみ現れる。
+\end{statement}
+\proofloc{proof-lip-main}{付録C.8}
+
+\begin{statement}{cor-grid}{系13}{有限格子上での包絡線最大化}
+定理12の条件で、$t\ge2$ の選択を
+$x_t\in\argmax_{g\in G}\ub_{t-1}(g)$ に置き換える。
+有限集合 $G\subset\X$ の被覆半径
+\begin{equation}
+ \rho(G)=\sup_{x\in\X}\min_{g\in G}\norm{x-g}
+ \label{eq:grid-radius}
+\end{equation}
+が $\rho(G)\le\eps_M/(4L)$ を満たすなら、
+定理12と同じ次数の上界が、$d,c,C_Z$ のみに依存する定数で成立する。
+より一般に、すべての $t\ge2$ で
+\begin{equation}
+ \sup_{x\in\X}\ub_{t-1}(x)-\ub_{t-1}(x_t)\le\zeta,
+ \qquad \zeta\le\eps_M/4
+ \label{eq:approx-rule}
+\end{equation}
+を満たす選択則にも同じ結論が成立する。
+\end{statement}
+\proofloc{proof-grid}{付録C.9}
+これは格子版と厳密版を独立に実行した際のリグレット差を抑える主張ではない。
+評価するのは、近似最大化を行う実行そのものの $R_T$ である。
+
+\begin{statement}{cor-positive-noise}{系14}{正の雑音を固定した領域}
+$d,L,\sigma>0,c,C_Z,\delta$ を $T$ と独立に固定する。
+十分大きい $T$ では、少なくとも $1-\delta$ の確率で
+\begin{equation}
+ R_T=O_{d,c,C_Z}\!\left(
+ (L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right).
+ \label{eq:positive-noise}
+\end{equation}
+仮定7・9では $\log S_M=O(\log T)$ なので、固定パラメータの下で
+$\Lambda_T=O(\log T)$ である。
+\end{statement}
+\proofloc{proof-positive-noise}{付録C.8}
+
+\begin{statement}{cor-zero-noise}{系14a}{有限尺度 LiP-UCB の無雑音上界}
+定理12の条件で、アルゴリズムに与える雑音上限も $\sigma=0$ とする。
+\begin{equation}
+ b_d=\begin{cases}2,&d=1,\\5\sqrt d,&d\ge2\end{cases}
+ \label{eq:base-constant}
+\end{equation}
+と置くと、各内部乱数実現について
+\begin{equation}
+ R_T\le\left(b_d+\frac12\right)L T^{(d-1)/d}.
+ \label{eq:lip-noiseless}
+\end{equation}
+特に $d=1$ で $R_T\le5L/2$ である。
+\end{statement}
+\proofloc{proof-zero-noise}{付録C.8}
+有限セルからの包絡線は、$\sigma=0$ でも一般には厳密なPS包絡線に等しくない。
+セル半径による誤差の総量が幾何項に収まる、という主張である。
+実際の観測が無雑音でも、正の $\sigma$ を入力した方策にこの系を適用しない。
+
+\begin{statement}{cor-expectation}{系14b}{期待累積リグレットへの移行}
+定理12または系13の右辺を $B_T(\delta)$ とすると、
+\begin{equation}
+ \E[R_T]\le B_T(\delta)+\delta\,T\min\{1,L\sqrt d\}.
+ \label{eq:expected-bound}
+\end{equation}
+特に $\delta=T^{-2}$ とすれば失敗事象の寄与は高々 $T^{-1}$ である。
+\end{statement}
+\proofloc{proof-expectation}{付録A.2}

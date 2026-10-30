@@ -1,0 +1,119 @@
+\subsection{Lower Bound on the Cumulative Regret under Gaussian Noise}
+\label{app:gaussian_lower_bound}
+
+This subsection proves a lower bound on the expected cumulative regret in the noisy setting without invoking an existing lower-bound theorem.
+The observations are $Y_t=f(x_t)+\eta_t$, where $\eta_1,\ldots,\eta_T$ are independent $N(0,\sigma^2)$ variables that are also independent of the internal randomization of the policy.
+This noise satisfies Assumption~\ref{ass:conditional_subgaussian_noise}, so the lower bound below also bounds the minimax value under that assumption.
+The policy $\mathcal A$ may be adaptive and randomized, and it may know $d$, $L$, $\sigma$, and $T$.
+We define the minimax value
+\begin{equation*}
+ V_T^{\mathrm G}(L,\sigma)=\inf_{\mathcal A}\sup_{f\in\F}\E_f[R_T(\mathcal A,f)],
+\end{equation*}
+where $\F$ is the Lipschitz class with range $[0,1]$ of Section~\ref{sec:problem_setting}, and $\E_f$ is the expectation over the observation noise and the internal randomization under the function $f$.
+
+\begin{proposition}[Lower bound on the cumulative regret under Gaussian noise]
+\label{prop:gaussian_lower_bound}
+Let $d\ge1$, $L>0$, $\sigma>0$, and let $T\ge1$ be an integer. Then
+\begin{equation}
+ V_T^{\mathrm G}(L,\sigma)\ge\frac1{16}\min\Bigl\{T,\;LT,\;L^{d/(d+2)}\sigma^{2/(d+2)}T^{(d+1)/(d+2)}\Bigr\}.
+ \label{eq:gaussian-lower}
+\end{equation}
+In particular, if $T\ge\sigma^2\max\{L^{-2},L^d\}$, then
+\begin{equation}
+ V_T^{\mathrm G}(L,\sigma)\ge\frac1{16}L^{d/(d+2)}\sigma^{2/(d+2)}T^{(d+1)/(d+2)}.
+ \label{eq:gaussian-lower-large-T}
+\end{equation}
+\end{proposition}
+Compared with the expected-regret upper bound \eqref{eq:expected-bound} of Corollary~\ref{cor:fixed_positive_noise_rate}, the exponents of $L$, $\sigma$, and $T$ agree, and the two bounds differ only by the factor $(\log T)^{1/(d+2)}$ and constants.
+The proof applies the standard argument based on visit counts, the chain rule for the KL divergence, and Pinsker's inequality \citep{lattimore2020bandit} to the Gaussian model on a continuous domain.
+
+\begin{proof}
+We construct many candidate functions that differ only in the location of a bump.
+Under the zero function, a policy cannot visit every candidate location often.
+If the distribution of the observations stays close to its distribution under the zero function, the number of visits to the true bump cannot grow either, and cumulative regret remains.
+Fix an arbitrary policy $\mathcal A$.
+
+\step{Candidate functions.}
+Choose an integer $k\ge2$ and partition $\X=[0,1]^d$ into $J=k^d$ cubes of side length $1/k$.
+Let $\xi_1,\ldots,\xi_J$ be their centers, and let $\mathcal Q_j=\{x:\|x-\xi_j\|_\infty<1/(2k)\}$ be the open cubes; $\mathcal Q_1,\ldots,\mathcal Q_J$ are pairwise disjoint.
+For a height $0<\kappa\le\min\{1,L/(2k)\}$, define
+\begin{equation*}
+ f_0(x)=0,\qquad
+ f_j(x)=\kappa\pos{1-2k\|x-\xi_j\|_\infty}\quad(j\in[J]).
+\end{equation*}
+Each $f_j$ takes values in $[0,\kappa]\subseteq[0,1]$, and
+\begin{equation*}
+ |f_j(x)-f_j(y)|\le2k\kappa\|x-y\|_\infty\le L\norm{x-y},
+\end{equation*}
+so $f_j\in\F$. Moreover, $\max_{x\in\X}f_j(x)=\kappa$, and $f_j(x)=0$ for $x\notin\mathcal Q_j$.
+
+\step{Visit counts and regret.}
+Let $P_j$ be the distribution of the history, consisting of the internal randomization, the query points, and the observations, when the policy runs in the environment $f_j$ ($j=0,1,\ldots,J$), and let $\E_j$ denote the corresponding expectation.
+Let $\nu_j=\sum_{t=1}^T\ind\{x_t\in\mathcal Q_j\}$ be the number of visits to $\mathcal Q_j$.
+Under $f_j$, every round with $x_t\notin\mathcal Q_j$ incurs the loss $\kappa$, and $\mathcal Q_1,\ldots,\mathcal Q_J$ are pairwise disjoint, so for every realization
+\begin{equation}
+ R_T(\mathcal A,f_j)\ge\kappa(T-\nu_j),\qquad
+ \sum_{j=1}^J\nu_j\le T.
+ \label{eq:gaussian-visit}
+\end{equation}
+
+\step{Decomposition of the KL divergence.}
+Let $\kl(P\|Q)=\int\log(dP/dQ)\,dP$.
+The same policy runs in both environments, so the distribution of the internal randomization and the conditional distribution of the next query point given the history do not depend on the environment.
+By the chain rule for the KL divergence \citep[Lemma~15.1 and Exercise~15.8]{lattimore2020bandit}, the terms that come from the choice of query points vanish, and
+\begin{equation*}
+ \kl(P_0\|P_j)
+ =\sum_{t=1}^T\E_0\Bigl[\kl\bigl(N(0,\sigma^2)\,\big\|\,N(f_j(x_t),\sigma^2)\bigr)\Bigr]
+ =\frac1{2\sigma^2}\E_0\Bigl[\sum_{t=1}^Tf_j(x_t)^2\Bigr]
+ \le\frac{\kappa^2}{2\sigma^2}\E_0[\nu_j].
+\end{equation*}
+Because $P_0$ is the first argument, the expectation is also taken under the zero function, $\E_0$.
+
+\step{Comparison of the visit counts.}
+Let $\mathrm{TV}(P,Q)=\sup_A|P(A)-Q(A)|$ denote the total variation distance.
+Since $0\le\nu_j\le T$, we have $\E_j[\nu_j]\le\E_0[\nu_j]+T\,\mathrm{TV}(P_j,P_0)$.
+Pinsker's inequality $\mathrm{TV}(P_j,P_0)\le\sqrt{\kl(P_0\|P_j)/2}$ \citep[Eq.~(14.12)]{lattimore2020bandit} and the previous step give
+\begin{equation*}
+ \E_j[\nu_j]\le\E_0[\nu_j]+\frac{T\kappa}{2\sigma}\sqrt{\E_0[\nu_j]}.
+\end{equation*}
+Averaging over $j$ and using the second relation in \eqref{eq:gaussian-visit} and the concavity of the square root, we obtain
+\begin{equation*}
+ \frac1J\sum_{j=1}^J\E_j[\nu_j]\le\frac TJ+\frac{T\kappa}{2\sigma}\sqrt{\frac TJ}.
+\end{equation*}
+Combining this with the first relation in \eqref{eq:gaussian-visit} gives
+\begin{equation}
+ \sup_{f\in\F}\E_f[R_T(\mathcal A,f)]
+ \ge\frac1J\sum_{j=1}^J\E_j[R_T(\mathcal A,f_j)]
+ \ge T\kappa\left(1-\frac1J-\frac{\kappa}{2\sigma}\sqrt{\frac TJ}\right).
+ \label{eq:gaussian-average}
+\end{equation}
+
+\step{Choice of $k$ and $\kappa$.}
+Set
+\begin{equation*}
+ \vartheta=\left(\frac{L^2T}{\sigma^2}\right)^{1/(d+2)},\qquad
+ k=\max\{2,\lceil\vartheta\rceil\},\qquad
+ \kappa=\min\{1,L/(2k)\}.
+\end{equation*}
+Since $k\ge\vartheta$ and $\vartheta^{(d+2)/2}=L\sqrt T/\sigma$,
+\begin{equation*}
+ \frac{\kappa}{2\sigma}\sqrt{\frac{T}{k^d}}
+ \le\frac{L\sqrt T}{4\sigma k^{(d+2)/2}}
+ =\frac14\left(\frac{\vartheta}{k}\right)^{(d+2)/2}
+ \le\frac14.
+\end{equation*}
+Since $J=k^d\ge2$, the factor in parentheses in \eqref{eq:gaussian-average} is at least $1/4$, and therefore $\sup_{f\in\F}\E_f[R_T(\mathcal A,f)]\ge T\kappa/4$.
+From $k\le2\max\{1,\vartheta\}$,
+\begin{equation*}
+ \kappa\ge\min\left\{1,\frac{L}{4\max\{1,\vartheta\}}\right\}
+ =\min\left\{1,\frac L4,\frac{L}{4\vartheta}\right\}
+ \ge\frac14\min\left\{1,L,\frac L\vartheta\right\}.
+\end{equation*}
+Hence $\sup_{f\in\F}\E_f[R_T(\mathcal A,f)]\ge\frac1{16}\min\{T,LT,LT/\vartheta\}$, and
+$LT/\vartheta=L^{d/(d+2)}\sigma^{2/(d+2)}T^{(d+1)/(d+2)}$.
+This holds for every policy, so taking the infimum over policies gives \eqref{eq:gaussian-lower}.
+The condition $T\ge\sigma^2\max\{L^{-2},L^d\}$ means $\vartheta\ge1$ and $\vartheta\ge L$, that is, $L/\vartheta\le\min\{1,L\}$, which gives \eqref{eq:gaussian-lower-large-T}.
+\end{proof}
+The proof averages the expected regret over the candidate functions $f_1,\ldots,f_J$ for each policy.
+Hence, for each policy, at least one $f_j$ satisfies the lower bound.
+That function is fixed before the run; it is not chosen after seeing the realized internal randomization.

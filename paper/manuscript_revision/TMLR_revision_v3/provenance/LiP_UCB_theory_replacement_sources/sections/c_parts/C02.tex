@@ -1,0 +1,132 @@
+\subsection{良事象と伝播包絡線の妥当性}
+\begin{statement}{lem-concentration}{補題16}{良事象の確率}
+仮定2を満たす予測可能な点列と、観測前に固定した任意の有限セル族を考える。
+式\eqref{eq:confidence-allocation}の配分を用いると
+\begin{equation}
+ \Prob(E_T)\ge1-\delta.
+ \label{eq:good-probability}
+\end{equation}
+これは厳密最大化・近似最大化のいずれの点列にも成立する。
+\end{statement}
+\begin{proof}
+\step{指数型優マルチンゲール。}
+セル $(z,m)$ を固定し、$I_t=\ind\{x_t\in C_m(z)\}$、
+$S_t=\sum_{s\le t}I_s\eta_s$、$N_t=\sum_{s\le t}I_s$ とする。
+$I_t$ は $\mathcal F_{t-1}$-可測なので、任意の $\lambda\in\R$ について
+\begin{align}
+ &\E\left[
+ e^{\lambda I_t\eta_t-\lambda^2\sigma^2 I_t/2}
+ \mid\mathcal F_{t-1}\right]\\
+ &\quad=(1-I_t)+I_te^{-\lambda^2\sigma^2/2}
+              \E[e^{\lambda\eta_t}\mid\mathcal F_{t-1}]\le1.
+\end{align}
+したがって
+\begin{equation}
+ M_t(\lambda)=e^{\lambda S_t-\lambda^2\sigma^2N_t/2},\qquad M_0=1
+\end{equation}
+は非負優マルチンゲールである。
+適応的に選んだ訪問数を、固定標本数の独立な観測として扱う必要はない。
+
+\step{訪問回数を固定した偏差。}
+$n$ 回目のセル訪問時刻を
+$\tau_n=\inf\{t\ge1:N_t=n\}$ と定め、到達しない場合は $\infty$ とする。
+$\{\tau_n=t\}=\{N_{t-1}=n-1\}\cap\{I_t=1\}$ は $\mathcal F_{t-1}$ に属する。
+$\tau_n\wedge T$ は有界停止時刻なので、選択停止により
+\begin{equation}
+ \E[M_{\tau_n\wedge T}(\lambda)]\le1.
+\end{equation}
+$\sigma>0,a>0,\lambda>0$ とすると、
+$\{\tau_n\le T,S_{\tau_n}\ge a\}$ 上では
+$M_{\tau_n\wedge T}\ge e^{\lambda a-\lambda^2\sigma^2n/2}$ である。
+マルコフの不等式と $\lambda=a/(n\sigma^2)$ より
+\begin{align}
+ \Prob(\tau_n\le T,S_{\tau_n}\ge a)
+ &\le e^{-\lambda a+\lambda^2\sigma^2n/2}\\
+ &=e^{-a^2/(2n\sigma^2)}.
+\end{align}
+$-\eta_t$ に同じ議論を使うと
+\begin{equation}
+ \Prob(\tau_n\le T,|S_{\tau_n}|>a)
+ \le2e^{-a^2/(2n\sigma^2)}.
+\end{equation}
+$\delta^{\mathrm{vis}}_{n,m,z}=6\delta/(\pi^2n^2S_M)$ とし、
+$a=\sigma\sqrt{2n\log(2/\delta^{\mathrm{vis}}_{n,m,z})}$ を代入すると
+\begin{equation}
+ \Prob\left(\tau_n\le T,
+ \frac{|S_{\tau_n}|}{n}>
+ \sigma\sqrt{\frac{2\log(2/\delta^{\mathrm{vis}}_{n,m,z})}{n}}\right)
+ \le\delta^{\mathrm{vis}}_{n,m,z}.
+ \label{eq:visit-tail}
+\end{equation}
+
+\step{雑音上限が0の場合。}
+$\sigma=0$ なら、条件付きイェンセンの不等式より、例えば $\lambda=1$ について
+\begin{equation}
+ 1=e^{\E[\eta_t\mid\mathcal F_{t-1}]}
+ \le\E[e^{\eta_t}\mid\mathcal F_{t-1}]\le1.
+\end{equation}
+狭義凸性の等号条件から $\eta_t$ は条件付きで定数となり、条件付き平均が0なので
+$\eta_t=0$ がほとんど確実に成り立つ。
+有限個の時刻全体でもこの性質は同時に成立し、式\eqref{eq:visit-tail}の失敗確率は0である。
+
+\step{ラウンド時刻への変換と和集合上界。}
+$N_t(z,m)=n\ge1$ なら、$\tau_n\le t$ で、それ以降 $t$ まで追加訪問はない。
+したがって
+\begin{equation}
+ \widehat\mu_t(z,m)-\bar f_t(z,m)=S_{\tau_n}/n.
+\end{equation}
+$n\le t$ より $\delta_{t,m,z}\le\delta^{\mathrm{vis}}_{n,m,z}$ なので、
+ラウンド $t$ の信頼半径は式\eqref{eq:visit-tail}の半径以上である。
+全セルと $n\le T$ に対して和集合上界を取り、$\sum_{n\ge1}n^{-2}=\pi^2/6$ を用いると
+\begin{align}
+ \Prob(E_T^c)
+ &\le\sum_{m=0}^{M}\sum_{z\in Z_m}\sum_{n=1}^{T}
+       \frac{6\delta}{\pi^2n^2S_M}\\
+ &\le S_M\frac{6\delta}{\pi^2S_M}\frac{\pi^2}{6}=\delta.
+\end{align}
+\end{proof}
+
+\begin{statement}{lem-validity}{補題17}{包絡線の妥当性・単調性・リプシッツ連続性}
+仮定1と更新式\eqref{eq:envelope-update}の下で、$E_t$ 上では
+\begin{equation}
+ \gl_t(x)\le f(x)\le\gu_t(x),\qquad
+ 0\le\lb_t(x)\le f(x)\le\ub_t(x)\le1.
+ \label{eq:validity}
+\end{equation}
+また、良事象とは無関係に $\ub_t\le\ub_{t-1}$、$\lb_t\ge\lb_{t-1}$、
+$w_t\le w_{t-1}$、$w_t\le1/2$ である。
+各 $\ub_t,\lb_t$ は $L$-リプシッツである。
+\end{statement}
+\begin{proof}
+$\bar f_t(z,m)$ は $z$ から半径 $r_m$ 内の関数値の平均なので
+\begin{equation}
+ |\bar f_t(z,m)-f(z)|
+ \le\frac{1}{N_t(z,m)}\sum_{s\le t:x_s\in C_m(z)}L\norm{x_s-z}
+ \le Lr_m.
+\end{equation}
+$E_t$ 上では、任意の $x$ と活性セルについて
+\begin{align}
+ |f(x)-\widehat\mu_t(z,m)|
+ &\le |f(x)-f(z)|+|f(z)-\bar f_t(z,m)|
+       +|\bar f_t(z,m)-\widehat\mu_t(z,m)|\\
+ &\le L\norm{x-z}+Lr_m+\gamma_t(z,m).
+\end{align}
+よって $L_{t,z,m}(x)\le f(x)\le U_{t,z,m}(x)$。
+下限の最大値、上限の最小値を取っても $f$ を挟む。
+$t=0$ の妥当性は $f\in[0,1]$ から従う。
+$E_t\subseteq E_{t-1}$ と更新式を使う帰納法で\eqref{eq:validity}を得る。
+
+単調性は $\min\{1,\ub_{t-1},\gu_t\}\le\ub_{t-1}$ と
+$\max\{0,\lb_{t-1},\gl_t\}\ge\lb_{t-1}$ から従い、良事象を使わない。
+$\ub_t\le1$ と $\lb_t\ge0$ から $w_t\le1/2$ である。
+良事象の外では下限が上限を超え得るため、$w_t\ge0$ までは主張しない。
+
+各伝播錐は $L$-リプシッツである。
+有限個の $L$-リプシッツ関数 $h_i$ の最小値を $h$ とすると、
+$h(y)=h_{i_y}(y)$ となる添字に対して
+\begin{equation}
+ h(x)-h(y)\le h_{i_y}(x)-h_{i_y}(y)\le L\norm{x-y}.
+\end{equation}
+$x,y$ を交換して絶対値の不等式を得る。最大値も同様である。
+定数関数 $0,1$ も $L$-リプシッツなので、更新式への帰納法で結論を得る。
+\end{proof}

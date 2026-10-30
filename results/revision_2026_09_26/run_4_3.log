@@ -1,0 +1,90 @@
+=== 4.3 re-run: 3960 runs, 3960 to run ===
+  q=0.5: grid 1025 pts, zeta=4.883e-04
+  q=1: grid 513 pts, zeta=9.766e-04
+  q=2: grid 257 pts, zeta=1.953e-03
+  q=4: grid 129 pts, zeta=3.906e-03
+  q=8: grid 65 pts, zeta=7.812e-03
+  q=16: grid 33 pts, zeta=1.562e-02
+  q=32: grid 17 pts, zeta=3.125e-02
+  q=64: grid 9 pts, zeta=6.250e-02
+  50/3960  12.6 min  eta 985 min
+  100/3960  25.4 min  eta 981 min
+  150/3960  38.9 min  eta 987 min
+  200/3960  48.2 min  eta 907 min
+  250/3960  56.9 min  eta 845 min
+  300/3960  65.3 min  eta 797 min
+  350/3960  73.7 min  eta 760 min
+  400/3960  81.8 min  eta 728 min
+  450/3960  89.5 min  eta 698 min
+  500/3960  97.5 min  eta 675 min
+  550/3960  105.4 min  eta 653 min
+  600/3960  113.0 min  eta 633 min
+  650/3960  120.7 min  eta 615 min
+  700/3960  128.6 min  eta 599 min
+  750/3960  136.2 min  eta 583 min
+  800/3960  143.9 min  eta 568 min
+  850/3960  151.4 min  eta 554 min
+  900/3960  158.8 min  eta 540 min
+  950/3960  166.5 min  eta 528 min
+  1000/3960  173.3 min  eta 513 min
+  1050/3960  180.0 min  eta 499 min
+  1100/3960  185.8 min  eta 483 min
+  1150/3960  190.0 min  eta 464 min
+  1200/3960  194.3 min  eta 447 min
+  1250/3960  198.7 min  eta 431 min
+  1300/3960  202.9 min  eta 415 min
+  1350/3960  207.2 min  eta 401 min
+  1400/3960  211.6 min  eta 387 min
+  1450/3960  214.7 min  eta 372 min
+  1500/3960  219.1 min  eta 359 min
+  1550/3960  223.7 min  eta 348 min
+  1600/3960  228.3 min  eta 337 min
+  1650/3960  233.0 min  eta 326 min
+  1700/3960  237.8 min  eta 316 min
+  1750/3960  242.8 min  eta 307 min
+  1800/3960  247.9 min  eta 297 min
+  1850/3960  253.3 min  eta 289 min
+  1900/3960  258.7 min  eta 280 min
+  1950/3960  264.0 min  eta 272 min
+  2000/3960  269.4 min  eta 264 min
+  2050/3960  274.6 min  eta 256 min
+  2100/3960  278.9 min  eta 247 min
+  2150/3960  283.2 min  eta 238 min
+  2200/3960  287.6 min  eta 230 min
+  2250/3960  291.9 min  eta 222 min
+  2300/3960  296.2 min  eta 214 min
+  2350/3960  300.6 min  eta 206 min
+  2400/3960  304.9 min  eta 198 min
+  2450/3960  309.2 min  eta 191 min
+  2500/3960  314.0 min  eta 183 min
+  2550/3960  318.6 min  eta 176 min
+  2600/3960  323.2 min  eta 169 min
+  2650/3960  327.9 min  eta 162 min
+  2700/3960  333.0 min  eta 155 min
+  2750/3960  337.9 min  eta 149 min
+  2800/3960  343.3 min  eta 142 min
+  2850/3960  348.6 min  eta 136 min
+  2900/3960  353.8 min  eta 129 min
+  2950/3960  359.4 min  eta 123 min
+  3000/3960  364.8 min  eta 117 min
+  3050/3960  369.7 min  eta 110 min
+  3100/3960  374.8 min  eta 104 min
+  3150/3960  379.7 min  eta 98 min
+  3200/3960  384.5 min  eta 91 min
+  3250/3960  388.3 min  eta 85 min
+  3300/3960  391.8 min  eta 78 min
+  3350/3960  395.0 min  eta 72 min
+  3400/3960  398.4 min  eta 66 min
+  3450/3960  401.7 min  eta 59 min
+  3500/3960  405.1 min  eta 53 min
+  3550/3960  408.7 min  eta 47 min
+  3600/3960  412.3 min  eta 41 min
+  3650/3960  416.1 min  eta 35 min
+  3700/3960  419.9 min  eta 30 min
+  3750/3960  424.8 min  eta 24 min
+  3800/3960  428.7 min  eta 18 min
+  3850/3960  432.6 min  eta 12 min
+  3900/3960  436.6 min  eta 7 min
+  3950/3960  440.5 min  eta 1 min
+  3960/3960  441.2 min  eta 0 min
+DONE

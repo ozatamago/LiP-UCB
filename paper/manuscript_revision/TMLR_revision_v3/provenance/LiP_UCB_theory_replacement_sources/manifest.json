@@ -1,0 +1,13 @@
+{
+  "source_filename": "LiP-UCB_japanese_reference.pdf",
+  "source_sha256": "205bfcb2cf031dcbbc077895f7364638e47c9274a6e62d2b7e4e823342b8726d",
+  "source_pages": 49,
+  "created_on": "2026-09-29",
+  "typesetting_engine": "XeLaTeX",
+  "formal_items": 40,
+  "scope": "Replacement theory and all supporting proofs; manuscript experiments are not reproduced or modified.",
+  "output_pdf_filename": "LiP_UCB_theory_replacement_ja.pdf",
+  "output_pdf_pages": 37,
+  "output_pdf_sha256": "a725b692018ab74dbd5c24a51c2a0f88422322c33548181c5dffdc76cde69aa7",
+  "single_file_build_verified": true
+}

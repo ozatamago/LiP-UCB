@@ -1,0 +1,551 @@
+\section{Experimental Implementation and Detailed Results}
+\label{app:experimental_implementation_details}
+
+This appendix defines the benchmarks and observation models of Section~\ref{sec:experiments}, specifies the implementations of LiP-UCB and the compared methods, and describes the statistical methods.
+It then reports the detailed results of the 35-condition experiment, in which \(T=10^4\) and each pair of method and condition was run 40 times.
+Appendices~\ref{app:matched}--\ref{app:grid} use the same implementations unless stated otherwise.
+
+\subsection{Benchmarks and Observation Models}
+\label{app:benchmarks_observation_models}
+
+\paragraph{Objective functions.}
+The one-dimensional domain is \([0,1]\), and the two-dimensional domain is \([0,1]^2\), with \(\boldsymbol{x}=(x_1,x_2)\).
+The symbol \(\|\cdot\|_2\) denotes the Euclidean norm.
+The seven objective functions are
+\begin{align*}
+\texttt{triangle\_1d}:\quad & f(x)=1-|x-0.3|,\\
+\texttt{sine\_1d}:\quad & f(x)=0.5+0.5\sin(4\pi x),\\
+\texttt{triangle\_peak08}:\quad & f(x)=0.8-|x-0.3|,\\
+\texttt{sine\_peak08}:\quad & f(x)=0.4+0.4\sin(4\pi x),\\
+\texttt{single\_peak\_2d\_mid}:\quad &
+ f(\boldsymbol{x})=0.25+0.5\max\{0,1-\|\boldsymbol{x}-(0.3,0.7)\|_2\},\\
+\texttt{multi\_peak\_2d}:\quad &
+ f(\boldsymbol{x})=\max\{0,1-\min_{j\in\{1,2,3\}}\|\boldsymbol{x}-\boldsymbol{c}_j\|_2\},\\
+\texttt{ridge\_2d}:\quad & f(\boldsymbol{x})=0.8-|x_1-0.5|.
+\end{align*}
+The centers of the multimodal two-dimensional problem are \(\boldsymbol{c}_1=(0.25,0.25)\), \(\boldsymbol{c}_2=(0.75,0.70)\), and \(\boldsymbol{c}_3=(0.40,0.85)\).
+The objective of \texttt{ridge\_2d} does not depend on \(x_2\) and is maximized along the line \(x_1=0.5\).
+
+We estimated numerically, over a specified finite range of resolutions, the index \(d_{\mathrm{near}}\) that describes how the number of cells near the maximizer grows. This value is not the exponent of the regret guarantees in this paper.
+Table~\ref{tab:prod-setup} reports the estimates and the regression used to obtain them.
+
+\begin{table}[!htb]
+\centering
+\small
+\caption{\textbf{Benchmark problems.} The index $d_{\mathrm{near}}$ is a shape index estimated at finite resolution. The problems differ in the input dimension $d$, in this index, and in whether $f^\star$ reaches the upper limit $1$ of the envelope. When $f^\star=1$, the maximum of $\overline f_t$ stays at $1$ on the optimism event, so the selection rule chooses among points with tied upper bounds. We therefore included problems with $f^\star=1$ and problems with $f^\star<1$. The index $d_{\mathrm{near}}$ is the slope of a log--log regression of the number of cells of side length $\varepsilon/(8L)$ that intersect the $2\varepsilon$-optimal set against $1/\varepsilon$. We used $\varepsilon=2^{-2},\ldots,2^{-10}$ in one dimension and values down to $2^{-8}$ in two dimensions. The index $d_{\mathrm{near}}$ is a numerical shape index and does not give the exponent of the guarantees in this paper.}
+\label{tab:prod-setup}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Problem & $d$ & $L$ & $f^\star$ & $d_{\mathrm{near}}$ \\
+\midrule
+\texttt{triangle\_1d} & $1$ & $1$ & $1$ & $0.023$ \\
+\texttt{sine\_1d} & $1$ & $6.283$ & $1$ & $0.483$ \\
+\texttt{triangle\_peak08} & $1$ & $1$ & $0.8$ & $0.023$ \\
+\texttt{sine\_peak08} & $1$ & $5.027$ & $0.8$ & $0.477$ \\
+\texttt{single\_peak\_2d\_mid} & $2$ & $0.5$ & $0.75$ & $0.198$ \\
+\texttt{multi\_peak\_2d} & $2$ & $1$ & $1$ & $0.145$ \\
+\texttt{ridge\_2d} & $2$ & $1$ & $0.8$ & $0.984$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Observation models.}
+Every observation has the form \(Y_t=f(x_t)+\eta_t\), and at each round a new noise value or reward is generated conditionally on the past history.
+The query point \(x_t\) is \(\mathcal F_{t-1}\)-measurable.
+Each of the five models below therefore satisfies Assumption~\ref{ass:conditional_subgaussian_noise} with the parameter \(\sigma\) listed in Table~\ref{tab:observation_models}.
+For Gaussian noise \(\eta_t\sim\mathcal N(0,\tau^2)\), the parameter is \(\sigma=\tau\).
+
+\emph{Rademacher noise.}
+The noise \(\eta_t\) takes the values \(+\tau\) and \(-\tau\) with probability \(1/2\) each.
+Its conditional mean is therefore \(0\), and its conditional variance is \(\tau^2\).
+The conditional moment-generating function satisfies
+\[
+\mathbb E\!\left[\exp(\lambda\eta_t)\mid\mathcal F_{t-1}\right]
+=\cosh(\lambda\tau)
+\le\exp\!\left(\frac{\lambda^2\tau^2}{2}\right).
+\]
+Hence \(\sigma=\tau\) is a valid conditional sub-Gaussian parameter.
+
+\emph{Uniform noise.}
+The noise follows \(\eta_t\sim\operatorname{Unif}[-\sqrt3\tau,\sqrt3\tau]\).
+Its conditional mean is therefore \(0\), and its conditional variance is \(\tau^2\).
+Let \(u=\sqrt3\tau\lambda\).
+The power series of \(\sinh(u)/u\) and the inequality \((2k+1)!\ge6^kk!\) give
+\[
+\mathbb E\!\left[\exp(\lambda\eta_t)\mid\mathcal F_{t-1}\right]
+=\frac{\sinh(u)}{u}
+=\sum_{k=0}^{\infty}\frac{u^{2k}}{(2k+1)!}
+\le\sum_{k=0}^{\infty}\frac{(u^2/6)^k}{k!}
+=\exp\!\left(\frac{\lambda^2\tau^2}{2}\right).
+\]
+Hence \(\sigma=\tau\) is a valid conditional sub-Gaussian parameter.
+Any sub-Gaussian parameter is at least the standard deviation, which here equals \(\tau\).
+This value is therefore also the smallest parameter.
+
+\emph{Bernoulli observations.}
+Instead of adding independent noise, we generate the observation as \(Y_t\mid\mathcal F_{t-1}\sim\operatorname{Bernoulli}(f(x_t))\) and set \(\eta_t\coloneqq Y_t-f(x_t)\).
+Then \(\mathbb E[\eta_t\mid\mathcal F_{t-1}]=0\).
+The conditional variance \(f(x_t)(1-f(x_t))\le1/4\) depends on the query location.
+The noise \(\eta_t\) takes values in the interval \([-f(x_t),1-f(x_t)]\) of length \(1\).
+By Hoeffding's lemma, \(\sigma=1/2\) is therefore a valid conditional sub-Gaussian parameter for every \(x_t\).
+When \(f(x_t)=1/2\), the conditional variance equals \(1/4\).
+This value is therefore sharp as a parameter that is uniform over \(f(x_t)\in[0,1]\).
+
+\emph{Asymmetric bounded zero-mean noise.}
+The noise takes the value \(+2\tau\) with probability \(1/3\) and the value \(-\tau\) with probability \(2/3\).
+Then
+\[
+\mathbb E[\eta_t\mid\mathcal F_{t-1}]
+=\frac13(2\tau)+\frac23(-\tau)=0,
+\qquad
+\operatorname{Var}(\eta_t\mid\mathcal F_{t-1})
+=\frac13(2\tau)^2+\frac23\tau^2=2\tau^2.
+\]
+Since \(\eta_t\in[-\tau,2\tau]\), Hoeffding's lemma shows that \(\sigma=3\tau/2\) is a valid conditional sub-Gaussian parameter.
+This value is a convenient parameter obtained from the bounded support; we do not claim that it is the smallest parameter for this distribution.
+The model keeps a zero mean while producing larger deviations on the positive side than on the negative side.
+
+\begin{table}[!htb]
+\centering
+\caption{Observation models.
+The last column is a valid conditional sub-Gaussian parameter that satisfies Assumption~\ref{ass:conditional_subgaussian_noise}.
+Every method used this value in its confidence radius.
+We set \(\tau=0.1\) for the Gaussian, Rademacher, uniform, and asymmetric bounded zero-mean models.
+For the uniform model, we used the sharp value \(\sigma=\tau\) obtained by direct evaluation of the moment-generating function.
+For the asymmetric bounded zero-mean model, we used the value obtained from Hoeffding's lemma.}
+\label{tab:observation_models}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llll}
+\toprule
+Observation model & Distribution & Conditional variance & \(\sigma\) used by all methods \\
+\midrule
+Gaussian & \(\eta_t\sim\mathcal N(0,\tau^2)\) & \(\tau^2\) & \(\tau=0.10\) \\
+Rademacher & \(\eta_t\in\{-\tau,+\tau\}\), each with probability \(1/2\) & \(\tau^2\) & \(\tau=0.10\) \\
+Uniform & \(\eta_t\sim\operatorname{Unif}[-\sqrt{3}\tau,\sqrt{3}\tau]\) & \(\tau^2\) & \(\tau=0.10\) \\
+Bernoulli & \(Y_t\sim\operatorname{Bernoulli}(f(x_t))\), \(\eta_t=Y_t-f(x_t)\) & \(f(x_t)(1-f(x_t))\le1/4\) & \(1/2=0.50\) \\
+Asymmetric bounded zero-mean & \(\eta_t=2\tau\) with probability \(1/3\), \(\eta_t=-\tau\) with probability \(2/3\) & \(2\tau^2\) & \(3\tau/2=0.15\) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Implementation of LiP-UCB and the Compared Methods}
+\label{app:implementation_methods}
+
+\paragraph{Finite implementation of LiP-UCB.}
+The experiments use a fixed multiscale cover corresponding to Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening}.
+We set \(\varepsilon_m=2^{-m}\) and \(r_m=2^{-m}/(8L)\), and we choose as the depth the smallest integer that satisfies Assumption~\ref{ass:scale_depth},
+\[
+M=\left\lceil\log_2\frac{2}{\min\{1,\eps_T^\star\}}\right\rceil.
+\]
+At each scale, we use the grid centers
+\[
+k_m=\left\lceil\frac{\sqrt d}{2r_m}\right\rceil,
+\qquad
+\mathcal Z_m=\left\{
+\left(\frac{j_1+1/2}{k_m},\ldots,\frac{j_d+1/2}{k_m}\right):
+j_i\in\{0,\ldots,k_m-1\}
+\right\}.
+\]
+The total number of retained cells \(S_M\) and the confidence level \(\delta_{t,m,z}\) allocated to each cell are therefore
+\[
+S_M=\sum_{m=0}^M k_m^d,
+\qquad
+\delta_{t,m,z}=\frac{6\delta}{\pi^2t^2S_M}.
+\]
+The observations themselves are not clipped.
+The upper envelope is clipped at 1 by updating it as a running minimum initialized at 1.
+The implementation does not maintain the lower envelope, because the query rule depends only on the upper envelope.
+This omission affects neither the reported regret nor the query trajectories.
+
+We approximate maximization over the continuous domain by maximizing the envelope over a uniform grid with \(q\) points per axis, including both endpoints.
+We set the number of points per axis to
+\[
+q=\left\lceil\frac{4L\sqrt d}{\varepsilon_M}\right\rceil+1.
+\]
+The grid spacing \(h=1/(q-1)\) then satisfies \(Lh\sqrt d\le\varepsilon_M/4\).
+The corresponding Euclidean covering radius is
+\[
+\rho(\mathcal G)=\frac{h\sqrt d}{2}\le\frac{\varepsilon_M}{8L}.
+\]
+Hence the hypothesis~\eqref{eq:grid_compatibility} of Corollary~\ref{cor:finite_grid_maximization} holds with a factor-of-two margin in every setting.
+The implementation checks this inequality at construction time and stores \(h\) and \(\rho(\mathcal G)\) in the run manifest.
+The first query is the center of the domain.
+Afterwards, the query is drawn uniformly at random from the grid points whose upper-bound value is within \(\eta=10^{-12}\) of the maximum over the grid. The maximization error including this floating-point tolerance is at most \(L\rho(\mathcal G)+\eta\), and we verified \(L\rho(\mathcal G)+\eta\le\varepsilon_M/4\) in all 35 conditions of the main experiment. The run manifests confirm that uniformly random tie-breaking was used.
+Table~\ref{tab:lipucb_implementation_parameters} reports the values of \(M\), \(S_M\), \(q\), and \(\rho(\mathcal G)\) used in each setting.
+In the proof of Corollary~\ref{cor:finite_grid_maximization}, the sum \(T\zeta\) of the per-round maximization errors \(\zeta\) is added to the bound. Including the floating-point tolerance, this sum is at most \((T-1)\{L\rho(\mathcal G)+\eta\}\).
+Across these settings, this value ranges from \(4.88\) to \(19.53\) in one dimension and from \(9.74\) to \(38.85\) in two dimensions.
+In each of the 35 conditions, it is below 5.1\% of the mean cumulative regret of LiP-UCB over the 40 runs at \(T=10{,}000\).
+This quantity bounds the total excess due to the per-round maximization errors. It does not bound the difference in regret between independently run grid-based and exact maximization. Under the grid condition, the analysis of Corollary~\ref{cor:finite_grid_maximization} absorbs \(T\zeta\) into the order of the regret, so this sum need not be added separately to the final bound.
+Appendix~\ref{app:grid} compares grid-based and exact maximization directly.
+
+\begin{table}[!htb]
+\centering
+\caption{Finite cover and argmax grid of the LiP-UCB implementation.
+Every row uses \(T=10{,}000\), \(\delta=0.05\), \(r_m=2^{-m}/(8L)\), and \(m=0,\ldots,M\).
+The value \(\sigma=0.10\) corresponds to the Gaussian, Rademacher, and uniform models, \(\sigma=0.15\) to the asymmetric bounded zero-mean model, and \(\sigma=0.50\) to the Bernoulli model.
+The values \(\sigma=0.10\) and \(\sigma=0.15\) give the same settings.
+The grid spacing is \(h=1/(q-1)\), and the covering radius is \(\rho(\mathcal G)=h\sqrt d/2\).
+This covering radius is unrelated to the smoothness parameter \(\rho\) of the tree-based methods in Table~\ref{tab:baseline_implementation_parameters}.
+The Lipschitz constants are listed in Table~\ref{tab:prod-setup}.}
+\label{tab:lipucb_implementation_parameters}
+\small
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+Benchmark & \(\sigma\) & \(M\) & \(S_M\) & \(q\) & \(\rho(\mathcal G)\) \\
+\midrule
+\texttt{triangle\_1d}, \texttt{triangle\_peak08} & 0.10, 0.15 & 8 & 2,044 & 1,025 & \(4.88\times10^{-4}\) \\
+ & 0.50 & 7 & 1,020 & 513 & \(9.77\times10^{-4}\) \\
+\texttt{sine\_1d} & 0.10, 0.15 & 7 & 6,414 & 3,218 & \(1.55\times10^{-4}\) \\
+ & 0.50 & 6 & 3,197 & 1,610 & \(3.11\times10^{-4}\) \\
+\texttt{sine\_peak08} & 0.10, 0.15 & 7 & 5,131 & 2,575 & \(1.94\times10^{-4}\) \\
+ & 0.50 & 6 & 2,557 & 1,288 & \(3.89\times10^{-4}\) \\
+\texttt{single\_peak\_2d\_mid} & 0.10, 0.15 & 7 & 176,008 & 364 & \(1.95\times10^{-3}\) \\
+ & 0.50 & 6 & 44,239 & 183 & \(3.89\times10^{-3}\) \\
+\texttt{multi\_peak\_2d}, \texttt{ridge\_2d} & 0.10, 0.15 & 6 & 175,999 & 364 & \(1.95\times10^{-3}\) \\
+ & 0.50 & 5 & 44,230 & 183 & \(3.89\times10^{-3}\) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Confidence calibration of the compared methods.}
+LiP-UCB and GridUCB used the sub-Gaussian parameter \(\sigma\) of Table~\ref{tab:observation_models} and the confidence radii of their respective union bounds. The treatment of the noise scale in StoSOO and Zooming is described below.
+The compared methods form two groups. The first group consists of GridUCB, Zooming, and StoSOO, whose analytical confidence radii are given the \(\sigma\) of the observation model. The main comparison is between this group and LiP-UCB. The second group consists of HOO, HCT, POO, and GPO(HCT), which use the constants of their original papers unchanged.
+For HOO, HCT, and the POO and GPO variants that run HCT, we used the sub-Gaussian upper bound \(\bar\sigma=1/2\), which is valid for all observation models, in order to keep the constants of the original papers. These methods do not shrink their confidence radii when the actual \(\sigma\) is smaller. The comparison between the second group and LiP-UCB with \(\sigma\) is therefore restricted to Bernoulli observations, where \(\sigma=1/2\) for all methods (Appendix~\ref{par:bernoulli-nine}). The results of the second group under the other observation models are given for reference in Appendix~\ref{app:detailed_results}. A comparison with HOO given the same \(\sigma\) is made in Appendix~\ref{app:matched}, where the exploration coefficient is tuned for each method.
+This choice does not assume bounded rewards. For the sample mean \(\widehat\mu_N\) of \(N\) observations, if \(\sigma\le1/2\), then
+\[
+ \Pr\{|\widehat\mu_N-\mu|>a\}
+ \le 2\exp\!\left(-\frac{Na^2}{2\sigma^2}\right)
+ \le 2\exp(-2Na^2),\qquad a>0.
+\]
+The concentration bounds used in the bounded-observation proofs of the original papers therefore apply with their constants unchanged. For adaptive queries, conditional sub-Gaussianity gives the corresponding martingale bounds.
+The quantity measured in this paper is the cumulative pseudo-regret. We do not interpret the simple-regret guarantees of POO, GPO, and StoSOO as cumulative-regret guarantees.
+Table~\ref{tab:baseline_implementation_parameters} summarizes the principal parameters.
+HOO~\citep{bubeck2011xarmed}, HCT~\citep{azar2014hct}, POO~\citep{grill2015poo}, GPO(HCT)~\citep{shang2019general_parallel_optimization}, and StoSOO~\citep{valko2013stoso} build on PyXAB 0.3.0~\citep{li2023pyxab} and use the same deterministic longest-side bisection.
+In one dimension, the splitting axis is unique, so this choice makes no difference.
+
+\paragraph{GridUCB implementation.}
+GridUCB runs a finite-armed UCB on a uniform discretization~\citep{kleinberg2004continuum,auer2007continuous}; Lipschitz continuity is used only to choose the number of arms \(K\). It places \(K\) points on a regular tensor grid that includes the endpoints.
+It first evaluates every grid point once in index order and then maximizes
+\[
+\hat\mu_i
++
+\sigma\sqrt{\frac{2}{N_i}\log\frac{\pi^2KN_i^2}{3\delta}},
+\qquad \delta=0.05,
+\]
+over the grid points \(i\).
+Here \(\hat\mu_i\) and \(N_i\) are the sample mean and the number of observations at grid point \(i\).
+It selects the maximum of the scores computed in floating-point arithmetic and, only when several points attain the same maximum, selects the one with the smallest index. No tolerance is used to group nearby values as ties.
+The two variants differ only in \(K\).
+The coarse-grid variant balances the discretization error \(LTK^{-1/d}\) against \(\sqrt{KT}\), which gives \(K=(L^dT^{d/2})^{2/(d+2)}\).
+The variant with the number of arms matched to LiP-UCB balances the same discretization error against \(\sigma\sqrt{KT}\), which gives \(K=(L\sqrt T/\sigma)^{2d/(d+2)}\). This \(K\) equals the resolution \((L/\eps)^d\) at the scale \(\eps=(L^d\sigma^2/T)^{1/(d+2)}\) that corresponds to the statistical term of LiP-UCB.
+In both variants, the number of points per axis is \(K^{1/d}\) rounded to the nearest integer.
+
+
+\paragraph{Calibration and implementation of the tree-based methods.}
+First, we match the smoothness term \(\nu\rho^h\) shared by HOO, HCT, and the POO and GPO(HCT) variants that run HCT to an upper bound on the variation of the function values within a cell \(C_h\) at depth \(h\). StoSOO does not use this term.
+Specifically, we choose the parameters so that
+\[
+L\operatorname{diam}(C_h)\leq \nu\rho^h.
+\]
+For a one-dimensional binary tree, \(\operatorname{diam}(C_h)=2^{-h}\), so \((\nu,\rho)=(L,1/2)\).
+Under longest-side bisection for \(d\geq2\), each coordinate is bisected at least \(\lfloor h/d\rfloor\) times by depth \(h\).
+Hence
+\[
+\operatorname{diam}(C_h)
+\leq \sqrt d\,2^{-\lfloor h/d\rfloor}
+\leq 2\sqrt d\,2^{-h/d}.
+\]
+We therefore use \((\nu,\rho)=(2\sqrt dL,2^{-1/d})\).
+This calibration is determined before any reward is observed, from the known Lipschitz constant and the geometry of the partition alone.
+For POO and GPO(HCT), the search range contains this value because \(\nu_{\max}=\nu\) and \(\rho_{\max}=0.9\ge\rho\).
+
+Next, we describe the confidence term and update rule of each method. For HOO we used the truncated version of Section~4.3 of \citet{bubeck2011xarmed}. With \(N\) denoting the number of observations in a node, the confidence term is \(\sqrt{2\log T/N}\). The fixed \(\log T\) follows the specification of this version. The maximum depth is
+\[
+ D_T=\left\lceil\frac{(\log T)/2-\log(1/\nu)}{\log(1/\rho)}\right\rceil,
+\]
+and nodes at depth \(D_T\) are not split. Because the time in the confidence term is fixed, restricting the update of the upper bounds to the selected path yields the same selections as updating the whole tree.
+
+For HCT we used the constants of HCT-iid in \citet{azar2014hct},
+\[
+ c=\frac{2}{\sqrt{1-\rho}},\qquad
+ c_1=\left(\frac{\rho}{3\nu}\right)^{1/8},\qquad \delta=0.05.
+\]
+Let \(t\) be the local time of the learner, \(t^+=2^{\lfloor\log_2t\rfloor+1}\), and \(\widetilde\delta(t^+)=\min\{1,c_1\delta/t^+\}\). The confidence term of a node at depth \(h\) is \(c\sqrt{\log(1/\widetilde\delta(t^+))/N}\), and the number of observations required before splitting is \(\lceil c^2\log(1/\widetilde\delta(t^+))\rho^{-2h}/\nu^2\rceil\). When \(t^+\) changes, the upper bounds of all nodes are updated before the next query point is selected. Each HCT inside POO and GPO also computes \(c\) from its own \(\rho\) and uses its local time.
+
+The implementation in PyXAB~0.3.0 differs from the rules above in two respects: HOO is truncated one level deeper, and the whole-tree update of HCT is performed after the query point is selected. Our implementation follows the rules above. We also do not use the setting that simply replaces the HCT constant by \(\sqrt2\sigma\), because it differs from the specification of the original paper.
+
+For the confidence term of StoSOO we used \(\sigma\sqrt{2\log(Tk/\delta)/N}\). This is the radius of the original paper for observations bounded in \([0,1]\) multiplied by \(2\sigma\); the sub-Gaussian concentration bound gives the same union bound. We set \(\delta=0.05\), \(h_{\max}=100\), and \(k=\lceil T/(\log T)^3\rceil\). Here \(k\) is the maximum number of observations of a node before it is split. This setting corresponds to Theorem~1 of \citet{valko2013stoso} for general parameters and is distinct from the asymptotic corollary that prescribes specific values of \(h_{\max}\) and \(\delta\).
+
+\paragraph{GPO(HCT) implementation and correction of the upstream scheduler.}
+\label{par:gpo-implementation}
+In Shang et al.~\citep{shang2019general_parallel_optimization}, PCT refers to POO(HCT) and is distinct from GPO(HCT) of their Algorithm~5. The \texttt{PCT} class of PyXAB~0.3.0 passes HCT to GPO, so we denote this compared method by GPO(HCT).
+In the upstream GPO, \texttt{receive\_reward} advances the counter to 1 immediately after \texttt{pull} switches the phase and resets the counter to 0. As a result, the creation of the next HCT, which is performed when the counter is 0, is skipped. In addition, the final phase contained a branch that selected a candidate before processing the training and validation rewards.
+
+We replaced this control with a scheduler in our repository that switches the phase only after the rewards of the phase have been received. Following Algorithm~5, we set $N=\lceil(D_{\max}/2)\log((T/2)/\log(T/2))\rceil$ and $D_{\max}=\log2/\log(1/\rho_{\max})$, and for each $i=1,\ldots,N$ we create a new HCT with $\rho_i=\rho_{\max}^{2N/(2i+1)}$. Each HCT receives a training budget of $h=\lfloor T/(2N)\rfloor$ rounds; a point drawn uniformly from the $h$ points queried during training is then validated with $h$ further independent observations. The validation observations are not used to train the HCT. After all candidates have been validated, the point with the largest validation mean is selected (ties are broken in candidate order). The remaining $T-2Nh$ rounds also query this point, and every evaluation is counted in the cumulative regret. For $T=10^4$ and $\rho_{\max}=0.9$ in our experiments, $N=21$, $h=238$, and 4 rounds remain. For the confidence radii of the base HCTs we used $c_i=2/\sqrt{1-\rho_i}$ for the $\rho_i$ of each candidate and $\delta=0.05$.
+
+Whereas the GPO of PyXAB~0.3.0 creates only one HCT, our implementation performs 238 training rounds and 238 validation rounds for each of the 21 HCTs. Regression tests check the number of queries per phase, the routing of rewards, the candidate selection in the final phase, and the total budget. The results are reported in Appendix~\ref{app:detailed_results}.
+
+\paragraph{Zooming implementation and confidence calibration.}
+\label{par:zooming-implementation}
+We implemented the activation and selection rules of Algorithm~2.3 of \citet{kleinberg2008metric}.
+Phase \(i\) lasts \(2^i\) rounds and starts with no active arms and no observations.
+We used the metric \(\mathrm{d}(x,y)=\min\{1,L\|x-y\|_2\}\).
+Under this metric, the mean function of each benchmark is 1-Lipschitz.
+At each round, a covering oracle adds one uncovered point, if such a point exists.
+The algorithm then selects the active arm that maximizes the sample mean plus twice the confidence radius.
+Ties are broken in favor of the arm activated earlier.
+The oracle operates on the continuous interval or rectangle and does not restrict the arms to a fixed grid.
+In one dimension it merges intervals.
+In two dimensions it examines the vertices of the power diagram clipped to the domain, including the vertices on the domain boundary.
+The geometric computations are performed in floating-point arithmetic.
+
+The original theorem assumes bounded observations.
+For the five observation models of our experiments, we used the following sub-Gaussian extension.
+Let \(n\) be the number of observations of an arm in the current phase.
+The radius of the arm is \(r_i(0)=2\sqrt{i}\) before any observation and
+\[
+ r_i(n)=2\sigma\sqrt{\frac{8i}{n+2}},\qquad n\ge1,
+\]
+after observations.
+The initial radius covers the whole metric space.
+For \(\sigma=1/2\), this radius coincides with the original one, including \(n=0\).
+The values used in our experiments satisfy \(0.1\le\sigma\le0.5\).
+
+For any activation slot and any number of samples \(n\ge1\), the sub-Gaussian tail bound gives \(\Pr\{|\widehat f_n-f(x)|>r_i(n)\}\le2\exp(-16in/(n+2))\).
+Here \(\widehat f_n\) is the sample mean of the arm after \(n\) observations.
+A union bound over at most \(2^i\) activated arms and \(2^i\) sample counts bounds the probability of any such failure by \(2\cdot4^i\exp(-16i/3)\le4^{-i}\).
+In a phase without failures, coverage makes the index of the selected arm optimistic.
+Since \(4r_i(1)>1\) over the whole range of \(\sigma\) above, the gap bound \(\Delta(x)\le4r_i(n)\) holds already after the first observation.
+After the second and later observations, this bound follows from the ratio of consecutive radii.
+These facts preserve the separation argument and the regret-summation argument of the original proof and give the same zooming-dimension exponent for the expected cumulative regret.
+This construction is an explicit extension of the bounded-observation analysis, not a direct application of the original theorem to Gaussian observations.
+
+\begin{table}[!htb]
+\centering
+\caption{Implementation settings of the compared methods.
+Here \(L\) and \(d\) are the values of each benchmark (Table~\ref{tab:prod-setup}), \(\sigma\) is the sub-Gaussian parameter of the observation model (Table~\ref{tab:observation_models}), and all methods use \(T=10{,}000\).
+HOO, HCT, POO, GPO(HCT), and StoSOO use deterministic longest-side bisection.
+The numbers of points per axis of GridUCB with a matched number of arms are given for \(\sigma=0.10/0.15/0.50\), in this order.}
+\label{tab:baseline_implementation_parameters}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}p{0.15\textwidth}p{0.19\textwidth}X@{}}
+\toprule
+Method & Implementation & Principal parameters \\
+\midrule
+GridUCB coarse & Our implementation & \(K=(L^dT^{d/2})^{2/(d+2)}\); points per axis: \texttt{triangle\_1d}, \texttt{triangle\_peak08}: 22; \texttt{sine\_1d}: 73; \texttt{sine\_peak08}: 63; \texttt{single\_peak\_2d\_mid}: 7; \texttt{multi\_peak\_2d}, \texttt{ridge\_2d}: 10 \\
+GridUCB matched & Our implementation & \(K=(L\sqrt T/\sigma)^{2d/(d+2)}\); points per axis: \texttt{triangle\_1d}, \texttt{triangle\_peak08}: 100/76/34; \texttt{sine\_1d}: 341/260/116; \texttt{sine\_peak08}: 293/224/100; \texttt{single\_peak\_2d\_mid}: 22/18/10; \texttt{multi\_peak\_2d}, \texttt{ridge\_2d}: 32/26/14 \\
+HOO & Accelerated \texttt{T\_HOO} (PyXAB 0.3.0) & \(d=1\): \((\nu,\rho)=(L,1/2)\); \(d\ge2\): \((\nu,\rho)=(2\sqrt dL,2^{-1/d})\); confidence term \(\sqrt{2\log T/N}\); truncated at depth \(D_T\) \\
+Zooming & Our implementation & Metric \(\min\{1,L\|x-y\|_2\}\); phase-dependent radius \(r_i(n)\) of Appendix~\ref{par:zooming-implementation} \\
+HCT & PyXAB 0.3.0 & Same \((\nu,\rho)\) as HOO; \(c=2/\sqrt{1-\rho}\); \(\delta=0.05\) \\
+\shortstack{POO\\GPO(HCT)} & \shortstack{PyXAB 0.3.0 with\\corrected GPO control} & \(\nu_{\max}=\nu\); \(\rho_{\max}=0.9\); base algorithm HCT with \(c=2/\sqrt{1-\rho}\) computed from the \(\rho\) of each candidate (\(\delta=0.05\)) \\
+StoSOO & PyXAB 0.3.0 & Confidence term multiplied by \(2\sigma\); \(h_{\max}=100\); \(\delta=0.05\); PyXAB default \(k\) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Randomness and execution environment.}
+For every seed \(s\), independent child random streams for the algorithm and for the observations were generated with NumPy \texttt{SeedSequence}.
+The global NumPy random state used internally by PyXAB was also generated deterministically from the seed and stored in the manifest of each run.
+The experiments were run on a MacBook Pro with an Apple M1 processor (8 cores, 16 GB memory) with macOS 14.5, Python 3.13.12, NumPy 2.4.6, and PyXAB 0.3.0.
+Each manifest records the configuration, the resolved principal parameters, the random seed, and the software versions.
+To identify the executed code, each experiment also records the Git commit, the output of \texttt{git describe --always --dirty}, the files with local changes, and the SHA-256 digest of every source file, and it archives a snapshot of the source tree.
+A commit identifier alone does not show whether the executed source tree had local or untracked changes.
+The digests are recorded for this reason.
+
+\subsection{Statistical Methods}
+\label{app:statistics}
+
+Throughout the experiments, IQR denotes the interval from the 25th to the 75th percentile, and \(p_{95}\) denotes the 95th percentile.
+A seed is the value that initializes the random number generator; when comparing methods, runs with the same seed are paired.
+Unless stated otherwise, a ratio divides a statistic of LiP-UCB by the corresponding statistic of the compared method.
+The hyperparameter analyses used separate seeds for tuning and for evaluation.
+
+We compared cumulative regret using ratios of medians and their 95\% percentile-bootstrap confidence intervals.
+The bootstrap resampled pairs of runs with the same seed.
+An interval containing \(1\) was counted as neither a win nor a loss in Table~\ref{tab:prod-suite}.
+
+The appendices also report \(p_{95}\), the empirical 95th percentile of the cumulative regret across evaluation runs.
+The high-probability bound of Theorem~\ref{thm:regret_bound_local_threshold_maintext} controls the \((1-\delta)\)-quantile of \(R_T\).
+This property motivates a performance measure based on an upper quantile.
+The empirical \(p_{95}\), however, is not the theoretical bound itself.
+Moreover, experiments with modified exploration coefficients do not test the guarantee of the theorem.
+
+Substituting \eqref{eq:cell-bound} into Proposition~\ref{v3:prop-single-scale} gives the upper bound \eqref{eq:single-scale-expanded}.
+The two terms that depend on the choice of the retained scale are $\eps_mT$ and $\sqrt{L^d\sigma^2\Lambda_TT\eps_m^{-d}}$.
+Balancing them produces $(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}$.
+The term $8\sqrt{2K_{\mathrm{cov}}}\,\sigma\sqrt{\Lambda_TT}$, which comes from the constant $1$ in the cell-count bound, also remains in \eqref{eq:single-scale-expanded} and is handled by a case analysis in the proof of the theorem.
+A comparison of logarithmic factors with HOO is a sensitivity comparison that exchanges $\Lambda_T$ and $\log T$ in this balance. It is neither a ratio of the coefficients of the total bounds nor an explanation of the measured differences.
+The measured comparisons with HOO are made in Appendix~\ref{app:matched}, where the same \(\sigma\) is given, and under Bernoulli observations, where all methods use the upper bound \(1/2\) (Appendix~\ref{par:bernoulli-nine}). The observed performance differences cannot be explained by the size of the union bounds alone.
+
+
+\subsection{Detailed Results}
+\label{app:detailed_results}
+
+This subsection reports the main comparison of (Q3) in Section~\ref{sec:exp-noisy} over all 35 conditions. The main text used only the rank among the five methods and the shape of the curves; here we give the median ratios, their confidence intervals, and the counts of wins, losses, and undecided comparisons.
+
+\paragraph{Protocol.}
+The conditions, methods, horizon, and seeds are the same as in Section~\ref{sec:exp-noisy}. A win for LiP-UCB means that the ratio of the median regret of LiP-UCB to that of the compared method is below \(1\) and that the 95\% percentile-bootstrap confidence interval, computed from pairs of runs with the same seed, excludes \(1\). A loss is defined analogously for a ratio above \(1\), and an interval containing \(1\) is undecided.
+
+\paragraph{Results.}
+Table~\ref{tab:prod-suite} summarizes the wins, losses, and undecided comparisons of LiP-UCB against the four compared methods given \(\sigma\), and the range of median ratios, over the 35 combinations of problem and observation model. LiP-UCB won against Zooming and StoSOO under all 35 conditions, won 20 and lost 15 against GridUCB matched, and won 9 and lost 26 against GridUCB coarse; no comparison was undecided. Among the five methods, the median regret of LiP-UCB ranked first under 9 conditions, second under 11, and third under 15; it never ranked fourth or lower. Table~\ref{tab:prod-gaussian-absolute} reports the mean and sample standard deviation of the cumulative regret under Gaussian noise for all seven problems and nine methods, and Figures~\ref{fig:gaussian-main-four} and~\ref{fig:gaussian-remaining} show the trajectories on the six problems that the figure of Section~\ref{sec:exp-noisy} does not include. The observation model, horizon, seeds, method settings, and summary statistics are the same as in the comparison of the main text. The columns for HOO, HCT, POO, and GPO(HCT) are values of the implementations that use the constants of the original papers and the upper bound \(1/2\); the information given to their confidence radii differs from that given to LiP-UCB with \(\sigma=0.1\). These columns are for reference and are not included in the comparison of Table~\ref{tab:prod-suite}.
+
+\paragraph{Discussion.}
+These results do not establish uniform superiority over this problem suite. Nor do they separate the contribution of the analytical confidence radii from that of the algorithm design.
+GridUCB coarse attains the smallest cumulative regret on five of the seven problems because it has few candidate points. With few candidate points, the number of observations at each point grows quickly, the confidence radii shrink quickly, and exploration ends early. The loss that remains afterwards is the discretization error, which is proportional to the distance from the maximizer to the nearest grid point. On problems where this discretization error is large, the coarse grid is at a disadvantage. On \texttt{ridge\_2d}, for example, the distance from the grid with 10 points per axis to the maximizer \(x_1=1/2\) is \(1/18\), and the discretization error alone amounts to \(T/18\approx556\), so LiP-UCB was smaller.
+\begin{table}[!htb]
+\centering\small
+\caption{\textbf{Comparison with the four compared methods given \(\sigma\) over 35 conditions.} We used seven problems and five observation models with \(T=10^4\) and 40 runs for each pair of method and condition.
+A win for LiP-UCB means that the ratio of the median regret of LiP-UCB to that of the compared method is below \(1\) and that the 95\% paired percentile-bootstrap confidence interval excludes \(1\).
+A loss is defined analogously for a ratio above \(1\).
+An interval containing \(1\) is undecided.
+The last column is the range of median ratios across conditions.
+Zooming used the sub-Gaussian extension of Appendix~\ref{par:zooming-implementation}.}
+\label{tab:prod-suite}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrl}
+\toprule
+Compared method & LiP-UCB wins & Losses & Undecided & Range of median ratios \\
+\midrule
+GridUCB coarse & 9 & 26 & 0 & 0.807--3.651 \\
+GridUCB matched & 20 & 15 & 0 & 0.551--1.850 \\
+Zooming & 35 & 0 & 0 & 0.208--0.843 \\
+StoSOO & 35 & 0 & 0 & 0.060--0.960 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{sidewaystable}[p]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Absolute cumulative regret on the seven problems under Gaussian noise.} Each method used the settings of Appendix~\ref{app:experimental_implementation_details}, with Gaussian noise with $\sigma=0.1$ and $T=10^4$. Each entry is the mean $\pm$ sample standard deviation over 40 runs (denominator $n-1$); smaller values are better. Standard deviations describe the variation across runs, not standard errors or confidence intervals. Boldface marks the smallest mean among the nine methods on each problem and does not indicate significance. HOO, HCT, POO, and GPO(HCT) are reference values obtained with the constants of the original papers and the upper bound $1/2$. These statistics differ from the median-based comparisons across the five observation models in Table~\ref{tab:prod-suite}. Zooming used the sub-Gaussian extension of Appendix~\ref{par:zooming-implementation}.}
+\label{tab:prod-gaussian-absolute}
+\par\medskip
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Problem & LiP-UCB & \shortstack{GridUCB\\coarse} & \shortstack{GridUCB\\matched} & HOO & Zooming & HCT & POO & GPO(HCT) & StoSOO \\
+\midrule
+\texttt{triangle\_1d} & $295.0 \pm 12.2$ & $\boldsymbol{179.6 \pm 4.0}$ & $214.3 \pm 11.1$ & $752.2 \pm 10.3$ & $766.2 \pm 18.2$ & $1387.9 \pm 7.1$ & $1753.3 \pm 3.0$ & $1877.7 \pm 212.6$ & $2439.4 \pm 2.7$ \\[4pt]
+\texttt{sine\_1d} & $441.5 \pm 8.9$ & $\boldsymbol{119.4 \pm 8.9}$ & $361.7 \pm 6.6$ & $944.5 \pm 7.4$ & $869.5 \pm 13.2$ & $2064.3 \pm 5.6$ & $3543.3 \pm 2.3$ & $3883.2 \pm 402.5$ & $4000.0 \pm 2.1$ \\[4pt]
+\texttt{triangle\_peak08} & $\boldsymbol{167.5 \pm 9.1}$ & $179.6 \pm 4.0$ & $214.3 \pm 11.1$ & $752.2 \pm 10.3$ & $766.2 \pm 18.2$ & $1387.9 \pm 7.1$ & $1753.3 \pm 3.0$ & $1877.7 \pm 212.6$ & $2439.4 \pm 2.7$ \\[4pt]
+\texttt{sine\_peak08} & $195.6 \pm 7.4$ & $\boldsymbol{108.4 \pm 7.6}$ & $307.2 \pm 6.4$ & $888.8 \pm 7.0$ & $830.9 \pm 13.3$ & $1484.1 \pm 8.6$ & $3290.5 \pm 3.2$ & $3197.5 \pm 329.9$ & $3216.8 \pm 1.8$ \\[4pt]
+\texttt{single\_peak\_2d\_mid} & $538.7 \pm 24.7$ & $\boldsymbol{308.5 \pm 5.8}$ & $834.3 \pm 18.7$ & $1511.2 \pm 6.8$ & $1373.3 \pm 27.8$ & $1680.9 \pm 2.2$ & $1590.1 \pm 1.8$ & $1640.8 \pm 69.9$ & $2044.9 \pm 2.5$ \\[4pt]
+\texttt{multi\_peak\_2d} & $1359.0 \pm 13.7$ & $\boldsymbol{560.8 \pm 7.8}$ & $1259.5 \pm 16.0$ & $1849.5 \pm 5.9$ & $1764.7 \pm 36.3$ & $1968.4 \pm 2.0$ & $1647.2 \pm 1.7$ & $1751.0 \pm 139.0$ & $2302.2 \pm 2.4$ \\[4pt]
+\texttt{ridge\_2d} & $\boldsymbol{512.1 \pm 10.4}$ & $632.6 \pm 3.8$ & $910.2 \pm 8.8$ & $1475.7 \pm 6.7$ & $940.8 \pm 22.2$ & $1860.7 \pm 1.8$ & $2497.1 \pm 0.3$ & $2500.0 \pm 0.0$ & $2167.3 \pm 2.2$ \\[4pt]
+\bottomrule
+\end{tabular}
+\end{sidewaystable}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figures/experiments_v16/gaussian_main_three.pdf}
+\caption{Cumulative regret under Gaussian noise (\(\sigma=0.1\), \(T=10{,}000\), 40 runs).
+All five methods use the \(\sigma\) of the observation model in their own analytical confidence radii.
+The columns show \texttt{triangle\_peak08}, \texttt{sine\_peak08}, and \texttt{single\_peak\_2d\_mid}, from left to right. Figure~\ref{fig:gaussian-comparison}(c) shows \texttt{ridge\_2d}.
+Curves show means.
+Shaded regions show one sample standard deviation across runs, not confidence intervals.
+The vertical scale differs across panels.}
+\label{fig:gaussian-main-four}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/experiments_v16/gaussian_remaining_sigma_known.pdf}
+\caption{Cumulative regret under Gaussian observation noise (\(\sigma=0.1\), horizon \(T=10{,}000\), seeds \(0,\ldots,39\)).
+All five methods use the \(\sigma\) of the observation model in their own analytical confidence radii.
+The three columns of each row show \texttt{triangle\_1d}, \texttt{sine\_1d}, and \texttt{multi\_peak\_2d}, from left to right.
+Each curve is the mean over 40 runs.
+Each shaded region is one sample standard deviation around that mean, not a confidence interval.
+The settings of each method follow Appendix~\ref{app:experimental_implementation_details}.
+The vertical scale differs across panels.}
+\label{fig:gaussian-remaining}
+\end{figure}
+
+
+\paragraph{Comparison with only the reward range given.}
+\label{par:bernoulli-nine}
+This paragraph supplements (Q3) under a different information condition. HOO, HCT, POO, and GPO(HCT) do not use \(\sigma\) and assume the reward range \([0,1]\), so they can be compared fairly only in a setting where all methods have the same information. Under Bernoulli observations, the sub-Gaussian upper bound is \(1/2\) and all methods use this value, so we compare the nine methods under this condition.
+
+\paragraph{Protocol.}
+We used the seven problems, \(T=10^4\), and 40 runs with seeds \(0,\ldots,39\), with the same implementations as in the main text. Wins and losses are decided by the same paired bootstrap confidence intervals as in Table~\ref{tab:prod-suite}.
+
+\paragraph{Results.}
+Table~\ref{tab:bernoulli-nine} reports the median regret of the nine methods on the seven problems and the wins, losses, and undecided comparisons of LiP-UCB against each method. LiP-UCB won against Zooming and StoSOO on all seven problems, and it won six and lost one against each of HCT, POO, and GPO(HCT). In contrast, it won two and lost five against GridUCB coarse, won four and lost three against GridUCB matched, and won three and lost four against HOO. Even when all methods have the same information, LiP-UCB does not outperform HOO or the coarse grid.
+\begin{table}[!htb]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Median cumulative regret of nine methods under Bernoulli observations.} We used \(T=10^4\) and 40 runs for each method and problem. All methods use the sub-Gaussian upper bound \(1/2\), so the information given to the confidence radii is the same across methods. Boldface marks the method with the smallest median on each problem and does not indicate significance. The last row gives the numbers of wins, losses, and undecided comparisons of LiP-UCB over the seven problems, decided by the same paired bootstrap confidence intervals as in Table~\ref{tab:prod-suite}.}
+\label{tab:bernoulli-nine}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Problem & LiP-UCB & GridUCB coarse & GridUCB matched & HOO & Zooming & HCT & POO & GPO(HCT) & StoSOO \\
+\midrule
+\texttt{triangle\_1d} & 1227 & \textbf{650} & 746 & 752 & 2870 & 1388 & 1754 & 1936 & 2718 \\
+\texttt{sine\_1d} & 1805 & \textbf{741} & 976 & 940 & 2795 & 2061 & 3546 & 3848 & 4418 \\
+\texttt{triangle\_peak08} & \textbf{597} & 634 & 736 & 752 & 2870 & 1385 & 1751 & 1853 & 2691 \\
+\texttt{sine\_peak08} & 787 & \textbf{721} & 914 & 893 & 2397 & 1511 & 3264 & 3318 & 3578 \\
+\texttt{single\_peak\_2d\_mid} & \textbf{1170} & 1315 & 1597 & 1503 & 2570 & 1677 & 1588 & 1659 & 2180 \\
+\texttt{multi\_peak\_2d} & 2372 & 1734 & 1926 & 1836 & 3712 & 1977 & \textbf{1648} & 1747 & 2471 \\
+\texttt{ridge\_2d} & 1497 & \textbf{1361} & 1575 & 1479 & 2486 & 1872 & 2495 & 2500 & 2379 \\
+\midrule
+LiP-UCB wins/losses/undecided & & 2/5/0 & 4/3/0 & 3/4/0 & 7/0/0 & 6/1/0 & 6/1/0 & 6/1/0 & 7/0/0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{One-dimensional behavior of noiseless PS.}
+\label{par:noiseless-ps-2L}
+This paragraph supplements the \(d=1\) results of Section~\ref{sec:exp-noiseless} with the implementation details and the final values for each initial point and tie-breaking rule. In one dimension, between two adjacent observation points \(x_i<x_j\) the envelope equals the minimum of the two cones \(f_i+L(x-x_i)\) and \(f_j+L(x_j-x)\), and the cones of the other observation points do not fall below these two by the Lipschitz property. The candidates for the maximizer of the envelope are therefore the intersection \(x=(x_i+x_j)/2+(f_j-f_i)/(2L)\) of the cones of each adjacent pair and the endpoints \(0\) and \(1\), and the implementation evaluates only these candidates. Candidates whose envelope values agree within \(10^{-12}\) are treated as tied, and we used two deterministic tie-breaking rules that select the leftmost or the rightmost candidate. We verified that the selected point is a global maximizer of the envelope by comparison with the maximum over a grid of 20{,}001 points. At \(T=10^5\), \(R_T/(2L)\) was \(0.375\)--\(0.600\) on \texttt{triangle\_1d} and \(0.395\)--\(0.459\) on \texttt{sine\_1d}, and the conclusion depended neither on the initial point nor on the tie-breaking rule. Within the tested range, the constant \(2\) of the theorem has a slack factor of \(1.7\) to \(2.7\). This result is limited to two one-dimensional problems, five initial points, and two tie-breaking rules.
+
+\paragraph{Two-dimensional behavior of noiseless PS.}
+\label{par:noiseless-ps-2d}
+This paragraph extends the \(d=2\) part of (Q1) and (Q2) from the \texttt{multi\_peak\_2d} runs of Section~\ref{sec:exp-noiseless} to three two-dimensional problems, five initial points, and two tie-breaking rules. It also checks, by comparison with a brute-force grid, that the approximate maximization does not affect the results.
+
+\paragraph{Protocol.}
+The envelope is updated incrementally on a coarse grid of \(1001^2\) points, and the candidates are the grid cells whose values lie within \(Lh/\sqrt2\) of the maximum, where \(h=10^{-3}\) is the grid spacing. For an \(L\)-Lipschitz function, the maximizer lies within this range of the best grid value. The candidate cells are grouped into 8-connected components, and the best cell of each component is refined as its representative on a two-stage local grid (\(81^2\) points per stage, effective resolution about \(6\times10^{-7}\)). When there are more than 8 components, only the 8 lexicographically extreme components are refined, and the number of such rounds is recorded. A cone that lies below another cone everywhere (\(f_i-f_j\ge L\|x_i-x_j\|\), which includes repeated observations of the same point) is discarded on insertion. The coarse-grid update is restricted to the disk of radius \((\max_x\hat f_t(x)-f_t)/L\), the only region where the new observation can lower the envelope. Candidates whose values agree within \(10^{-9}\) are treated as tied, and the lexicographically smallest or largest candidate is selected. The problems are \texttt{single\_peak\_2d\_mid} (\(L=0.5\)), \texttt{multi\_peak\_2d} (\(L=1\)), and \texttt{ridge\_2d} (\(L=1\)); the initial points are \((0,0)\), \((1,1)\), \((0.5,0.5)\), \((0.25,0.75)\), and \((0.75,0.25)\); and \(T=10^4\). At \(t\in\{2,5,10,30,100,300,1000,3000\}\), we verify that the selected point is a global maximizer by comparison with the maximum over a grid of \(1501^2\) points, computed from all observations including the discarded cones. For (Q2) we use \(f_c(x)=(a_T-\|x-c\|)_+\) with \(a_T=(2\pi T)^{-1/2}\). We place the center \(c\) at nine points of a \(3\times3\) array that avoids the grid, and we run \(T\in\{100,300,1000\}\) with the initial point \((0,0)\) and the lexicographically smallest tie-breaking rule. No randomness is used.
+
+\paragraph{Results.}
+Figure~\ref{fig:noiseless-ps-2d}(a) shows \(R_t/(3\sqrt2\,L\sqrt t)\) for the 30 runs on the three problems. For all runs and all \(t\), the ratio was at most \(0.35\), and no run exceeded the upper bound. The maximum of the ratio was \(0.31\)--\(0.35\) on \texttt{single\_peak\_2d\_mid}, \(0.22\)--\(0.24\) on \texttt{multi\_peak\_2d}, and \(0.21\)--\(0.24\) on \texttt{ridge\_2d}; changing the initial point or the tie-breaking rule did not change the conclusion. Over \(t\in[10^3,10^4]\), the log--log slope of \(R_t\) was \(0.00\) on \texttt{single\_peak\_2d\_mid} and \texttt{multi\_peak\_2d} and \(0.06\)--\(0.07\) on \texttt{ridge\_2d}, all well below \(1/2\). On the first two problems, PS selects the same point repeatedly once it has identified the maximizer, and the regret stops growing. On \texttt{ridge\_2d}, the maximum is attained along the whole line \(x_1=0.5\), so PS keeps selecting unexplored points on the ridge; the resulting loss is small because it is proportional to the deviation from the ridge. The difference from the brute-force grid was \(0\) on \texttt{single\_peak\_2d\_mid} and \texttt{multi\_peak\_2d} and at most \(4.5\times10^{-4}\) on \texttt{ridge\_2d}, within the tolerance \(Lh/\sqrt2=7.1\times10^{-4}\). On \texttt{ridge\_2d}, more than 8 tied components formed along the ridge in almost every round (about \(9.9\times10^3\) of \(10^4\) rounds), and the difference arises because the candidates were cut in lexicographic order in those rounds. Figure~\ref{fig:noiseless-ps-2d}(b) shows \(R_T\) against \(T\) on the function family from the lower-bound construction. The median over the nine centers was \(3.99\), \(6.91\), and \(12.62\) at \(T=100,300,1000\), and the log--log slope was \(0.50\). The ratio \(R_T/(a_TT)\) lay in \(0.996\)--\(1.000\) in the 27 runs: PS did not reach the support of the peak within \(T\) rounds and incurred a loss of \(a_T\) in every round. Hence \(R_T\) grows at the same order \(T^{1/2}\) as the value \(a_TT/2\) given by the lower-bound mechanism, which answers (Q2) affirmatively.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/experiments_v16/noiseless_ps_2d_appendix.pdf}
+\caption{\textbf{Two-dimensional behavior of noiseless PS.} (a) \(R_t/(3\sqrt2\,L\sqrt t)\) on the three two-dimensional problems for each combination of five initial points and two tie-breaking rules. The dashed line is \(1\). (b) \(R_T\) against \(T\) on the function family from the lower-bound construction \((a_T-\|x-c\|)_+\), \(a_T=(2\pi T)^{-1/2}\). Points are the nine centers, the solid line is their median, the dash-dotted line is \(a_TT/2\), and the dashed line is the upper bound \(3\sqrt2\,\sqrt T\).}
+\label{fig:noiseless-ps-2d}
+\end{figure}
+\paragraph{Comparison with the PS-type method based on repeated averaging.}
+\label{par:gg-comparison}
+This paragraph supplements (Q3) and examines whether the design difference described in the introduction appears in the regret. The method of \citet{gokcesu2024ps_aaai} averages repeated observations of the same point as a substitute for a noiseless evaluation, whereas LiP-UCB shares nearby observations spatially through Lipschitz propagation. This method does not use \(\sigma\).
+
+\paragraph{Protocol.}
+We ran Algorithm~1 of the same paper (Appendix~\ref{app:comparison_repeated_sampling_ps}) combined with the calibration \(K=\lceil T^{2/3}\rceil=465\) repeated observations of their Theorem~7, and candidates were rejected by the removal at selection time of their Remark~4. The problems are \texttt{triangle\_1d} and \texttt{sine\_1d}, the observation models are the five models, \(T=10^4\), and the seeds are \(0,\ldots,39\). For LiP-UCB we used the same runs as in the main comparison and paired them by seed. The comparison uses median ratios and paired bootstrap confidence intervals.
+
+\paragraph{Results.}
+Table~\ref{tab:gg-comparison} reports the medians and ratios. Under 9 of the 10 conditions, the median of LiP-UCB was smaller, with ratios of \(0.61\)--\(0.88\) on \texttt{triangle\_1d} and \(0.20\)--\(0.81\) on \texttt{sine\_1d}. The exception was \texttt{triangle\_1d} under Bernoulli observations: LiP-UCB with the upper bound \(1/2\) explored more, and the median of the repeated-averaging method was smaller (ratio \(2.35\), interval \([2.24,2.45]\)).
+
+\paragraph{Discussion.}
+With \(K=465\), only about 21 locations can be evaluated, so the cumulative regret of the repeated-averaging method hardly depends on the observation model. The advantage of LiP-UCB comes from sharing the same number of observations spatially, which reduces the uncertainty at many locations simultaneously. This finding is consistent with the design claim stated in the introduction.
+\begin{table}[!htb]
+\centering\small
+\caption{\textbf{Comparison of cumulative regret with the PS-type method based on repeated averaging.} Medians over 40 runs with \(T=10^4\) and seeds \(0,\ldots,39\). Boldface marks the method with the smaller median under each condition. The ratio divides the median of LiP-UCB by the median of the repeated-averaging method, and the interval is the 95\% percentile-bootstrap confidence interval obtained by resampling pairs with the same seed.}
+\label{tab:gg-comparison}
+\begin{tabular}{llrrrl}
+\toprule
+Problem & Observation model & LiP-UCB & GG plug-in & Ratio & 95\% CI \\
+\midrule
+\texttt{triangle\_1d} & Gaussian & \textbf{297} & 480 & 0.62 & [0.60, 0.63] \\
+\texttt{triangle\_1d} & Rademacher & \textbf{297} & 480 & 0.62 & [0.60, 0.63] \\
+\texttt{triangle\_1d} & Uniform & \textbf{295} & 486 & 0.61 & [0.60, 0.62] \\
+\texttt{triangle\_1d} & Bernoulli & 1227 & \textbf{522} & 2.35 & [2.24, 2.45] \\
+\texttt{triangle\_1d} & Asymmetric bounded & \textbf{436} & 498 & 0.88 & [0.85, 0.89] \\
+\texttt{sine\_1d} & Gaussian & \textbf{442} & 2229 & 0.20 & [0.20, 0.20] \\
+\texttt{sine\_1d} & Rademacher & \textbf{439} & 2230 & 0.20 & [0.19, 0.20] \\
+\texttt{sine\_1d} & Uniform & \textbf{441} & 2231 & 0.20 & [0.20, 0.20] \\
+\texttt{sine\_1d} & Bernoulli & \textbf{1805} & 2232 & 0.81 & [0.80, 0.82] \\
+\texttt{sine\_1d} & Asymmetric bounded & \textbf{628} & 2230 & 0.28 & [0.28, 0.28] \\
+\bottomrule
+\end{tabular}
+\end{table}

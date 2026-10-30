@@ -1,0 +1,155 @@
+--- before
++++ after
+@@ -209,7 +209,7 @@
+ 本論文では、元の入力空間における累積リグレット解析と、近傍観測を用いて不確実性を低減する信頼上界とを組み合わせたPS型の枠組みを構成する。
+ \(R_T\)を\(T\)ラウンドにわたる累積リグレット、\(L\)をLipschitz定数、\(d\)を入力次元とする。
+ ノイズなし設定では、PSの選択則から二点間の最適性ギャップを制約する不等式を導き、ギャップに比例する半径の領域の充填から、ギャップの $d$ 乗和を評価する。
+-この解析により、$d=1$ では $R_T\le2L$、$d\ge2$ では $R_T\le3\sqrt d\,LT^{(d-1)/d}$ を得る。固定した $d,L$ では、既存の単純リグレット下界から得られる累積下界と次数が一致する。
++この解析により、$d=1$ では $R_T\le2L$、$d\ge2$ では $R_T\le3\sqrt d\,LT^{(d-1)/d}$ を得る。値域を $[0,1]$ とする関数クラスでは、$0<L\le T^{1/d}$ の下で、$L$ と $T$ への依存性が累積下界と一致する。
+ ノイズあり設定では、\(\sigma\)を条件付きsub-Gaussianノイズパラメータとし、Lipschitz伝播上側信頼限界（LiP-UCB）を導入する。
+ LiP-UCBは、セル単位の信頼区間をLipschitz連続性によって入力空間全体へ伝播させ、得られた上側包絡線を時間とともに単調に狭める。
+ したがって、同一点を繰り返し観測しなくても、近傍セルの観測からその点の不確実性を低減できる。
+@@ -236,7 +236,7 @@
+ \citet{gokcesu2024ps_aaai}に帰属させた\(d>1\)のノイズありrateは、同論文の定理6におけるノイズなし指数\(\alpha/d\)に定理7を適用して得られるものであり、独立した多次元ノイズあり定理として明記されたものではない。
+ 同論文のノイズあり上界は、i.i.d.\ Gaussianノイズ下での反復平均を仮定しており、\(d'\)列の距離バンディット上界と同様に期待リグレット上界である。
+ \citet{pmlr-v130-singh21a}の下界も期待リグレットに関するものである一方、本研究のノイズあり上界は少なくとも\(1-\delta\)の確率で成立する。
+-ノイズなし下界は、\citet[命題~6]{malherbe2017}の既観測最良点の単純リグレット下界に、同じ実行について成立する $R_T\ge T s_T^{\mathrm{best}}$ を適用したものである（系~\ref{v3:cor-minimax}）。ここで $s_T^{\mathrm{best}}=f^\star-\max_{t\le T}f(x_t)$ とし、$d,L$ を固定する。ノイズあり下界の $T$ の指数は\citet[定理~9]{pmlr-v130-singh21a}に基づく。
++ノイズなしの本研究の上下界は $0<L\le T^{1/d}$ の範囲で比較する。下界は、\citet[命題~6]{malherbe2017}の証明と同種の局所的なピークの構成を値域 $[0,1]$ に合わせ、本稿で累積リグレットについて導いた系~\ref{v3:cor-minimax}である。固定した $L$ に対して、この条件は十分大きい $T$ で成立する。ノイズあり下界の $T$ の指数は\citet[定理~9]{pmlr-v130-singh21a}に基づく。
+ 本研究のノイズありの欄では、正のノイズを固定した場合における\(T\)への主要な依存性を示す。
+ 一般の高確率上界には、これに加えて幾何項\(O_d\!\left(LT^{(d-1)/d}\right)\)が含まれる。
+ }
+@@ -325,13 +325,13 @@
+ & ノイズなし
+ &
+ \RegCellLower{
+-\(\Omega(1)\)\\
+-{\footnotesize \citeauthor{malherbe2017}~(\citeyear{malherbe2017})}
++\(\Omega(L)\)\\
++{\footnotesize 本稿の系~\ref{v3:cor-minimax}}
+ }
+ &
+ \RegCellLower{
+-\(\Omega\!\left(T^{(d-1)/d}\right)\)\\
+-{\footnotesize \citeauthor{malherbe2017}~(\citeyear{malherbe2017})}
++\(\Omega_d\!\left(LT^{(d-1)/d}\right)\)\\
++{\footnotesize 本稿の系~\ref{v3:cor-minimax}}
+ }
+ &
+ \RegCellLower{
+@@ -385,7 +385,7 @@
+ \item \textbf{ノイズ観測に対するPS型アルゴリズム（LiP-UCB）.}
+ LiP-UCBは、観測を複数スケールのセルに集約し、セル単位で時間一様な信頼区間を構成する。その上端をLipschitz錐として入力空間全体へ伝播し、これらの錐の下側包絡線を再帰的に狭め、その最大点を次のクエリとして選ぶ。同一点の反復観測を要求せず、近傍の観測を空間的に共有する。
+ \item \textbf{元の $d$ 次元空間におけるノイズなし解析.}
+-PS方策に対して $d=1$ では $R_T\le2L$、$d\ge2$ では $R_T\le3\sqrt d\,LT^{(d-1)/d}$ を示す。任意の初期点と同点処理を許し、初回も損失に含める。固定した $d,L$ における $T$ の次数は、既存の単純リグレット下界から導かれる累積下界と一致する。
++PS方策に対して $d=1$ では $R_T\le2L$、$d\ge2$ では $R_T\le3\sqrt d\,LT^{(d-1)/d}$ を示す。任意の初期点と同点処理を許し、初回も損失に含める。既存の下界構成を本稿の値域制約に合わせて用い、$0<L\le T^{1/d}$ の下で $L$ と $T$ の両方について一致する累積下界を導く（系~\ref{v3:cor-minimax}）。
+ \item \textbf{LiP-UCBの高確率リグレット保証.}
+ 任意の $\delta\in(0,1)$ に対し、少なくとも $1-\delta$ の確率で
+ \[
+@@ -433,7 +433,7 @@
+ \noindent\textbf{本研究の位置づけ.}
+ 本研究は、連続腕バンディットと距離バンディットで用いられる累積リグレット基準の下で、PS型Lipschitz大域最適化を研究する。
+ 信頼幅と距離空間の幾何を結合する点は連続腕バンディットと共通であり、この一般原理そのものは本研究の新規性ではない。HOOなどの手法は、木構造の分割内のセルを選択する。これに対し本研究は、Lipschitz錐の下側包絡線を元の入力空間で直接最大化するPS型構造を保つ。
+-ノイズなし解析では、PSの選択則に整合するギャップの乗和を直接評価し、元の $d$ 次元空間で累積リグレットを抑える。特に、\citet{gokcesu2024ps_aaai}が示した一次元の対数上界に対し、同じLipschitz設定で $R_T\le2L$ を得る。無雑音下界は、\citet[命題~6]{malherbe2017}の単純リグレット下界から導く既存結果の系として位置付ける。
++ノイズなし解析では、PSの選択則に整合するギャップの乗和を直接評価し、元の $d$ 次元空間で累積リグレットを抑える。特に、\citet{gokcesu2024ps_aaai}が示した一次元の対数上界に対し、同じLipschitz設定で $R_T\le2L$ を得る。無雑音下界は、\citet[命題~6]{malherbe2017}の証明と同種の構成を値域制約に合わせて導く。系~\ref{v3:cor-minimax}では $L$ と $T$ への依存性を明示する。
+ ノイズあり解析では、時間一様な信頼区間をLipschitz錐として伝播し、単調に狭まる包絡線の観測後誤差を累積リグレットへ結び付ける。これにより、元の入力空間の幾何と近傍観測の共有を同じPS型の解析で扱う。近傍・遠方の幅に基づく計数は、詳細な閾値評価と、追加の局所被覆・深さ条件を必要とする近最適次元の補足に用いる。
+ 表~\ref{tab:regret_comparison_combined}は、関連研究と本研究の上界・下界を比較する。
+ 
+@@ -640,7 +640,7 @@
+ $d=1$ では $R_T$ 自体が $T$ に依存しない上限を持つ。
+ これは $R_T$ が最初から一定であることではなく、非負の増分の総和が有界であることを意味する。
+ $d\ge2$ では、$d$ 乗和の上界を通常の和に戻す際に $T^{(d-1)/d}$ が生じる。
+-下界の系~\ref{v3:cor-minimax}と合わせ、固定した $d,L$ に関してこの指数はミニマックスで一致する。
++下界の系~\ref{v3:cor-minimax}と合わせ、$0<L\le T^{1/d}$ の範囲では $L$ と $T$ への依存性がミニマックスで一致する。
+ \end{remark}
+ 任意の点列の最近傍距離和を定数で抑えるわけではない。
+ PS 方策と真の関数値の整合性を保持した次の二点間評価が重要である。
+@@ -684,27 +684,29 @@
+ 
+ \begingroup
+ \renewcommand{\theaddedcorollary}{3a}
+-\begin{addedcorollary}[既存の単純リグレット下界から得られる累積下界]
++\begin{addedcorollary}[ノイズなし累積リグレットのminimax評価]
+ \label{v3:cor-minimax}
+-任意の $d\ge1,L>0,T\ge1$ について
+-\begin{equation}
+- V_T(L)\ge\frac{\min\{L,1\}}{16\sqrt d}\,T^{(d-1)/d}.
++$d\ge1$、$T\ge1$、$0<L\le T^{1/d}$ とする。節~\ref{sec:problem_setting}で定義した、値域 $[0,1]$ の関数クラス $\mathcal F_L$ と適応的乱択方策に対する $V_T(L)$ は、
++\begin{equation}
++ \frac{1}{8\,2^{1/d}}LT^{(d-1)/d}
++ \le V_T(L)\le u_d LT^{(d-1)/d},
++ \qquad
++ u_d=\begin{cases}2,&d=1,\\3\sqrt d,&d\ge2\end{cases}
+  \label{eq:literature-lower}
+ \end{equation}
+-したがって固定した $d,L$ では
+-\begin{equation}
+- V_T(L)=\Theta_{d,L}\!\left(T^{(d-1)/d}\right),
+- \quad\text{特に } V_T(1)=\Theta(1)\ (d=1).
++を満たす。したがって $V_T(L)=\Theta_d(LT^{(d-1)/d})$ である。特に $d=1$、$0<L\le T$ では
++\begin{equation}
++ \frac{L}{16}\le V_T(L)\le2L,
++ \qquad V_T(L)=\Theta(L).
+  \label{eq:minimax-order}
+ \end{equation}
+-これは Malherbe--Vayatis\cite[命題6]{malherbe2017}の下界からの系であり、
+-累積下界そのものを新規貢献とはしない。
++隠れた定数は $L,T$ に依存しない。
+ \end{addedcorollary}
+ \endgroup
++固定した $L$ に対して、条件 $L\le T^{1/d}$ は十分長いホライズンで成立する。
++下界には Malherbe--Vayatis\cite[命題6]{malherbe2017}の証明と同種の局所的なピークの構成を用い、値域制約と累積リグレットへの適用を本稿で明示する。
+ 証明は付録~\ref{v3:proof-literature-lower}に示す。
+-同付録には値域と乱択の扱いを独立に確認する直接構成も載せる。
+-そこではより一様な $\min\{T,LT^{(d-1)/d}\}$ 型の評価を得るが、
+-使用する隠れた局所関数の構成は既存下界と同種である。
++同付録の命題~\ref{v3:prop-direct-lower}は、条件 $L\le T^{1/d}$ を課さない全 $L>0,T\ge1$ に対する評価を与える。
+ 
+ 
+ \section{区間縮小を用いたノイズありPS-UCB}
+@@ -1137,7 +1139,7 @@
+ 3\sqrt d\,LT^{(d-1)/d},&d\ge2
+ \end{cases}
+ \]
+-を示した。固定した $d,L$ では、既存の単純リグレット下界から得られる累積下界と次数が一致する。ノイズあり設定ではLiP-UCBを提案し、条件付きsub-Gaussianノイズの下で
++を示した。値域を $[0,1]$ とする関数クラスでは、$0<L\le T^{1/d}$ の下で、$L$ と $T$ への依存性が累積下界と一致する。ノイズあり設定ではLiP-UCBを提案し、条件付きsub-Gaussianノイズの下で
+ \[
+ R_T=O_{d,c,C_{\mathcal Z}}\!\left(LT^{(d-1)/d}+
+ (L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right)
+@@ -1602,7 +1604,7 @@
+ 
+ \subsection{既存下界からの導出と乱択を含む直接構成}
+ \phantomsection\label{v3:proof-literature-lower}
+-\begin{proof}[系~\ref{v3:cor-minimax}の証明]
++\paragraph{既存の単純リグレット下界からの導出。}
+ 同じ固定関数と同じ実行について、既観測最良点の単純リグレットを
+ $s_T^{\mathrm{best}}=f^\star-\max_{t\le T}f(x_t)=\min_{t\le T}\Delta_t$ とすると、
+ \begin{equation}
+@@ -1645,8 +1647,7 @@
+ \begin{equation}
+  V_T(L)\ge\frac{\min\{L,1\}}{16\sqrt d}\,T^{(d-1)/d}.
+ \end{equation}
+-固定した $d,L$ における上界との次数一致は定理~\ref{thm:regret_bound_d_geometric}から従う。
+-\end{proof}
++この評価は、既存の単純リグレット下界からの直接的な帰結である。次の構成では、$L$ への依存性も一様に評価する。
+ 
+ \begingroup
+ \renewcommand{\theaddedproposition}{B.2}
+@@ -1724,13 +1725,17 @@
+ 関数分布は予算に依存するが、実現した乱数にも途中の評価点にも依存しない。
+ \end{proof}
+ 
++\begin{proof}[系~\ref{v3:cor-minimax}の証明]
++$0<L\le T^{1/d}$ なら $LT^{(d-1)/d}\le T$ である。したがって命題~\ref{v3:prop-direct-lower}の下界における最小値は $LT^{(d-1)/d}$ となる。上界には定理~\ref{thm:regret_bound_d_geometric}を用いる。$d=1$ を代入すると、下界の係数は $1/16$、上界の係数は $2$ となる。
++\end{proof}
++
+ \noindent\textbf{一次元の初回下界。}
+ $a=\min\{L,1\}$、$f_0(x)=ax$、$f_1(x)=a(1-x)$ とすれば
+ \begin{equation}
+  \frac12\bigl(\E R_1(\mathcal A,f_0)+\E R_1(\mathcal A,f_1)\bigr)=a/2.
+ \end{equation}
+ 以後の損失は非負なので $V_T(L)\ge a/2$。
+-これは一次元で式\eqref{eq:direct-lower}より大きい定数を与える。
++特に $0<L\le1$ では $V_T(L)\ge L/2$ となり、この範囲で式\eqref{eq:direct-lower}の係数を改善する。
+ 
+ \noindent\textbf{使用しない総和。}
+ 一般には $\sup_f\sum_t\E\Delta_t(f)\le\sum_t\sup_f\E\Delta_t(f)$ である。

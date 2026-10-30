@@ -1,0 +1,12 @@
+{
+  "pdf_pages": 37,
+  "link_count": 153,
+  "invalid_internal_links": [],
+  "content_boundary_flags": [],
+  "late_subsection_headings": [],
+  "text_replacement_char_count": 0,
+  "unresolved_reference_marker_count": 0,
+  "single_file_build_pages": 37,
+  "single_file_matches_modular_text": true,
+  "inspection_note": "All final pages rendered; main proof and boundary cases visually checked. This is not formal mathematical verification."
+}

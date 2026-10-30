@@ -1,0 +1,13 @@
+{
+  "source_sha256": "1b1a06b62ee6ed71cb1ae41721e2b7c8bc1e8eb42b961c0c1ab565a7140b81eb",
+  "pdf_sha256": "9fd8cbb2315e8b5baf06d14ee8a6e973e916a558799c19e179981288816901dc",
+  "before_source_sha256": "b4f154a6779601b8bb6c524cac0386c6a7f5bbef2b8bd76c52a3a42791bdcfad",
+  "before_pdf_sha256": "967fdb80a7072f29f2b22b72d817195f283245b21a077cae44ec32fb42d1aa05",
+  "history_validation_all_valid": true,
+  "figure_endpoint_counts": {
+    "main": 1440,
+    "appendix": 1080
+  },
+  "compiled_pdf_matches_source_pdf": true,
+  "pdf_pages": 51
+}

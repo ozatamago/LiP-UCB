@@ -1,0 +1,306 @@
+Reviewer 2: global optimization / Lipschitz optimization 独立査読
+対象: 日本語参考稿 TMLR revision v4 (27頁)
+査読者の担当: 大域的最適化、Lipschitz最適化、元のd次元空間の幾何、ノイズなしミニマックス率。ノイズありの全証明も通読・監査。
+実験結果の評価、実験不足、追加実験要求は本レビューに含めない。日本語参考稿の言語・匿名性は採否に用いない。原稿・リポジトリは変更していない。他の査読者の所見は参照していない。
+
+対象の同一性と開始時ハッシュ
+PDF: /Users/yusuke/Desktop/Program/LiP-UCB/paper/manuscript_revision/TMLR_revision_v4/compiled_pdfs/LiP-UCB_japanese_reference.pdf
+SHA256: 79bc420bcfff2760d4d2ebef63945a3e31c58597ded3bf97cdff76b4671ac064
+TeX: /Users/yusuke/Desktop/Program/LiP-UCB/paper/manuscript_revision/TMLR_revision_v4/japanese_reference/main.tex
+SHA256: 9c1c37730461f766193caf236cbfbf6d92740bf86c8a5bce3e6a95a0ec964dca
+査読中の版更新と最終対象
+最終PDF SHA256: 6bb423a86a14df3912fd1e7a8ab18a1ed66222495f460fc32810e0fcf9285ce3
+最終TeX SHA256: 0a5a22277b2ea4f60ad9d0e882fa86e2de965cd117022f65360602b10e370224
+bib.bib SHA256: 8f101c8daaf3cb68ab24563f71f087955659401b0e956b93d40974bb74cdaef5
+親が保存した新旧PDF抽出 /private/tmp/ozaki-v4-root-pdf.txt と /private/tmp/ozaki-v4-root-pdf-updated.txt のdiffを独立に実行した。差分はPDF3頁の貢献箇条書きの「幾何項と統計項の和で抑えられ、対数因子は統計項にだけ現れる」という言い換えのみである。数学的主張や査読指摘への影響はなく、以下の報告対象は最終ハッシュの最新版とする。開始時TeX/PDFの完全なコピーは作っておらず、開始時PDFの全文抽出は /private/tmp/ozaki-v4-review-global-scratch/paper.txt に保持している。TeX行番号は変更箇所より後も変わらないことを確認した。
+表題: Piyavskii–Shubert法のLipschitzバンディットにおける累積リグレット解析
+PDF全27頁を抽出して通読。TeX全2044行を数式・参照の補助に使用。ページ番号はPDFの物理頁と印刷頁が一致する。PDF1,6,22頁は別途PNGで視認した。全頁の視覚的組版検査は行っていない。本文に説明図は存在せず、表1とアルゴリズム1のみを確認した。
+
+評価基準
+TMLRの正確な根拠・明瞭な主張と、学習研究の読者の関心を中心に評価した。
+https://www.jmlr.org/tmlr/reviewer-guide.html
+https://www.jmlr.org/tmlr/acceptance-criteria.html
+NeurIPS 2026 Theoryの数学的正確性、仮定の適切性、貢献範囲の明示を補助基準とした。
+https://neurips.cc/Conferences/2026/ReviewerGuidelines
+実験を採否の要件にしていない。新規アルゴリズムであること自体もTMLRの必要条件にはしない。
+ユーザー指定のPrivate GitHub AppからREFERENCE_INDEX.md、Highamの書籍インデックス、第11章 Refereeing and Reviewing を読取専用で参照した。Higham §11.1, PDF pages 241–243の、核となる証明と文献関係を確認し指摘の理由を具体化するという観点を用いた。これは書籍著者の一般的助言であり、本稿の数学的正しさの根拠ではない。採否基準はTMLRと今回の依頼を優先した。
+
+Summary
+本稿は、厳密なLipschitz錐の下包絡線を最大化するPS方策について、ノイズなし累積リグレットの直接解析を与える。核となる二点不等式と不等半径の立方体充填により、d>=2では3 sqrt(d) L T^{(d-1)/d}、d=1では座標順の隣接対を使い2Lを示す。隠した錐型ピークの中心を一様化する下界は、適応的乱択方策にも成立し、値域の飽和を含めTheta(min{T,sqrt(d)L T^{(d-1)/d}})を次元にも一様な定数で示す。
+ノイズありでは、有限個の被覆セルの標本平均をLipschitz錐へ変換し過去の包絡線と交差するLiP-UCBを解析する。観測後の上界誤差を取り出す一般補題を経て、幾何項には対数を掛けない上界を示す。有限格子の最大化誤差も解析され、Gaussianの下界はKL連鎖律とPinskerによる独立証明である。
+主定理の代数・量化・境界場合に、結論を崩す確認済みの誤りは見つからなかった。一方、既存手法の適応性と既知下界の位置付けに誤記があり、最も重要なのはGaussianミニマックス率の対数因子を未解決とする考察である。この点は有限格子+MOSSから対数なし上界を導けるため修正が必要である。
+
+Strengths
+S1. PDF4,14–15頁、式(3),(4),(17)、TeX480–504,1016–1157。PSの正のギャップを持つ重複評価を排除する二点不等式、開立方体の不交叉、境界で残る体積の評価が明確である。充填のd乗和からHölderへ移るため、通常のスケールごとの計数で生じる対数を回避する。d=1の2Lは最近傍距離和に誤った定数上界を置くことなく、最適点を解析上追加した正しい隣接対の議論である。
+S2. PDF5,16–17頁、式(5)–(7)、TeX506–534,1205–1273。下界は、実現した乱数を見て最悪関数を選ぶ操作を避け、中心分布を方策乱数と独立に固定する。値域飽和、小さなL、T=1、d=1、次元に一様な定数まで扱っている。
+S3. PDF18–24頁、補題17–23、命題25、式(23)–(37)、TeX1317–1804。適応的な訪問回数を独立固定標本数と誤認せず、訪問時刻停止による優マルチンゲールを使う。過去の上限の保持が将来の選択にどう効くかを観測後誤差で説明する構造は、PSからノイズありへの接続を理解する上で有用である。
+S4. PDF25–27頁、系11、命題13、式(39)–(42)、TeX1848–2041。近似選択のリグレットをその実行自体について評価しており、厳密実行との結合を仮定していない。Gaussian下界のKL方向、期待値を取る環境、丸めによる定数も正しい。
+
+Major concerns（証明破綻ではなく、主張・文献関係について必須の修正）
+M1. [P1 / 確認済みの主張範囲の誤り] Gaussianミニマックス率のlogの有無を未解決とする考察は不適切。
+位置: PDF9頁 §6、TeX851–866（特に864–866）、PDF2頁表1のSingh下界欄。関係式は(13)–(15)。
+根拠: Lattimore–Szepesvári, Bandit Algorithms, Theorem 9.1, printed p124 / PDF physical p133（ゼロ始まりP132）。MOSSの1-sub-Gaussian K腕期待リグレットは39 sqrt(KT)+sum_i Delta_i。原典 https://tor-lattimore.com/downloads/book/book.pdf 。
+以下は査読者自身の導出で、同書がこの連続領域結果をそのまま述べているという主張ではない。各辺をk分割したセル中心格子G_kを取りK=k^dとする。被覆半径はsqrt(d)/(2k)。Gaussian観測をsigmaで除してMOSSを用い、元の単位へ戻すと、全Lipschitz関数について
+E R_T <= L sqrt(d) T/(2k) + 39 sigma sqrt(k^d T) + k^d min{1,L sqrt(d)}.
+第1項は連続最適値と格子最適値の差、第2・3項はMOSSの格子内リグレットである。固定したd,L,sigma>0で k=ceil((L^2 T/sigma^2)^{1/(d+2)}) とすれば、十分大きいTでK<=Tであり、初期探索の第3項は主項より低次数となる。従って
+V_T^G(L,sigma)=O_d((L^d sigma^2)^{1/(d+2)} T^{(d+1)/(d+2)})
+であり、命題13との組合せで、固定パラメータのGaussian期待値ミニマックス率は対数なしに決まる。
+これはLiP-UCBの上界を否定しない。残る問いは、LiP-UCBの期待値上界から対数を除けるか、またはその方策に固有の損失かである。本稿の固定L,sigma>0の独立Gaussian雑音モデルについて、log^{1/(d+2)}を含む一様な期待値ミニマックス下界は、上の上界と両立しない。より大きい雑音クラス全体に対する下界を、Gaussian部分クラスの上界だけで否定しているのではない。
+必須修正: §6の「ミニマックスのlogの有無は判断できない」を、既知の有限腕ミニマックス上界に基づき改める。Singhの結果を表に残す場合は「同論文の主張であり、今回比較するLipschitz/Gaussian設定では有効な下界として採用しない」と表本体で分かるようにする。LiP-UCBそのもののlogを除く新定理は要求しない。
+
+M2. [P2 / 確認済みの引用誤り] Gökcesu–Gökcesu (2022) の上界を「非適応的な手法」とするのは誤り。
+位置: PDF12頁 A.1、TeX913–915（特に914）、関連してPDF1–3頁、TeX361–365。
+原典: https://arxiv.org/pdf/2206.02383, §III algorithm steps 3–6, Lemma 1, Theorem 1。手元原PDFの物理3頁にも直接照合した。
+候補点を生成する幾何規則は固定だが、候補には過去の評価値f_aを用いるスコアs=f_a-L||v_a||が付く。次に最低スコアの候補を選び、その観測値から新たな候補スコアを作る。選択列は観測値に依存し、適応的である。「fixed query construction rule」と「非適応的方策」は同じではない。
+必須修正: 「包絡線全体を厳密最大化するPSと異なり、固定の候補生成規則と観測依存スコアで選択する適応的手法」に直す。既存率の存在は認めつつ、今回の新しい上界が厳密PS方策そのものに対するものだと位置付ける。
+
+M3. [P2 / 確認済みの序論と付録の不整合] 適応的乱択方策の累積リグレット下界が従来なかったという読みに誘う記述が広すぎる。
+位置: PDF1–3頁 §1、TeX363、比較PDF16頁 B.3、式(18)–(20)、TeX1161–1203。
+原典: Malherbe–Vayatis ICML Proposition 6 https://proceedings.mlr.press/v70/malherbe17a/malherbe17a.pdf と arXiv v3 Proposition 5 https://arxiv.org/pdf/1703.02628v3 。この版差は原PDFで確認し、本文の定理番号を正しいと判定した。HTML v3は別版の番号を表示することがあるため、PDFを優先した。
+原命題は履歴に依存する分布から点を選ぶクラスに対する期待単純リグレット下界である。本稿自身が式(18),(19)で述べるR_T>=T s_T^bestにより、同じ適応的乱択方策クラスの累積下界が既存結果から直ちに得られる。値域を制限した構成も本稿のTeX1187–1201で確認されている。
+今回の直接下界の付加価値は、次元依存を1/sqrt(d)からsqrt(d)へそろえ、L,T全域で飽和と定数を明示した点である。この貢献は有用であり、下界が存在しなかったとする必要はない。
+必須修正: GG2022に限って乱択期待値が明示されていない点と、一般に既知の単純リグレット下界から得られる累積下界を分けて述べる。
+
+Minor concerns
+m1. [P3 / 確認済みの未定義記号] PDF22頁、補題23、TeX1613–1629にv_dが現れるが、単位球体積はPDF5頁でV_dと定義されており、小文字v_dを定義していない。v_d=V_dと明記するか統一すれば数学的内容は正しい。式(28),(29),(37)への定数の流れにも影響するため修正が望ましい。
+m2. [P2 / 強い読みでは確認済み反例、意図の確認が必要] PDF1頁概要、TeX205の「同一点を反復観測することなく」は、同一点を選ばないという保証に読める。アルゴリズム1の任意のargmax同点処理は再訪を禁じない。例えばf≡1, sigma=0では上側包絡線はclipping後常に1となり、同一点の反復選択は許される。さらにsigmaが大きく初期の全活性セルのgamma>=1、Y_1≈0ならf≡0でも上限は1のままで反復を許す。正しい主張は「点ごとの固定回数の反復観測を要求せず、近傍観測も利用する」であり、結論TeX844の表現が既にこれに近い。反復を完全に禁じる新アルゴリズム・定理は要求しない。
+m3. [P2 / 比較範囲の未確定] PDF2頁表1、TeX214–216,265–268,335–337、PDF12頁A.1。d'を単一の「内在次元」とすると、上界のnear-optimality / zooming dimensionと下界の領域のpacking / covering dimensionを同一視しやすい。Bubeck et al. Theorems 6,12,13、Kleinberg et al. Theorems 1.2,1.3,1.5の条件を明示して、上界と下界で何をd'とするか定めてほしい。単位立方体でd'=dとする比較の指数は支持されるが、任意の個別インスタンスの上下界が同じd'で一致するわけではない。原典: https://jmlr.org/papers/volume12/bubeck11a/bubeck11a.pdf ; https://arxiv.org/pdf/1312.1277 。
+m4. [P3 / 原典からの直接支持は未確認] PDF3頁、TeX374の「Lが未知の場合の推定」の文献としてWang et al. (2020)を挙げるが、取得した原典のTreeUCB Algorithm 1はM>=Lを入力とし、Theorem 1の保証自体はLのオンライン推定を扱わない。Bayesianモデルには滑らかさを事前に固定しない議論があるため、論文全体への引用を誤りと断定しない。L推定を直接示す結果を挙げるならMalherbe–VayatisのAdaLIPOも候補となる。原典 https://arxiv.org/pdf/1901.09277 。修正は推奨であり採否条件ではない。
+m5. [P3 / 改善提案] PDF9頁結論、TeX846。「被覆・充填を設計原理へ広げる」という一般的な主張は、既存のHOO・zoomingも幾何で探索を設計するため、LiP-UCBでセル統計から大域的錐状包絡線を作るという具体的な接続へ限定すると伝わりやすい。新規性不足という拒否理由にはしない。
+
+Questions
+Q1. MOSSを用いた上記格子帰着に同意するか。相違がある場合、今回のGaussian・期待値・既知ホライズン・計算量無制限という条件のどこで適用が外れるのかを具体的に示してほしい。
+Q2. GG2022の「固定候補生成」と「観測依存選択」を区別し、非適応的という記述を修正できるか。
+Q3. ノイズなし下界の新しい部分を次元に一様な定数、Lの一様性、値域飽和に限定して説明できるか。
+Q4. 概要の反復観測について、反復を禁止する意味ではなく、固定回数の反復を要求しないという意味でよいか。
+Q5. 表1のd'を、上界・下界それぞれの原典に対応する定義と定理番号で記述できるか。
+
+Recommendation
+Leaning accept（上記M1–M3と概要の反復観測の表現を修正することを条件とする）。
+TMLR criterion 1: 中核の数学的主張についてはYes。現在の原稿全体の比較・未解決問題の主張まで含めるとNo。必須修正後はYesに変えられる。
+TMLR criterion 2: Yes。古典的PS方策の累積損失、特に一次元の定数上界と、観測後誤差によるノイズあり解析は、Lipschitz bandits / global optimization の読者に関心を持たれる。
+採否を変える条件は、新しい実験やLiP-UCBからのlog除去ではない。既存率と今回の方策固有の貢献を正確にし、Gaussianミニマックスのlogを未解決として扱わないことである。核心定理に新たな反例・破綻が提示された場合は推薦を見直す。現時点で確認済みの致命的な証明誤りはない。
+Broader impactについて、この理論範囲で追加の重大な懸念は確認していない。
+
+監査台帳の読み方
+pass = この原稿の指定されたステップを独立に再導出し、仮定・定数・等号/不等号の向き・境界場合に問題を見つけなかった。完全な形式検証や誤りが存在しないという保証ではない。
+issue = 確認済みの誤記、誤った比較、または定義不足。重大度と影響を上で明記。
+unresolved = 原典の全内容へのアクセスまたは該当適用条件の確認が未完了であり、誤りとは断定しない。
+
+A. 本文・番号付き数式の監査
+1. PDF3–4頁、TeX394–451: [pass] 記号[n], d整数>=1, Xコンパクト, f∈[0,1], L>0, 全ラウンドを含むR_T, filtrations, x_tの予測可能性、関数の事前固定、内部乱数を含む期待値、計算量無制限を確認。σ=0はη=0の特殊例。Lは最小定数を要求しない。
+2. PDF4頁、(1),(2)、TeX457–476: [pass] min_iの各錐が真値以上。有限minの連続性とコンパクト性でargmaxは非空。clipをしない厳密PSの定義であり、範囲情報による任意再訪を許すclipped方策へ誤適用していない。
+3. PDF4頁、定理3/(3)、TeX480–493: [pass] 任意初期点・同点処理、T=1、d=1/2、初回評価を含む。
+4. PDF4頁、(4)、TeX497–504: [pass] Δ_i<=L||x_j-x_i||、Δ_j<=Δ_i+L距離、和<=3L距離。時間を交換した対称結論を正しく使う。ρ_tのsqrt(d)因子・体積下限・Hölder共役を確認。
+5. PDF5頁、命題4/(5)、TeX506–515: [pass] 一様ピーク分布による全方策下界と厳密PS上界。min{T,...}の飽和を確認。
+6. PDF5頁、(6)、TeX516–522: [pass] Γ積分下界、2^{-1/d}>=1/2、c<=1でminの下界、u_d<=3sqrt(d)による上界、d,L,Tに独立な隠れ定数。
+7. PDF5頁、(7)、TeX523–529: [pass] d=1,V_1=2でmin{T/2,L/8}; L<=Tで下界L/8。Θ(L)をL>Tへ無制約に延長しない。
+8. PDF5頁、(8)、TeX548–559: [pass] 有限被覆族の試行前固定、N_t>=1でのみ平均・γを定義、S_M>0、δ割当の和<=δ。実時刻tと訪問nの違いを証明で補正。
+9. PDF6頁、アルゴリズム1、TeX561–618: [pass] 任意の初回、以後ub_{t-1}を最大化、現在観測で全所属セルを更新、活性族が初回後非空、上下錐の符号、時間交差と[0,1]clipping。下限は選択に使わず、保証に必要なubの保持は正しい。[issue] 反復禁止は含まれない、m2。
+10. PDF5–7頁、仮定5–7、TeX624–674: [pass] ε_T^*=max{LT^{-1/d},(L^dσ²/T)^{1/(d+2)}}, M=ceil log_2(2/a_T), ε_m=2^{-m}, r_m=ε_m/(8L)、分離は厳密>r、極大分離集合のr球被覆、c=C_Z=1の実現。L小・r>diamでも+1のセル上界が残る。
+11. PDF7頁、TeX686–729: [pass] 良事象上でw_t∈[0,1/2]、真値セル平均を中心値と取り違えない、Λ_T=log(π²T²S_M/(3δ))、最大γの定義。
+12. PDF7–8頁、定理10/(9)、TeX731–748: [pass] 有限C_{d,c,C_Z}はL,σ,T,δに依存しない。全条件σ>=0,T>=2を末尾の全場合分けで確認。
+13. PDF8頁、系11/(10),(11)、TeX750–774: [pass] 格子被覆半径条件、固定ζ<=ε_M/4、t>=2に同じ選択誤差、別実行差を仮定しない。有限G非空はρ有限条件に含意される。
+14. PDF8頁、系12/(12),(13)、TeX779–796: [pass] 固定d,L,σ>0、固定δ高確率と実行δ=T^-2期待値を区別、十分大Tの閾値だけL,σ依存。
+15. PDF8–9頁、命題13/(14),(15)、TeX809–838: [pass] 独立Gaussianを特定、全適応的乱択方策、min{T,LT,Q}/16、T>=σ² max{L^-2,L^d}でQが最小、上界とのL,σ,T指数とlog^{1/(d+2)}差を確認。
+16. PDF9,12–13頁、§6/A.3: [issue] ミニマックスのlog未解決という記述M1。[pass] KL方向問題そのもの、反例、適応履歴の非対称性は支持される。
+17. PDF13–14頁、(16)、TeX1000–1014: [pass] ΔのLipschitz性、rangeとdiamからminの上界、任意方策。
+18. PDF14頁、TeX1016–1039: [pass] 二点補題15の3本の不等式各段階、i<jの条件とj-1履歴、同点正ギャップなし。
+19. PDF14–15頁、(17)、TeX1043–1114: [pass] 一般K>=1、ρ<=1、||v||_2/sqrt(d)<=||v||∞、開領域なので接触は重なりでない、切断後体積>=ρ^d、0ギャップ・n=0を除外/復帰、d=1は共役∞を使わず直接和。
+20. PDF15頁、TeX1116–1157: [pass] d>=2上界、最適点未評価追加、重複を含む座標列、隣接和=2R-a_1-a_{T+1}、端のgap和<=Lスパン、スパン<=1から2L。T=1、最適点が端・重複も可。
+21. PDF16頁、(18),(19)、TeX1161–1176: [pass] 同一関数のR>=T minΔ、inf/supへ点ごと不等式、T正で外へ出す。時刻別の最悪関数の和ではない。
+22. PDF16頁、(20)、TeX1178–1203: [pass] MVの原定理番号、定数rad/(8sqrt(d))、k=min{L,1}によるf∈F_L、Tを知る方策を無限に延長できる。[issue] 既存下界不在という序論との不整合M3。
+23. PDF16–17頁、TeX1205–1247: [pass] ρ=(2TV_d)^-1/d, a=min{1,Lρ}, f_z=(a-L距離)+、中心z∈Xでmax=a、support半径a/L<=ρ。全乱数u固定→零履歴の列→中心が球合併外なら帰納で全観測0。zとuの独立性、体積和<=1/2、sup>=平均、最終infを確認。
+24. PDF17頁、TeX1249–1273: [pass] Γ(x+1)>=x^x∫_x∞e^-t dt=(x/e)^x、minの係数移動、4sqrt(2πe)<17、d1特化、一次元f0=ax,f1=a(1-x)で初回平均gap=a/2。
+25. PDF18頁、(21),(22)、TeX1302–1313: [pass] ceilでa_T/4<ε_M<=a_T/2（厳密・非厳密を区別）、b_1=2,b_d=5sqrt(d)。
+26. PDF18–19頁、(23)、TeX1317–1395: [pass] I_t予測可能、指数MGFの条件付き積、非負優マルチンゲール、有界τ_n∧T、λ=a/(nσ²)、両側union、σ0別処理、N_t=nでW_t=W_{τ_n}、δ_t<=δ_n^visと半径の向き、全セル・nへの和の定数。
+27. PDF19–20頁、(24)、TeX1397–1441: [pass] 中心とセル真平均差<=Lr、三角不等式とγ、全活性セルのmax/min、E_t⊂E_{t-1}帰納、ub非増加/lb非減少、良事象外でもw<=1/2だがw>=0は主張しない、有限min/maxのLipschitz性。
+28. PDF20頁、(25),(26)、TeX1445–1504: [pass] j-1>=iによる過去ub上界、G={Δ>2ω}, B補集合、G二点でΔ_i<=2L距離、Δ_j<=3L距離、和<=5L距離、一般充填、G空の場合。過去の点の観測後ωを使うことが本質。
+29. PDF20–21頁、(27)、TeX1506–1527: [pass] Δ_i+Δ_j<=2ω_i+3L距離、座標順隣接に各点最大2回ω係数を加算、最適点との対にはω不要、端のギャップと割り算2の係数。
+30. PDF21頁、TeX1531–1571: [pass] γ_t<=σsqrt(2Λ/N_t)、観測がなくてもγ_tは時間とともに増大し得ると明記。post-cellで観測点間距離<=2r、bar f-f(x_t)<=2Lr、観測後ub<=f(x_t)+4Lr+2γ。
+31. PDF21–22頁、TeX1573–1607: [pass] 各ラウンドに1中心割当、sum a_z=T、重複所属を含む実セル訪問N>=割当k、sum k^-1/2<=2sqrt(a)、Cauchy–Schwarz、a_z=0空和。割当は観測依存でもパスごとの計数は有効。
+32. PDF22–23頁、(28),(29)、TeX1611–1669: [pass] r/2の球互いに素、外側立方体体積(1+r)^d、r<=sqrt(d)とr>sqrt(d)を分ける、r=sqrt(d)でstrict separationは1でも上界有効、K_cov>=1の定義、a_T/4境界、S_Mの多項式log評価。[issue] v_d未定義m1、数学的意味をV_dで補って監査。
+33. PDF23頁、命題25、TeX1673–1700: [pass] R<=b geometry+2sumω、4Lr+2γの代入、8LrT=εT、4sumγ<=8σsqrt(2Λ|Z|T)。初回の更新済みN>=1を含む。
+34. PDF23頁、(30),(31)、TeX1703–1731: [pass] sqrt(a+b)<=sqrt a+sqrt b、Λ>1、幾何scale>=1か統計scale>=1なら対応項>=T、以下は両方<1とする全場合分け。
+35. PDF24頁、(32),(33)、TeX1733–1752: [pass] mの最大性、ε0=1で存在、Λ>1でε_T^*<=比較scale<1、εM<=ε_T^*/2なのでm<M、εm<2max。MをΛを用いて再定義する循環はない。
+36. PDF24頁、(34),(35)、TeX1754–1774: [pass] maxを和で抑える、ε^-d方向、L^dσ²ΛとTの指数1/2−d/(2(d+2)),1/2+d/(2(d+2))、σ=0で除算を使わない。
+37. PDF24頁、(36),(37)、TeX1776–1804: [pass] A=σsqrt(ΛT)<=LTならA^{d+2}<= (LT)^d A²=Q^{d+2}、A>LTならQ>LT、R<=Lsqrt(d)Tで吸収。b_d+2と2+16sqrt(2K_cov)の係数、Cが問題パラメータに依存しない。
+38. PDF24–25頁、(38)、TeX1807–1845: [pass] geometry/stat比=(L/σ)^{2/(d+2)}Λ^-1/(d+2)T^-2/(d(d+2))、固定パラメータで0。δ=T^-2に方策も変更、E split、外側損失<=TでT^-1、T>L^dでS_M<=const(M+1)(1+const*T)、十分大Tでlog S_M<=2logT、Λ<=7logT、T^-1吸収。
+39. PDF25頁、(39),(40)、TeX1848–1903: [pass] 近似誤差ζをΔから引き正部分qを作る、qはL-Lipschitz、右辺非負でq_i<=ω_i+L距離、q_j関係とgap capで同充填/座標順、Δ<=q+ζでTζ。セル誤差上界は選択規則非依存。
+40. PDF26頁、TeX1905–1944: [pass] 厳密argmaxの存在、有限G被覆の点g、Lipschitz ubの近似、ζ=Lρ、初回ub0=1、Tζ<=TεM/4<=Ta_T/8、Λ>1で統計項へ吸収、定数C+1/8<=2C、tensor grid h=1/kでρ=h sqrt(d)/2。
+41. PDF26–27頁、(41)、TeX1953–1993: [pass] k>=2分割と開Q互いに素、inftyノルム山が2kκ-LipschitzでEuclidean L以下、中心最大κ、外側0、νsum<=T、同一方策の選択条件分布のKL項0、GaussianKL=(mean difference)²/(2σ²)、E_0を正しく保持。境界点はどのQにも属さずf=0。
+42. PDF27頁、(42)、TeX1995–2012: [pass] 0<=ν<=TのTV期待差上界、TVの対称性と逆向きKLのPinsker、Tκ/(2σ)係数、平方根凹性とsum E_0ν<=T、sup>=候補平均。
+43. PDF27頁、TeX2014–2041: [pass] θ=(L²T/σ²)^{1/(d+2)}, k=max{2,ceilθ}, k>=θ, κ<=L/(2k)、変化項<=1/4、J>=2で括弧>=1/4、k<=2max{1,θ}でκ>=min{1,L,L/θ}/4、最終1/16、T条件とθ>=max{1,L}同値、最悪関数は実現乱数依存ではない。
+
+B. Singh批判の数式監査（本文§6とA.3）
+B1. PDF12–13頁、TeX938–950: [pass] Singh Lemma8は平均KL(P0||P)であり、Tsybakov Theorem2.5式(2.45)は平均KL(Pj||P0)。ローカルの原書PDF physical p109 / printed p99で直接確認。
+B2. PDF13頁、TeX954–965: [pass] mixture分布barPについて平均forwardKL=I+KL(barP||P0)>=I。非負性による向き、任意基準分布を認めるScarlett–Cevher Lemma4、Tsybakov式(2.69)の同型恒等式を確認。後者の添字0含む平均との違いは本稿が「同じ形」と書いているため問題なし。
+B3. PDF13頁、TeX967–985: [pass] M=16^16,β=1/16、全点正確率、Pj>=βP0、KL(P0||Pj)<=log16=logM/16、P0で誤りβ、Pjで誤りβ(1−β/M)、discrete metric分離1、最大誤り1/16<1/8。文字通りinf_{Q,R}が0になる原典の条件欠落も明記されている。
+B4. PDF13頁、TeX987–996: [pass] Gaussian1ステップKL対称とadaptive historyのKL非対称を区別。E_0とE_jが入れ替わることが非対称性の原因。
+B5. PDF9頁、TeX860–866: [pass] KL不備だけで他の結果全体を否定していない。[issue] ただし今回のGaussianミニマックスlogについてはMOSSからより強い結論が得られる。一般Besov級やSinghの全定理を一括否定しないことは維持すべき。
+
+C. 引用監査
+C1. Gökcesu–Gökcesu2022: [pass/issue] Theorems1,2のd>1平均率からT倍は正しい。strict PSの上界ではないことも正しい。候補生成規則を非適応的方策とする帰属は誤りM2。原PDF https://arxiv.org/pdf/2206.02383 （ローカル/Users/yusuke/Downloads/2206.02383.pdfとも照合）。外部定理2の全方策量化は乱択期待値の証明ではない、これは本稿が正しく指摘。
+C2. GG2024: [pass] 原出版PDF /Users/yusuke/Downloads/30057-Article Text-34111-1-2-20240324.pdfでTheorem6の空間充填経路、Theorem7のiid Gaussian・反復平均・期待率を直接確認。多次元ノイズあり率は両定理の組合せという帰属を明記している。本稿のα/d代入による指数(d+α)/(d+2α)は代数的に正しい。出版URL https://ojs.aaai.org/index.php/AAAI/article/view/30057 。一般Hölderクラスより本稿はグローバルLipschitzに限定するため、既存論文全体への優越性は主張しない。
+C3. Malherbe–Vayatis: [pass] ICML Proposition6とarXiv v3 Proposition5、rad/(8sqrt(d))、山構成・乱択方策のクラスを原PDFで確認。https://proceedings.mlr.press/v70/malherbe17a/malherbe17a.pdf ; https://arxiv.org/pdf/1703.02628v3 。bibのHTMLリンクを使うと版番号が合わないためPDFリンク推奨。これは原稿の定理引用の誤りではない。
+C4. Bull2011: [pass] Theorem1のdisjoint-support lower-bound構成とMV原典の帰属を確認。RKHS結果を本稿のLipschitz結果として直接引用しておらず、MVの構成の由来として用いる範囲は適切。https://www.jmlr.org/papers/volume12/bull11a/bull11a.pdf 。
+C5. Bouttier et al.2020: [pass] Algorithm2、Lemmas3.1,3.3,3.4とTheorem3.5のPS包絡線・充填・単純精度解析を確認。今回のR_Tの定数上界と同一主張ではない。https://arxiv.org/html/2002.02390v2 。元のd次元充填をPSで使う着想自体は既存なので、貢献を累積d乗和に置くのが正確。
+C6. Shubert1972: [pass/unresolved] 出版者一次ページで単変数閉区間・既知変化上限の最適化という適用範囲を確認。全文は購読壁のため原1972版の全式は未照合。PS定義そのものはBouttier原論文の算法でも一致を確認。https://epubs.siam.org/doi/10.1137/0709036 。
+C7. Piyavskii1972: [pass/unresolved] 出版者抄録で一/多変数のLipschitz大域的極値算法を確認。本文は取得できず、原1972版の全式は未照合。https://www.sciencedirect.com/science/article/abs/pii/0041555372901152 。この歴史引用だけに厳密PSの現代的定義を依存してはいない。
+C8. Bubeck et al.2011: [pass/unresolved] 原論文のHOO上界とmetric packing下界Theorem13を確認。Gaussian下界へ直接援用しない本稿は適切。表1のd'は定義を明示してほしいm3。https://jmlr.org/papers/volume12/bubeck11a/bubeck11a.pdf 。原典全41頁の証明逐行再検証まではしていない。
+C9. Kleinberg–Slivkins–Upfal2019: [pass/unresolved] arXiv原稿のUniformMesh、Theorem1.3 zoomingとpacking ensemble下界Theorem5.7、covering/zooming/MaxMinCOVの区別を確認。d'同一性はm3。出版最終版とarXivの定理番号差の完全照合は未完了。https://arxiv.org/pdf/1312.1277 。
+C10. Singh2021: [pass] Lemma8, Theorem9の零環境訪問数、reverseKLからFano適用を一次出版PDFで直接確認。本稿A.3の限定された批判を支持。https://proceedings.mlr.press/v130/singh21a/singh21a.pdf 。
+C11. Tsybakov2009: [pass] 原書Theorem2.5式(2.45)、式(2.69)を直接確認。書籍識別 https://doi.org/10.1007/b13794 。ローカルの原書ファイルを利用し、外部全文転載はしない。
+C12. Scarlett–Cevher2019: [pass] Lemma4、式(23)–(25)のforward KLでの相互情報量上界を直接確認。https://arxiv.org/html/1901.00555v2 。
+C13. Lattimore–Szepesvári2020: [pass] Lemma15.1, Exercise15.8一般行動空間、Pinsker式(14.12)、および追加所見M1のMOSS Theorem9.1を著者公開原書で直接確認。https://tor-lattimore.com/downloads/book/book.pdf 。
+C14. Abbasi-Yadkori et al.2011: [pass] Theorem1と直前のconditional R-sub-Gaussian条件を確認。これは本稿のモデルの標準性の根拠として適切であり、本稿の停止訪問信頼半径をその定理から直接引用してはいない。https://proceedings.neurips.cc/paper/2011/file/e1d5be1c7f2f456670de3d53c7b54f4a-Paper.pdf 。
+C15. Iwazaki2025: [pass] Theorem1のnoise-free GP-UCB、SEおよびMatérn ν>dのO(1)を確認。RKHS/frequentist条件をより明示すれば強化されるが、本文の「十分滑らかな」限定は正しい。https://arxiv.org/pdf/2502.19006 。
+C16. Srinivas et al.2010: [pass] Algorithm1のGP-UCB定義を確認。https://www.dna.caltech.edu/Papers/Srinivas-2010-regret-ICML.pdf 。
+C17. Wang et al.2020: [unresolved] TreeUCBのM>=LとBayesianモデルを確認したが、本文が言う未知L推定を直接支持する定理は確認していない。m4。https://arxiv.org/pdf/1901.09277 。
+C18. Kleinberg2004/Auer2007/Kleinberg2008: [pass/unresolved] 一次論文を取得し、continuum/metric banditにおける被覆・partitionによる探索という一般背景との整合を確認した。これらは本稿で具体的定理を援用していない。全内部証明・最新出版版の数式行監査は実施していない。https://www.cs.cornell.edu/~rdk/papers/ContArm.pdf ; https://sites.ualberta.ca/~szepesva/papers/ContinuousBandits.pdf ; https://arxiv.org/pdf/0809.4882 。
+
+未監査・制約
+本稿の全理論本文・付録と、全42個の番号付き式および表示数式を読み、等号・不等号の段階を独立に再導出した。証明の内部にunresolvedとしたステップはない。v_dは未定義なのでV_dを意図すると補って確認したことを明記した。外部論文の証明全行をすべて再証明したわけではなく、上記C台帳に確認範囲を示した。歴史原典2本の全文、Kleinberg2019出版版の番号完全対応、Wangの未知L推定の直接支持は未確定。全頁の画像QAは未実施。説明図が存在しないため、図のアルゴリズム忠実性監査の対象はなかった。実験の査読・要求は実施していない。
+
+記憶利用
+MEMORY.mdのGaussian下界・KL向きの既存メモは原典探索の足掛かりにのみ用い、現原稿と一次文献で再確認した。過去の未完了証明や結論を現在の確定結果として扱っていない。
+
+D. 表示数式ブロック索引
+以下は本文・付録の独立した表示環境を全列挙し、各等号・不等号の監査理由をA台帳へ対応付けた索引である。式を再導出した際の根拠はA台帳に記載し、単に機械的にpassを推定したものではない。行内数式・定義・アルゴリズムの式はA各項の指定範囲で監査した。PDF頁は対応する証明ステップの範囲で示す。
+D001. PDF3–4頁、TeX407–409: [pass] 対応監査A1。
+D002. PDF3–4頁、TeX418–420: [pass] 対応監査A1。
+D003. PDF3–4頁、TeX444–448: [pass] 対応監査A1。
+D004. PDF4頁、TeX457–467: [pass] 対応監査A2。
+D005. PDF4頁、TeX470–476: [pass] 対応監査A2。
+D006. PDF4頁、TeX484–491: [pass] 対応監査A3。
+D007. PDF4頁、TeX498–501: [pass] 対応監査A4。
+D008. PDF5頁、TeX509–515: [pass] 対応監査A5。
+D009. PDF5頁、TeX517–521: [pass] 対応監査A6。
+D010. PDF5頁、TeX524–528: [pass] 対応監査A7。
+D011. PDF5頁、TeX552–557: [pass] 対応監査A8。
+D012. PDF6頁、TeX583–590: [pass] 対応監査A9。
+D013. PDF6頁、TeX593–603: [pass] 対応監査A9。
+D014. PDF6頁、TeX606–615: [pass] 対応監査A9。
+D015. PDF5–7頁、TeX627–634: [pass] 対応監査A10。
+D016. PDF5–7頁、TeX637–641: [pass] 対応監査A10。
+D017. PDF5–7頁、TeX658–663: [pass] 対応監査A10。
+D018. PDF5–7頁、TeX671–673: [pass] 対応監査A10。
+D019. PDF7頁、TeX687–689: [pass] 対応監査A11。
+D020. PDF7頁、TeX703–717: [pass] 対応監査A11。
+D021. PDF7頁、TeX724–728: [pass] 対応監査A11。
+D022. PDF7–8頁、TeX736–743: [pass] 対応監査A12。
+D023. PDF8頁、TeX755–757: [pass] 対応監査A13。
+D024. PDF8頁、TeX759–761: [pass] 対応監査A13。
+D025. PDF8頁、TeX765–769: [pass] 対応監査A13。
+D026. PDF8頁、TeX783–787: [pass] 対応監査A14。
+D027. PDF8頁、TeX789–793: [pass] 対応監査A14。
+D028. PDF8–9頁、TeX815–817: [pass] 対応監査A15。
+D029. PDF8–9頁、TeX823–826: [pass] 対応監査A15。
+D030. PDF8–9頁、TeX828–831: [pass] 対応監査A15。
+D031. PDF13–14頁、TeX939–941: [pass] 対応監査A17。
+D032. PDF13–14頁、TeX946–948: [pass] 対応監査A17。
+D033. PDF13–14頁、TeX956–961: [pass] 対応監査A17。
+D034. PDF13–14頁、TeX969–973: [pass] 対応監査A17。
+D035. PDF13–14頁、TeX977–980: [pass] 対応監査A17。
+D036. PDF13–14頁、TeX989–993: [pass] 対応監査A17。
+D037. PDF13–14頁、TeX1003–1006: [pass] 対応監査A17。
+D038. PDF14頁、TeX1020–1024: [pass] 対応監査A18。
+D039. PDF14頁、TeX1028–1030: [pass] 対応監査A18。
+D040. PDF14–15頁、TeX1047–1050: [pass] 対応監査A19。
+D041. PDF14–15頁、TeX1052–1056: [pass] 対応監査A19。
+D042. PDF14–15頁、TeX1062–1065: [pass] 対応監査A19。
+D043. PDF14–15頁、TeX1070–1075: [pass] 対応監査A19。
+D044. PDF14–15頁、TeX1085–1088: [pass] 対応監査A19。
+D045. PDF14–15頁、TeX1092–1094: [pass] 対応監査A19。
+D046. PDF14–15頁、TeX1096–1101: [pass] 対応監査A19。
+D047. PDF14–15頁、TeX1106–1111: [pass] 対応監査A19。
+D048. PDF15頁、TeX1120–1123: [pass] 対応監査A20。
+D049. PDF15頁、TeX1128–1130: [pass] 対応監査A20。
+D050. PDF15頁、TeX1140–1145: [pass] 対応監査A20。
+D051. PDF15頁、TeX1147–1151: [pass] 対応監査A20。
+D052. PDF15頁、TeX1153–1156: [pass] 対応監査A20。
+D053. PDF16頁、TeX1164–1168: [pass] 対応監査A21。
+D054. PDF16頁、TeX1170–1175: [pass] 対応監査A21。
+D055. PDF16頁、TeX1179–1184: [pass] 対応監査A22。
+D056. PDF16頁、TeX1187–1191: [pass] 対応監査A22。
+D057. PDF16頁、TeX1200–1202: [pass] 対応監査A22。
+D058. PDF16–17頁、TeX1207–1209: [pass] 対応監査A23。
+D059. PDF16–17頁、TeX1214–1217: [pass] 対応監査A23。
+D060. PDF16–17頁、TeX1235–1237: [pass] 対応監査A23。
+D061. PDF16–17頁、TeX1240–1245: [pass] 対応監査A23。
+D062. PDF17頁、TeX1252–1256: [pass] 対応監査A24。
+D063. PDF17頁、TeX1269–1271: [pass] 対応監査A24。
+D064. PDF17頁、TeX1280–1282: [pass] 対応監査A24。
+D065. PDF18頁、TeX1296–1298: [pass] 対応監査A25。
+D066. PDF18頁、TeX1304–1308: [pass] 対応監査A25。
+D067. PDF18頁、TeX1309–1312: [pass] 対応監査A25。
+D068. PDF18–19頁、TeX1321–1323: [pass] 対応監査A26。
+D069. PDF18–19頁、TeX1331–1337: [pass] 対応監査A26。
+D070. PDF18–19頁、TeX1339–1341: [pass] 対応監査A26。
+D071. PDF18–19頁、TeX1350–1352: [pass] 対応監査A26。
+D072. PDF18–19頁、TeX1357–1361: [pass] 対応監査A26。
+D073. PDF18–19頁、TeX1363–1366: [pass] 対応監査A26。
+D074. PDF18–19頁、TeX1369–1375: [pass] 対応監査A26。
+D075. PDF18–19頁、TeX1383–1385: [pass] 対応監査A26。
+D076. PDF18–19頁、TeX1389–1394: [pass] 対応監査A26。
+D077. PDF19–20頁、TeX1400–1404: [pass] 対応監査A27。
+D078. PDF19–20頁、TeX1411–1415: [pass] 対応監査A27。
+D079. PDF19–20頁、TeX1417–1422: [pass] 対応監査A27。
+D080. PDF19–20頁、TeX1436–1438: [pass] 対応監査A27。
+D081. PDF20頁、TeX1449–1451: [pass] 対応監査A28。
+D082. PDF20頁、TeX1458–1465: [pass] 対応監査A28。
+D083. PDF20頁、TeX1467–1470: [pass] 対応監査A28。
+D084. PDF20頁、TeX1475–1478: [pass] 対応監査A28。
+D085. PDF20頁、TeX1480–1483: [pass] 対応監査A28。
+D086. PDF20頁、TeX1485–1490: [pass] 対応監査A28。
+D087. PDF20頁、TeX1492–1495: [pass] 対応監査A28。
+D088. PDF20頁、TeX1497–1501: [pass] 対応監査A28。
+D089. PDF20–21頁、TeX1509–1511: [pass] 対応監査A29。
+D090. PDF20–21頁、TeX1513–1515: [pass] 対応監査A29。
+D091. PDF20–21頁、TeX1519–1522: [pass] 対応監査A29。
+D092. PDF21頁、TeX1532–1536: [pass] 対応監査A30。
+D093. PDF21頁、TeX1546–1548: [pass] 対応監査A30。
+D094. PDF21頁、TeX1553–1555: [pass] 対応監査A30。
+D095. PDF21頁、TeX1557–1562: [pass] 対応監査A30。
+D096. PDF21頁、TeX1564–1569: [pass] 対応監査A30。
+D097. PDF21–22頁、TeX1577–1580: [pass] 対応監査A31。
+D098. PDF21–22頁、TeX1587–1589: [pass] 対応監査A31。
+D099. PDF21–22頁、TeX1592–1599: [pass] 対応監査A31。
+D100. PDF21–22頁、TeX1601–1604: [pass] 対応監査A31。
+D101. PDF22–23頁、TeX1613–1615: [issue (v_d definition; derivation pass under v_d=V_d)] 対応監査A32。
+D102. PDF22–23頁、TeX1617–1621: [issue (v_d definition; derivation pass under v_d=V_d)] 対応監査A32。
+D103. PDF22–23頁、TeX1628–1630: [issue (v_d definition; derivation pass under v_d=V_d)] 対応監査A32。
+D104. PDF22–23頁、TeX1636–1641: [pass] 対応監査A32。
+D105. PDF22–23頁、TeX1643–1646: [pass] 対応監査A32。
+D106. PDF22–23頁、TeX1657–1664: [pass] 対応監査A32。
+D107. PDF23頁、TeX1677–1681: [pass] 対応監査A33。
+D108. PDF23頁、TeX1688–1698: [pass] 対応監査A33。
+D109. PDF23頁、TeX1709–1718: [pass] 対応監査A34。
+D110. PDF23頁、TeX1726–1730: [pass] 対応監査A34。
+D111. PDF24頁、TeX1735–1739: [pass] 対応監査A35。
+D112. PDF24頁、TeX1746–1750: [pass] 対応監査A35。
+D113. PDF24頁、TeX1756–1763: [pass] 対応監査A36。
+D114. PDF24頁、TeX1765–1773: [pass] 対応監査A36。
+D115. PDF24頁、TeX1779–1784: [pass] 対応監査A37。
+D116. PDF24頁、TeX1788–1792: [pass] 対応監査A37。
+D117. PDF24頁、TeX1797–1801: [pass] 対応監査A37。
+D118. PDF24–25頁、TeX1810–1816: [pass] 対応監査A38。
+D119. PDF24–25頁、TeX1827–1837: [pass] 対応監査A38。
+D120. PDF25頁、TeX1854–1856: [pass] 対応監査A39。
+D121. PDF25頁、TeX1858–1862: [pass] 対応監査A39。
+D122. PDF25頁、TeX1866–1871: [pass] 対応監査A39。
+D123. PDF25頁、TeX1875–1877: [pass] 対応監査A39。
+D124. PDF25頁、TeX1879–1882: [pass] 対応監査A39。
+D125. PDF25頁、TeX1884–1887: [pass] 対応監査A39。
+D126. PDF26頁、TeX1912–1917: [pass] 対応監査A40。
+D127. PDF26頁、TeX1923–1930: [pass] 対応監査A40。
+D128. PDF26–27頁、TeX1963–1966: [pass] 対応監査A41。
+D129. PDF26–27頁、TeX1968–1970: [pass] 対応監査A41。
+D130. PDF26–27頁、TeX1977–1981: [pass] 対応監査A41。
+D131. PDF26–27頁、TeX1987–1992: [pass] 対応監査A41。
+D132. PDF27頁、TeX1999–2001: [pass] 対応監査A42。
+D133. PDF27頁、TeX2003–2005: [pass] 対応監査A42。
+D134. PDF27頁、TeX2007–2012: [pass] 対応監査A42。
+D135. PDF27頁、TeX2015–2019: [pass] 対応監査A43。
+D136. PDF27頁、TeX2021–2026: [pass] 対応監査A43。
+D137. PDF27頁、TeX2029–2033: [pass] 対応監査A43。

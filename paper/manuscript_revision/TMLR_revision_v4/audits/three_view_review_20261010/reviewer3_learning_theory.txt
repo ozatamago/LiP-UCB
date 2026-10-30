@@ -1,0 +1,358 @@
+Reviewer 3: Learning theory / sequential decision making
+独立査読、2026-10-10。対象は日本語参考稿 v4 PDF 全27頁。TeX は式・行の監査補助。
+
+版と監査方法
+開始時 PDF SHA256: 79bc420bcfff2760d4d2ebef63945a3e31c58597ded3bf97cdff76b4671ac064
+開始時 TeX SHA256: 9c1c37730461f766193caf236cbfbf6d92740bf86c8a5bce3e6a95a0ec964dca
+終了時の対象版は下記ハッシュ。査読中に版変更あり。親が PDF 全文差分を確認し、p3 の貢献箇条書きにおける幾何項・統計項の文章一箇所の言い換えのみ、数式とその他の本文は不変と報告した。最新版の該当 TeX 文章を再読した。旧版の全文抽出は /private/tmp/ozaki-v4-review-learning-pdf.txt。旧 PDF/TeX 自体のコピーは保存していない。
+本文・付録の全証明を読んだ。42個の番号付き式と、番号なし display 数式・inline の証明ステップを監査した。主証明に直接依存する原典は確認した。背景引用の一部の全文と、広い文献全体に対する優先性は未確認であり末尾に列挙する。機械証明、全数値範囲での総当たり検証ではない。
+PDF p13/p22/p27 をレンダリングして数式を視認し、主要数式について PDF 抽出と TeX の対応も確認した。著者や日本語参考稿の言語・匿名性を評価の減点理由にしない。
+本レビューは依頼に従い理論・方策・引用・貢献範囲のみを扱う。
+
+Summary / 総評
+PS の累積リグレットを直接の幾何から評価し、ノイズなしでは d=1 の 2L と d>=2 の 3sqrt(d)L T^((d-1)/d) を示す。ノイズありでは、固定した有限セル族における観測を共有する LiP-UCB の観測後誤差を幾何項と統計項に分離し、高確率上界、有限格子最大化への保証、固定 Gaussian ノイズでの非漸近的下界を得る。補題17の適応的集中、命題4/13の乱択方策に対する量化順序、Singh の逆向き KL に対する反例を重点監査した。主結果を覆す確認済みの数式誤りは見つけていない。
+一方、既存の方策を非適応的とする記述、既知の単純リグレット下界から既に得られる累積下界の位置づけ、同一点の再観測をしないという文章、ノイズあり minimax における対数因子の説明には訂正が必要である。これらは主定理そのものを否定する指摘ではない。
+
+Strengths / 長所
+1. 集中不等式は、観測回数を固定サンプル数と誤認していない。セル指示変数の予測可能性、n回目の訪問時刻、停止した指数過程、セルと訪問回数の可算和を用いるため、適応的な行動選択に対応している。固定セルであるという重要な仮定も明示される。
+2. 幾何評価は評価後誤差を通じて証明され、ノイズなしとノイズありの境界を明確にする。重なるセルに対する割当と実際の観測回数の関係も正しく処理する。
+3. 隠れピーク下界では内部 random seed と環境を区別し、固定 seed に対する零観測経路を経て同一の関数について E_A R_T を評価する。Gaussian 下界でも E_0 の訪問回数を使う KL(P_0||P_j) と対称な TV/Pinsker を一貫して使う。
+4. sigma=0、T=1、d=1、粗い充填スケール、値域飽和、保持深さの端点を扱う。未知 L/sigma への一般化や計算効率を主定理で保証しているようには読ませていない。
+5. Singh の補題8における逆向き KL の問題は原典と実際に一致し、付録の有限全支持分布の反例は正しい。Tsybakov の結論に対して意図的に限定した批判は妥当である。
+
+Major concerns / 採録前に必要な修正
+R1 [P2; 確認済みの誤り] Gökcesu & Gökcesu 2022 の『非適応的』という分類。
+場所: PDF p12 付録A.1、TeX 913-915（特に914）。関連する序論 p2、TeX363。
+原典 https://arxiv.org/pdf/2206.02383 の Section III の Step 3-4 は、観測値 f_a に依存する score s_a=f_a-L||v_a|| を計算し、その score が最小の候補を選択して領域を分割する。したがって次の評価点は観測履歴に依存する。候補生成の規則が固定であることは、方策が非適応的であることを意味しない。原典 Thm1/2 の上界・下界の形式、平均リグレットから累積への換算自体には本稿の誤りを認めない。
+必要な訂正: 『固定した候補生成／選択規則をもつ特定の適応的方策』などとし、その下界が任意の適応的乱択方策全体への下界とは異なることを説明する。『非適応的』を根拠に本稿の優位性を述べない。
+
+R2 [P2; 広い読みでは既存結果と不整合] 適応的乱択方策に対するノイズなし累積下界の未解決性。
+場所: PDF p2 序論、TeX363。対照: PDF p16 式(18)-(20)、TeX1161-1203。
+Malherbe–Vayatis ICML2017 Proposition 6 は、適応的乱択方策も含む inf_A sup_f E[best observed simple regret] の下界である。原典 https://proceedings.mlr.press/v70/malherbe17a/malherbe17a.pdf Proposition 6、完全版 https://arxiv.org/pdf/1703.02628v3 Proposition 5。番号の違いは本稿の引用通りであり誤りではない。
+本稿の式(18) R_T >= T min_t Delta_t は各関数・各走行について成立し、同じ inf/sup/期待値の順序を保って式(19)に移れる。よって既存結果から同じ T^((d-1)/d) の累積下界が直接従う。実際、本稿付録B.3自身がこれを正しく示している。
+必要な訂正: 序論の文が Gökcesu 2022 単独での未提示を意味するならその範囲を明記する。分野全体として適応的乱択累積下界が存在しなかったと読める主張は狭め、本稿の下界の価値を sqrt(d) の依存、d/L/T に一様な定数、値域[0,1]での飽和まで含む非漸近性に置く。PS 自身の上界と一次元改善は独立した明瞭な貢献である。
+
+R3 [P2; 一次文献からの直接的な推論に基づく範囲修正] minimax の対数因子を未決着の二択として残す説明。
+場所: PDF p9 節6、TeX851-866、特に852/863-866。関連 p2 表1、p12付録A。
+Singh2021 Lemma8 の逆向き KL と Tsybakov2009 Thm2.5 式(2.45) の順向き KL の違い、および付録の反例は正しい。しかし、固定 iid Gaussian ノイズについて『対数因子を含む下界が確立されれば最適／含まないなら別解析』という二択で止めるのは、既存の有限腕 minimax 上界を見落とす。
+Bandit Algorithms https://tor-lattimore.com/downloads/book/book.pdf Thm9.1（書籍p124、PDF p133）は 1-sub-Gaussian K腕で MOSS の期待リグレット <=39sqrt(KT)+sum_i Delta_i を示す。sigma に尺度変換して有限格子に適用すると、固定 d,L,sigma>0 のもとで
+  E R_T <= C_d LhT + 39 sigma sqrt(KT) + sum_i Delta_i,
+  K=O_d(h^(-d)), h~(sigma^2/(L^2 T))^(1/(d+2)),
+となる。sum_i Delta_i<=K min{1,Lsqrt(d)} は固定パラメータで主要項より小さい次数であり、十分大きい T では O_d((L^d sigma^2)^(1/(d+2)) T^((d+1)/(d+2))) の対数なし minimax 上界を与える。これは原典の定理を格子へ適用した査読者の推論であり、原典がこの連続腕式を直接述べると主張していない。
+この比較は、固定 Gaussian にも、Singh が考える iid sub-Gaussian 分布の上限を取る設定にも適用できる。MOSS の定理をそのまま本稿の履歴依存の条件付きノイズ全体へ広げたとは主張しない。Singh の設定の量化（inf方策、sup関数と iidノイズ分布）を明記する必要がある。
+必要な訂正: 固定 iid Gaussian および上記 iid クラスの期待 minimax では対数なし上界と本稿の対数なし下界を比較し、残る問題を LiP-UCB 自身の対数因子の除去、または一般の条件付きノイズ・高確率保証の範囲に限定する。本稿の LiP-UCB 上界の log 因子が誤りだとは指摘していない。Singh の結論は一般には誤りと主張しないという慎重さはよいが、同じ iid クラスに対する相反する上界との関係は説明するべきである。
+
+R4 [P2; 方策保証の文章上の過剰主張] 同一点の再観測をしないという説明。
+場所: PDF p1 abstract、TeX205、および PDF p2 序論、TeX372。方策 Algorithm1 p6、TeX570-575。結論 p9、TeX844 の『要求せず』は正確。
+Algorithm1 は任意の argmax を許し、同一点を除外しない。有限格子版も再訪を許す。大きい sigma のもとでは [0,1] に clipping した ub が複数点で1となるため、以前の点を再選択することが許される。例えば d=1,L=1,T=2,f(x)=x、noise=0 a.s.（sigma=10 の条件付きsub-Gaussian条件を満たす）、初期点x_1=0では信頼幅が十分大きく ub_1≡1、x_2=0 も合法である。sigma は真の標準偏差ではなく上限代理という本稿の仮定を使用した例である。
+必要な訂正: 『固定回数の同一点反復を要求せず、近傍の観測を共有する』などに統一する。distinct-query の定理はない。主リグレット上界は再訪を含めて有効であり、この問題で崩れない。
+
+Minor concerns / 局所的な修正
+m1 [P3; 確認済み] PDF p22 補題23、TeX1613-1630: v_d が未定義。命題4のTeX508では同じ単位球体積を V_d と定義している。統一するか v_d=pi^(d/2)/Gamma(d/2+1) を定義する。意図された球体積で解釈すれば証明と式(37)の定数は正しい。
+m2 [P3; 確認済みの局所仮定漏れ] PDF p19 補題18、TeX1399-1422: 補題の仮定は Lipschitz と一般アルゴリズム定義だけだが、一般定義TeX548-550は Z_m⊂X と明記せず、証明は f(z) を評価する。主定理の仮定7（TeX657）には Z_m⊂X があり主定理は無傷。中心がX内であることを一般定義へ追加するか、|f(x)-f(x_s)|<=L(||x-z||+r_m) による直接平均を使えば、X外の中心でも証明できる。
+m3 [P3; 引用範囲] PDF p4 仮定2直後、TeX428: Abbasi-Yadkori2011 は条件付き sub-Gaussian の直接の出典。Singh2021 Section2.2 は iid ノイズ分布を考える。Singh を条件付き martingale ノイズ一般の出典として並列に読む余地をなくし、iid 特殊例の文献と明記する。
+m4 [P3; 引用範囲] PDF p2、TeX374 の未知L推定への Wang2020 引用。https://arxiv.org/pdf/1901.09277 Section2 の Algorithm1 は M>=L をパラメータとして要求し、L推定の保証を述べていない。『未知L推定は別課題』自体は妥当だが、引用がその課題を解決した論文と読まれるなら不適切。実際に未知Lを扱う一次文献へ変更するか引用を外す。
+m5 [P3; 明確化] 表1 p2 の d' は Bubeck の near-optimality/packing dimension、Kleinberg の cover/zoom/max-min-cover dimension をまとめる。付録Aは指数比較として概ね正しいが、どの上界／下界のパラメータかを定理番号と対応させると読者が異なる概念の同一視を避けられる。Bubeck Thm12 は D'>D を用い、Thm13 はDを用いる。Gaussianへの直接適用ではないことは本稿が自前下界で正しく回避する。
+m6 [P3; 明確化] Iwazaki2025 Thm1 は既知の RKHS ノルム上限 B と kernel 正則性による frequentist 保証であり、GP事前から生成された全標本経路の保証ではない。TeX359 の『Gaussian過程バンディット』に一言その関数クラスを付すと、Lipschitz クラスとの比較条件が明瞭になる。
+
+Questions / 著者への確認事項
+Q1. 『適応的な乱択方策の累積下界は与えられていない』は Gökcesu2022 のみに限る記述ですか。付録B.3との整合をどのように取りますか。
+Q2. 固定 iid Gaussian／iid sub-Gaussian minimax と、LiP-UCB自身・一般条件付きノイズの対数因子を区別する改稿に同意しますか。
+Q3. 中心族はアルゴリズム定義全体を通じてX内を意図していますか。補題18にその仮定を反映できますか。
+Q4. 再訪を禁止する意図がありますか。現状の証明は再訪を許す方策を保証しており、文章を『反復を要求しない』へ修正するのが自然です。
+
+Recommendation / 推奨
+TMLR 4択: Leaning accept。
+TMLR の二基準では、主要な理論主張の正確性・支持に対して肯定的であり、学習理論／連続腕バンディット／Lipschitz大域最適化の読者に関心がある。新規性の強さだけを拒否理由にしない。現状では R1-R4 の文献分類・貢献範囲・保証範囲の修正を求める。これらと v_d の定義を修正した版は採録を推奨する（軽微修正相当）。主要定理の新証明を必要とする確認済みの欠陥は見つけていない。もし同じモデルで対数付き minimax 下界／distinct-query 保証を維持するなら、その主張を正当化する新しい理論が必要となり、現状の採録推奨を撤回する。
+信頼度: 主証明・主要確率論に高、優先性の網羅的評価に中。独立査読で他reviewerの結論を参照していない。
+
+監査台帳A: 命題・補題・inline証明手順
+status=pass は記載前提で数式推論を確認、issue は特定箇所の訂正、unresolved は未確認を意味する。pass は形式検証済みという意味ではない。
+A01 PDF p3-4 / TeX394-450 / 仮定1/2: pass。値域[0,1]、既知L>0、sigma>=0、内部seedを含むfiltration、x_t予測可能、条件付きmgf。sigma=0でeta=0 a.s.はJensen＋正負mgfで妥当。
+A02 PDF p4,15 / TeX457-503; 証明1117-1157 / 定理3: pass。有限錐minimumは連続、compact argmaxが存在。可測tie選択という通常の方策前提。任意初期点、T=1、任意tieに適用。d=1とd>=2の定数および飽和R<=Tを区別。
+A03 PDF p5,16-17 / TeX506-534; 証明1205-1265; 初回下界1267-1273 / 命題4: pass。全seed固定の零履歴経路、中心の一様分布、ピークsupport体積のunion bound、同一fについて期待値を平均→supへ、min{1,Lrho}、rho=(2TV_d)^(-1/d)。境界supportの切断は体積を増やさず、Γ不等式からsqrt(d)が正しい。d=1とLの比較範囲も整合。
+A04 PDF p5-7 / TeX548-674 / アルゴリズム1、仮定5/7、定義6: pass（中心X内の局所漏れはm2）。有限固定セル、重複セル、N=0の除外、lb0=0/ub0=1、負の幅を失敗事象で排除しない定義は妥当。確率δ/(S_M t²)の配分。深さM>=1、eps_M in (eps*/4,eps*/2]、integer log端点、sigma=0でeps*=L T^(-1/d)。
+A05 PDF p7,23-24 / TeX685-747; 証明1703-1804 / 定理10: pass。定数はd,c,C_Zのみ。粗いケースR<=T、細かいケースLambda>1、保持最大スケール選択、biasとvarianceの指数代数、残るsigma sqrt(Lambda T)を吸収するケース分け。sigma=0を統計尺度の除算から分離。
+A06 PDF p8,25-26 / TeX750-776; 補題26と証明1848-1903; 系11証明1906-1944 / 系11/補題26: pass。ubのL-Lipschitzからgrid error<=Lrho、q=(Delta-zeta)+でpair充填、近似誤差Tzeta、rho<=eps_M/(4L)で吸収。有限格子の実装可能性は示すが多項式計算量の主張はない。
+A07 PDF p8,24-25 / TeX779-807; 証明1807-1845 / 系12: pass。固定positive sigma、幾何/統計の比T^(-2/[d(d+2)])、δ=T^-2で失敗期待Tδ、S_M polynomialからLambda<=7logT sufficiently large。定数はd,c,C_Z、開始Tの閾値はL,sigmaにも依存。
+A08 PDF p8-9,26-27 / TeX809-838; 証明1953-2038; 量化補足2039-2041 / 命題13: pass。L∞ pyramidはEuclidean L-Lipschitz、支持disjoint、k>=2、κ<=min{1,L/(2k)}、visited support以外regretκ。seedを含むchain rule、E0 visitcountに対するKL0j、Pinskerの向き、sumν<=T、Jensen、κ lowerbound 1/4、最終1/16。T>=sigma²max{L^-2,L^d}の等価性。sigma>0に限定。
+A09 PDF p12 / TeX900-928 / 表1前提説明: issue R1、R3、m5。Gökcesu2024 Thm6多次元Hölderをα/dへ変換する率と、Thm7 repeated Gaussian noisy rateの代数はpass。Gökcesu2022の累積換算pass。
+A10 PDF p12-13 / TeX929-995 / Singh/Tsybakov/Fano: pass。M=16^16、β=1/16の全支持分布、reverseKL<=log16=logM/16、識別誤り<β、distinct distributionsを区別するpseudometric。literal min over Q,R includes diagonalが0になる原文上の注意も適切。mixture identityのM項とTsybakov M+1項のindex違いを本稿が適応して使うのは正しい。
+A11 PDF p13 / TeX1000-1014 / 補題14: pass。argmax optimismから各gap<=Lsqrt(d)、値域から<=1。T=1含む。
+A12 PDF p14 / TeX1017-1039 / 補題15: pass。時刻i<jでDelta_i<=Ldist、Delta_j<=2Ldist、pair sum<=3Ldist。再訪で正gapは不可能。
+A13 PDF p14-15 / TeX1043-1114 / 補題16: pass。rho_i=a_i/(KLsqrt(d))、EuclideanからL∞距離への不等号方向、open cube disjoint、boundary cube intersection volume>=rho_i^d、Hölder sum<=K Lsqrt(d) N^((d-1)/d)。rho<=1条件はa_i capで保証。
+A14 PDF p15 / TeX1117-1157 / 定理3の証明: pass。d>=2に補題16、d=1ではx*を観測なしで挿入しsorted隣接edgeの総距離<=1、両端も含むsum2L。gap0の重複を除去可。
+A15 PDF p16 / TeX1161-1203 / 既存simple→cumulative、文献lower比較: pass。R>=T minDeltaはpathwise、same fのままinf_A sup_f Eを保存、既存γ_d=1/(16sqrt(d))依存を明記。R2文章との不整合。
+A16 PDF p17-18 / TeX1276-1313 / roadmap、記号: pass。固定finite indexset、posterror、Lambda、S_M全体sum、eps単位。観測後countを用いることがvariance和で有効。
+A17 PDF p18-19 / TeX1317-1395 / 補題17: pass。I_t∈F_(t-1)、W,N指数supermartingale、τ_nは停止時刻かつ{τ_n=t}∈F_(t-1)、τ_n∧Tでoptional stopping、λ=a/(nσ²)は固定nの決定値。±tail、δvis_n=6δ/(π²n²S_M)、Σn^-2、W_t=W_τn、n<=tでδt<=δvis_n。unvisitedは含めず、sigma0ケース独立。countable unionのみ。
+A18 PDF p19 / TeX1397-1441 / 補題18: issue m2（main assumption7下ではpass）。平均の中心bias<=Lr、cone propagation、lb<=f<=ub、recursive min/max monotonicとL-Lip、finite min/max preservesL-Lip。失敗事象ではlb>ubも定義可能。
+A19 PDF p20 / TeX1445-1504 / 補題19: pass。omega_i=ub_i(x_i)-f(x_i)>=0 onE、futureoptimism+argmax+monotonic+Lip→Delta_i<=omega_i+Ldist。good Delta>2omegaでpair5Ldist、bad<=2omega、任意d packedconstant。
+A20 PDF p20-21 / TeX1506-1527 / 補題20: pass。virtual x*、隣接pair inequality27、隣接omega multiplicity2で4Σomega、1/2により2L+2Σomega。重複zero length許容。
+A21 PDF p21 / TeX1532-1571 / 補題21: pass。x_tがcell内ならdiam<=2r、samplemean bias<=2Lr、cleannoiseγとupperγで4Lr+2γ。
+A22 PDF p21-22 / TeX1573-1607 / 補題22: pass。onecell assignment perround、actualN>=assignmentN despite overlap、Σk^-1/2<=2sqrt(a)、CauchyΣsqrt(a)<=sqrt(|Z|T)。onEを必要としないcounting。
+A23 PDF p22-23 / TeX1611-1670 / 補題23/Remark24: issue undefined v_d m1、intended V_dでpass。r/2 ballsはopenでdisjoint、enlargedcube side1+r、r<=sqrt(d)でconstantbound、r>sqrt(d)ならpacking<=1、finite maximal separatedcoverの存在、c=C_Z=1可能。
+A24 PDF p23 / TeX1673-1700 / 命題25: pass。single retainedscale、cellbound+radius和+geometric reduction、1+ coarseLのterm retained。
+A25 PDF p23-24 / TeX1703-1804 / 主定理詳細: pass。sqrt(1+a)<=1+sqrt(a)、rough case1 eithergeo>=1 orstat>=1、fine case31、epsstarΛとeps_M関係、largestmとfactor2、σsqrtΛT term dominationまたはR<=Lsqrt(d)T、C37 max独立LσTδ。
+A26 PDF p25 / TeX1823-1845 / expected split: pass。boundedpseudoR、E[R1E]+Tδ、logSM boundthreshold、correct ratepowers。
+A27 PDF p25-26 / TeX1848-1944 / approx/grid詳細: pass。corrected q Lip、qgap atvirtualx*=0、samepairreduction、zeta additive perround、h-grid coveringradius=sqrt(d)h/2（端点とregularspacingの指定の下、TeX1936-1938）。番号なしメッシュ条件はLh sqrt(d)<=eps_M/2、番号付き式(11)は一般の一様最大化誤差条件。
+A28 PDF p26-27 / TeX1953-2041 / Gaussian detailed constants: pass。κ/(2σ)sqrt(T/J)<=1/4 fromk>=vartheta、1/J<=1/2、bracket>=1/4、k<=2max{1,vartheta}、minのabsorption、allseed/randompolicyincluded。
+
+監査台帳B: 番号付き式
+各行のTeX範囲はlabel行だけでなく該当数式環境の開始から終了までを示す。式内容を併記して、説明と原稿の対応を照合した。
+式(1) PDF p4, TeX457-467, pass: 既観測値からのLipschitz錐の最小値。optimism、連続性、有限観測。
+  原式: \begin{equation} \label{eq:ps_proxy_noiseless} \hat f_t(x) \coloneqq \min_{1\leq i\leq t} \left\{ f_i+L\|x-x_i\| \right\}, \qquad x\in\mathcal X \end{equation}
+式(2) PDF p4, TeX470-476, pass: 次の行動は包絡線のargmax。compactで存在し、可測tie方策を前提とする。
+  原式: \begin{equation} \label{eq:ps_proxy_argmax_noiseless} x_{t+1} \in \operatorname*{arg\,max}_{x\in\mathcal X} \hat f_t(x). \end{equation}
+式(3) PDF p4, TeX484-491, pass: ノイズなしPSの累積上界。d=1は2L、d>=2は3sqrt(d)L T^((d-1)/d)。初回を含む。
+  原式: \begin{equation} R_T\le \begin{cases} 2L, & d=1,\\ 3\sqrt d\,L T^{(d-1)/d}, & d\ge2. \end{cases} \label{eq:ps-final} \end{equation}
+式(4) PDF p4, TeX498-501, pass: 二点のgap和<=3L距離。時刻順証明を対称な和へ適用。
+  原式: \begin{equation} \Delta_i+\Delta_j\le3L\norm{x_j-x_i}\qquad(i\ne j) \label{eq:ps-pair} \end{equation}
+式(5) PDF p5, TeX509-515, pass: ノイズなしminimaxの両側非漸近界。体積定数の下界、u_dの上界、値域のT飽和。
+  原式: \begin{equation} \frac12\min\bigl\{T,\,(2V_d)^{-1/d}LT^{(d-1)/d}\bigr\} \le V_T(L)\le\min\{T,\,u_dLT^{(d-1)/d}\}, \qquad u_d=\begin{cases}2,&d=1,\\3\sqrt d,&d\ge2\end{cases} \label{eq:direct-lower} \end{equation}
+式(6) PDF p5, TeX517-521, pass: 次元一様のminimax両側界。下側係数1/(4sqrt(2pi e))、上側3、min{T,sqrt(d)L T^((d-1)/d)}。d,L,Tに一様なTheta。
+  原式: \begin{equation} \frac{1}{4\sqrt{2\pi e}}\min\{T,\sqrt d\,LT^{(d-1)/d}\} \le V_T(L)\le3\min\{T,\sqrt d\,LT^{(d-1)/d}\} \label{eq:literature-lower} \end{equation}
+式(7) PDF p5, TeX524-528, pass: d=1かつ0<L<=TでL/8<=V_T(L)<=2L、Theta(L)。
+  原式: \begin{equation} \frac{L}{8}\le V_T(L)\le2L, \qquad V_T(L)=\Theta(L). \label{eq:minimax-order} \end{equation}
+式(8) PDF p5, TeX552-557, pass: 総セル数S_Mとδ_(t,m,z)=6δ/(π²t²S_M)。t²の確率配分。
+  原式: \begin{equation} \label{eq:confidence-allocation} S_M\coloneqq\sum_{m=0}^{M}|\mathcal Z_m|, \qquad \delta_{t,m,z}\coloneqq\frac{6\delta}{\pi^2t^2S_M} \end{equation}
+式(9) PDF p7, TeX736-743, pass: LiP-UCB高確率上界。幾何項LT^((d-1)/d)と統計項(L^dσ²Λ)^(1/(d+2))T^((d+1)/(d+2))の和。
+  原式: \begin{equation} \boxed{ R_T\le C_{d,c,C_{\mathcal Z}}\left[ L T^{(d-1)/d} +(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)} \right].} \label{eq:lip-main} \end{equation}
+式(10) PDF p8, TeX759-761, pass: 有限格子の被覆半径条件rho(G)<=eps_M/(4L)。Lrhoによる一様oracle誤差をeps_M/4以内に抑える。
+  原式: \begin{equation} \rho(\mathcal G)\le\frac{\eps_M}{4L}\label{eq:grid_compatibility} \end{equation}
+式(11) PDF p8, TeX765-769, pass: 一般の一様近似最大化条件sup_x ub_(t-1)(x)-ub_(t-1)(x_t)<=ζ、ζ<=eps_M/4。メッシュ条件自体の式ではない。
+  原式: \begin{equation} \sup_{x\in\X}\ub_{t-1}(x)-\ub_{t-1}(x_t)\le\zeta, \qquad \zeta\le\eps_M/4 \label{eq:approx-rule} \end{equation}
+式(12) PDF p8, TeX783-787, pass: 固定positive noiseと固定δで十分大きいTにおける統計項による高確率界。
+  原式: \begin{equation} R_T=O_{d,c,C_{\mathcal Z}}\!\left( (L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right). \label{eq:positive-noise} \end{equation}
+式(13) PDF p8, TeX789-793, pass: δ=T^-2の実行に対する期待リグレット、log T版。定数とT閾値の依存を区別。
+  原式: \begin{equation} \E[R_T]=O_{d,c,C_{\mathcal Z}}\!\left( (L^d\sigma^2\log T)^{1/(d+2)}T^{(d+1)/(d+2)}\right). \label{eq:expected-bound} \end{equation}
+式(14) PDF p8, TeX823-826, pass: 固定Gaussianの期待minimax下界、1/16 min{T,LT,L^(d/(d+2))σ^(2/(d+2))T^((d+1)/(d+2))}。
+  原式: \begin{equation} V_T^{\mathrm G}(L,\sigma)\ge\frac1{16}\min\Bigl\{T,\;LT,\;L^{d/(d+2)}\sigma^{2/(d+2)}T^{(d+1)/(d+2)}\Bigr\} \label{eq:gaussian-lower} \end{equation}
+式(15) PDF p9, TeX828-831, pass: T>=σ²max{L^-2,L^d}ではminの統計項が最小となる。
+  原式: \begin{equation} V_T^{\mathrm G}(L,\sigma)\ge\frac1{16}L^{d/(d+2)}\sigma^{2/(d+2)}T^{(d+1)/(d+2)}. \label{eq:gaussian-lower-large-T} \end{equation}
+式(16) PDF p13, TeX1003-1006, pass: gapのL-Lipschitz性と0<=gap<=min{1,L距離}<=min{1,Lsqrt(d)}。
+  原式: \begin{align} |\Delta(x)-\Delta(y)|&=|f(y)-f(x)|\le L\|x-y\|,\notag\\ 0\le\Delta(x)&\le\min\{1,L\|x-x^\star\|\}\le\min\{1,L\sqrt d\}.\label{eq:gap-cap} \end{align}
+式(17) PDF p14, TeX1052-1056, pass: pair分離からa_i^dの体積和、およびHölderでa_iの和。n=0とd=1を別処理。
+  原式: \begin{align} \sum_{i=1}^{n}a_i^d&\le(KL\sqrt d)^d,\label{eq:packing-moment}\\ \sum_{i=1}^{n}a_i&\le KL\sqrt d\,n^{(d-1)/d}. \notag \end{align}
+式(18) PDF p16, TeX1164-1168, pass: 同じ関数と実行に対するpathwise R_T>=T s_T^best。
+  原式: \begin{equation} R_T=\sum_{t=1}^{T}\Delta_t\ge T\min_{t\le T}\Delta_t =T s_T^{\mathrm{best}}. \label{eq:lower-transfer} \end{equation}
+式(19) PDF p16, TeX1170-1175, pass: 同一function/policyクラスでinf_A sup_f Eの順序を保つsimple→cumulative変換。
+  原式: \begin{align} \inf_{\mathcal A}\sup_f\E[R_T(\mathcal A,f)] &\ge\inf_{\mathcal A}\sup_f T\E[s_T^{\mathrm{best}}(\mathcal A,f)]\notag\\ &=T\inf_{\mathcal A}\sup_f\E[s_T^{\mathrm{best}}(\mathcal A,f)]. \label{eq:minimax-transfer} \end{align}
+式(20) PDF p16, TeX1179-1184, pass: 原典Malherbe–Vayatisの実数値Lip(k)クラスのsimple下界rad(X) k T^-1/d/(8sqrt(d))。値域制約の確認は後段。
+  原式: \begin{equation} \inf_{\mathcal A}\sup_{f\in\operatorname{Lip}(k)} \E[s_T^{\mathrm{best}}] \ge\frac{\operatorname{rad}(\X)}{8\sqrt d}\,kT^{-1/d}. \label{eq:mv-bound} \end{equation}
+式(21) PDF p18, TeX1304-1308, pass: ceil(log_2(2/a_T))の整数端点とa_T/4<eps_M<=a_T/2。
+  原式: \begin{align} \log_2(2/a_T)\le M&<\log_2(2/a_T)+1,\notag\\ \frac{a_T}{4}<\eps_M&\le\frac{a_T}{2}. \label{eq:depth-interval} \end{align}
+式(22) PDF p18, TeX1309-1312, pass: posterror幾何係数b_d=2 (d=1)、5sqrt(d) (d>=2)。
+  原式: \begin{equation} b_d=\begin{cases}2,&d=1,\\5\sqrt d,&d\ge2\end{cases} \label{eq:base-constant} \end{equation}
+式(23) PDF p19, TeX1369-1375, pass: 固定nの訪問停止時刻、指数supermartingaleから両側noise和tail、σ>0。
+  原式: \begin{equation} \Prob\left(\tau_n\le T, \frac{|W_{\tau_n}|}{n}> \sigma\sqrt{\frac{2\log(2/\delta^{\mathrm{vis}}_{n,m,z})}{n}}\right) \le\delta^{\mathrm{vis}}_{n,m,z}. \label{eq:visit-tail} \end{equation}
+式(24) PDF p19, TeX1400-1404, issue: 全t,xのcone/再帰包絡線の真値包含と[0,1] clipping（局所仮定m2）。
+  原式: \begin{equation} \gl_t(x)\le f(x)\le\gu_t(x),\qquad 0\le\lb_t(x)\le f(x)\le\ub_t(x)\le1. \label{eq:validity} \end{equation}
+式(25) PDF p20, TeX1467-1470, pass: i<jに対しDelta_i<=omega_i+L距離。未来optimism、argmax、時刻単調性。
+  原式: \begin{equation} \Delta_i\le\omega_i+L\norm{x_j-x_i}. \label{eq:post-past-gap} \end{equation}
+式(26) PDF p20, TeX1480-1483, pass: bad集合のgap和<=2Σomega。
+  原式: \begin{equation} \sum_{t\in\mathcal B}\Delta_t\le2\sum_{t\in\mathcal B}\omega_t. \label{eq:bad-gap} \end{equation}
+式(27) PDF p21, TeX1519-1522, pass: 1D二点のgap和<=2omega_i+3L距離。
+  原式: \begin{equation} \Delta_i+\Delta_j\le2\omega_i+3L|x_i-x_j|. \label{eq:post-pair-one} \end{equation}
+式(28) PDF p22, TeX1636-1641, issue: 単位立方体の充填による|Z_m|上界とK_cov[1+(L/eps_m)^d]。v_dの定義漏れm1が係数へ伝播する。
+  原式: \begin{align} |\mathcal Z_m|&\le C_{\mathcal Z}\left[1+C_d^{\mathrm{pack}} \left(\frac{8L}{c\eps_m}\right)^d\right]\notag\\ &\le K_{\mathrm{cov}}\left[1+\left(\frac{L}{\eps_m}\right)^d\right], \label{eq:cell-bound} \end{align}
+式(29) PDF p23, TeX1657-1664, pass: 全保持セル数S_Mの和とa_T依存の上界。
+  原式: \begin{align} |\mathcal Z_m| &\le C_{\mathcal Z}\left[1+C_d^{\mathrm{pack}}\left(\frac{32L}{ca_T}\right)^d\right],\notag\\ S_M &\le C_{\mathcal Z}(M+1)\left[1+C_d^{\mathrm{pack}} \left(\frac{32L}{ca_T}\right)^d\right]. \label{eq:total-cells} \end{align}
+式(30) PDF p23, TeX1709-1718, pass: 任意保持scale上界へセル数を代入し平方根を分離。
+  原式: \begin{align} R_T &\le b_dLT^{(d-1)/d}+\eps_mT +8\sigma\sqrt{2\Lambda_TK_{\mathrm{cov}}T [1+(L/\eps_m)^d]}\notag\\ &\le b_dLT^{(d-1)/d}+\eps_mT +8\sqrt{2K_{\mathrm{cov}}}\left[ \sigma\sqrt{\Lambda_TT}+\sqrt{L^d\sigma^2\Lambda_TT\eps_m^{-d}}\right] \label{eq:single-scale-expanded} \end{align}
+式(31) PDF p23, TeX1726-1730, pass: 自明R<=Tで扱わないfine caseの二条件。
+  原式: \begin{equation} LT^{-1/d}<1,\qquad \left(\frac{L^d\sigma^2\Lambda_T}{T}\right)^{1/(d+2)}<1 \label{eq:fine-case} \end{equation}
+式(32) PDF p24, TeX1735-1739, pass: 保持scale eps_mが幾何/統計の二閾値以上である条件。
+  原式: \begin{equation} \eps_m\ge LT^{-1/d},\qquad \eps_m\ge\left(\frac{L^d\sigma^2\Lambda_T}{T}\right)^{1/(d+2)} \label{eq:scale-conditions} \end{equation}
+式(33) PDF p24, TeX1746-1750, pass: 最大の条件適合mではeps_m<2 max{二閾値}。整数境界のstrict符号。
+  原式: \begin{equation} \eps_m<2\max\left\{LT^{-1/d}, \left(\frac{L^d\sigma^2\Lambda_T}{T}\right)^{1/(d+2)}\right\}. \label{eq:scale-selection} \end{equation}
+式(34) PDF p24, TeX1756-1763, pass: eps_m Tのbiasを幾何項＋統計項で上から評価。
+  原式: \begin{align} \eps_mT &<2\max\left\{LT^{(d-1)/d}, (L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right\}\notag\\ &\le2\left[LT^{(d-1)/d} +(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right]. \label{eq:bias-balanced} \end{align}
+式(35) PDF p24, TeX1765-1773, pass: variance項を統計項へ評価する指数代数。σ=0は除算しない。
+  原式: \begin{align} \sqrt{L^d\sigma^2\Lambda_TT\eps_m^{-d}} &\le(L^d\sigma^2\Lambda_T)^{1/2}T^{1/2} \left(\frac{L^d\sigma^2\Lambda_T}{T}\right)^{-d/(2(d+2))}\notag\\ &=(L^d\sigma^2\Lambda_T)^{\frac12-\frac{d}{2(d+2)}} T^{\frac12+\frac{d}{2(d+2)}}\notag\\ &=(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}. \label{eq:variance-balanced} \end{align}
+式(36) PDF p24, TeX1779-1784, pass: σsqrt(ΛT)<=LTの仮定からd+2乗の不等式、統計項への代数恒等式。
+  原式: \begin{equation} \left(\sigma\sqrt{\Lambda_TT}\right)^{d+2} \le(LT)^d\sigma^2\Lambda_TT =\left[(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right]^{d+2} \label{eq:stat-identity} \end{equation}
+式(37) PDF p24, TeX1797-1801, issue: 全場合を満たす定数C=max{1,sqrt(d),b_d+2,2+16sqrt(2K_cov)}。m1の定義修正後d,c,C_Zのみ。
+  原式: \begin{equation} C_{d,c,C_{\mathcal Z}} =\max\left\{1,\sqrt d,\,b_d+2,\,2+16\sqrt{2K_{\mathrm{cov}}}\right\} \label{eq:explicit-main-constant} \end{equation}
+式(38) PDF p25, TeX1827-1837, pass: 期待値を良/悪事象に分け、失敗寄与<=T^-1。
+  原式: \begin{align} \E[R_T] &=\E[R_T\ind_{\mathcal E_T}]+\E[R_T\ind_{\mathcal E_T^c}]\notag\\ &\le C_{d,c,C_{\mathcal Z}}\left[LT^{(d-1)/d} +(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right] +T^{-2}\,T\min\{1,L\sqrt d\}\notag\\ &\le C_{d,c,C_{\mathcal Z}}\left[LT^{(d-1)/d} +(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right] +T^{-1}. \label{eq:expected-split} \end{align}
+式(39) PDF p25, TeX1858-1862, pass: 任意保持scaleの近似最大化リグレット上界、追加項Tζ。
+  原式: \begin{equation} R_T\le b_dLT^{(d-1)/d}+\eps_mT +8\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}+T\zeta. \label{eq:approx-scale} \end{equation}
+式(40) PDF p25, TeX1884-1887, pass: 補正gap q_i<=omega_i+L距離。qの定義とL-Lipは直前の番号なし式。
+  原式: \begin{equation} q_i\le\omega_i+L\norm{x_j-x_i}. \label{eq:approx-corrected} \end{equation}
+式(41) PDF p26, TeX1977-1981, pass: pyramidのsupport外損失によるR_T>=κ(T-ν_j)、同時にΣν_j<=T。
+  原式: \begin{equation} R_T(\mathcal A,f_j)\ge\kappa(T-\nu_j),\qquad \sum_{j=1}^J\nu_j\le T. \label{eq:gaussian-visit} \end{equation}
+式(42) PDF p27, TeX2007-2012, pass: 固定方策の最悪関数期待値>=候補平均>=Tκ(1-1/J-κ/(2σ)sqrt(T/J))。
+  原式: \begin{equation} \sup_{f\in\F}\E_f[R_T(\mathcal A,f)] \ge\frac1J\sum_{j=1}^J\E_j[R_T(\mathcal A,f_j)] \ge T\kappa\left(1-\frac1J-\frac{\kappa}{2\sigma}\sqrt{\frac TJ}\right). \label{eq:gaussian-average} \end{equation}
+監査台帳C: 全display数式
+TeX equation/alignおよび独立した\[...\]の各環境を列挙する。tableの行間指定\\[...]は数式として数えない。番号なし式のPDF頁は対応する証明の頁範囲。各等号・不等号はA台帳の具体的証明手順で確認。
+D001 PDF p3-4, TeX407-409, pass, A01; \[ |f(x)-f(y)| \le L\|x-y\|, \qquad \forall x,y\in\mathcal X. \]
+D002 PDF p3-4, TeX418-420, pass, A01; \[ R_T\coloneqq\sum_{t=1}^T\{f(x^\star)-f(x_t)\} \]
+D003 PDF p3-4, TeX444-448, pass, A01; \begin{equation*} V_T(L)=\inf_{\mathcal A}\sup_{f\in\F} \E_{\mathcal A}[R_T(\mathcal A,f)],\qquad \F=\{f:\X\to[0,1]: f\text{ は }L\text{-Lipschitz}\} \end{equation*}
+D004 PDF p4, TeX457-467, pass, A02; \begin{equation} \label{eq:ps_proxy_noiseless} \hat f_t(x) \coloneqq \min_{1\leq i\leq t} \left\{ f_i+L\|x-x_i\| \right\}, \qquad x\in\mathcal X \end{equation}
+D005 PDF p4, TeX470-476, pass, A02; \begin{equation} \label{eq:ps_proxy_argmax_noiseless} x_{t+1} \in \operatorname*{arg\,max}_{x\in\mathcal X} \hat f_t(x). \end{equation}
+D006 PDF p4, TeX484-491, pass, A02; \begin{equation} R_T\le \begin{cases} 2L, & d=1,\\ 3\sqrt d\,L T^{(d-1)/d}, & d\ge2. \end{cases} \label{eq:ps-final} \end{equation}
+D007 PDF p4, TeX498-501, pass, A02; \begin{equation} \Delta_i+\Delta_j\le3L\norm{x_j-x_i}\qquad(i\ne j) \label{eq:ps-pair} \end{equation}
+D008 PDF p5, TeX509-515, pass, A03; \begin{equation} \frac12\min\bigl\{T,\,(2V_d)^{-1/d}LT^{(d-1)/d}\bigr\} \le V_T(L)\le\min\{T,\,u_dLT^{(d-1)/d}\}, \qquad u_d=\begin{cases}2,&d=1,\\3\sqrt d,&d\ge2\end{cases} \label{eq:direct-lower} \end{equation}
+D009 PDF p5, TeX517-521, pass, A03; \begin{equation} \frac{1}{4\sqrt{2\pi e}}\min\{T,\sqrt d\,LT^{(d-1)/d}\} \le V_T(L)\le3\min\{T,\sqrt d\,LT^{(d-1)/d}\} \label{eq:literature-lower} \end{equation}
+D010 PDF p5, TeX524-528, pass, A03; \begin{equation} \frac{L}{8}\le V_T(L)\le2L, \qquad V_T(L)=\Theta(L). \label{eq:minimax-order} \end{equation}
+D011 PDF p5, TeX552-557, pass, A04; \begin{equation} \label{eq:confidence-allocation} S_M\coloneqq\sum_{m=0}^{M}|\mathcal Z_m|, \qquad \delta_{t,m,z}\coloneqq\frac{6\delta}{\pi^2t^2S_M} \end{equation}
+D012 PDF p5-7, TeX583-590, pass, A04; \begin{align*} L_{t,z,m}(x) &\gets \hat\mu_t(z,m)-\gamma_t(z,m)-Lr_m-L\|x-z\|,\\ U_{t,z,m}(x) &\gets \hat\mu_t(z,m)+\gamma_t(z,m)+Lr_m+L\|x-z\| \end{align*}
+D013 PDF p5-7, TeX593-603, pass, A04; \[ \begin{aligned} \underline g_t(x) &\gets \max_{(z,m)\in\mathcal A_t} L_{t,z,m}(x), \quad \overline g_t(x) &\gets \min_{(z,m)\in\mathcal A_t} U_{t,z,m}(x) \end{aligned} \]
+D014 PDF p5-7, TeX606-615, pass, A04; \[ \begin{aligned} \underline f_t(x) &\gets \max\{0,\underline f_{t-1}(x),\underline g_t(x)\}, \quad \overline f_t(x) &\gets \min\{1,\overline f_{t-1}(x),\overline g_t(x)\} \end{aligned} \]
+D015 PDF p5-7, TeX627-634, pass, A04; \[ \eps_T^\star \coloneqq \max\left\{ L T^{-1/d}, \left(\frac{L^d\sigma^2}{T}\right)^{1/(d+2)} \right\}. \]
+D016 PDF p5-7, TeX637-641, pass, A04; \[ \varepsilon_m\coloneqq2^{-m}, \qquad r_m\coloneqq\frac{\varepsilon_m}{8L} \]
+D017 PDF p5-7, TeX658-663, pass, A04; \begin{equation*} \mathcal X\subseteq\bigcup_{z\in\mathcal Z_m}C_m(z), \qquad |\mathcal Z_m| \le C_{\mathcal Z}\,\mathrm{Pack}(\mathcal X,c r_m) \end{equation*}
+D018 PDF p5-7, TeX671-673, pass, A04; \[ S_M\le C_{\mathcal Z}(M+1)\left[1+C_d^{\mathrm{pack}}\left(\frac{32L}{c\,a_T}\right)^d\right] \]
+D019 PDF p7, TeX687-689, pass, A05; \[ w_t(x)\coloneqq\frac{\overline f_t(x)-\underline f_t(x)}{2} \]
+D020 PDF p7, TeX703-717, pass, A05; \[ \begin{aligned} \mathcal E_T &\coloneqq \left\{ \left|\hat\mu_s(z,m)-\bar f_s(z,m)\right| \le\gamma_s(z,m) \ \text{すべての }s\in[T]\text{ および }(z,m)\in\mathcal A_s\text{ に対して} \right\},\\ \text{ここで}\quad \bar f_s(z,m) &\coloneqq N_s(z,m)^{-1}\sum_{i\le s:\,x_i\in C_m(z)}f(x_i). \end{aligned} \]
+D021 PDF p7, TeX724-728, pass, A05; \begin{equation*} \Lambda_T=\log\frac{\pi^2T^2S_M}{3\delta}, \qquad \overline\gamma_T(n)=\sigma\sqrt{\frac{2\Lambda_T}{n}} \quad(n\ge1). \end{equation*}
+D022 PDF p7, TeX736-743, pass, A05; \begin{equation} \boxed{ R_T\le C_{d,c,C_{\mathcal Z}}\left[ L T^{(d-1)/d} +(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)} \right].} \label{eq:lip-main} \end{equation}
+D023 PDF p8, TeX755-757, pass, A06; \begin{equation*} \rho(\mathcal G)=\sup_{x\in\X}\min_{g\in\mathcal G}\norm{x-g} \end{equation*}
+D024 PDF p8, TeX759-761, pass, A06; \begin{equation} \rho(\mathcal G)\le\frac{\eps_M}{4L}\label{eq:grid_compatibility} \end{equation}
+D025 PDF p8, TeX765-769, pass, A06; \begin{equation} \sup_{x\in\X}\ub_{t-1}(x)-\ub_{t-1}(x_t)\le\zeta, \qquad \zeta\le\eps_M/4 \label{eq:approx-rule} \end{equation}
+D026 PDF p8, TeX783-787, pass, A07; \begin{equation} R_T=O_{d,c,C_{\mathcal Z}}\!\left( (L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right). \label{eq:positive-noise} \end{equation}
+D027 PDF p8, TeX789-793, pass, A07; \begin{equation} \E[R_T]=O_{d,c,C_{\mathcal Z}}\!\left( (L^d\sigma^2\log T)^{1/(d+2)}T^{(d+1)/(d+2)}\right). \label{eq:expected-bound} \end{equation}
+D028 PDF p8-9, TeX815-817, pass, A08; \begin{equation*} V_T^{\mathrm G}(L,\sigma)=\inf_{\mathcal A}\sup_{f\in\F}\E_f[R_T(\mathcal A,f)] \end{equation*}
+D029 PDF p8, TeX823-826, pass, A08; \begin{equation} V_T^{\mathrm G}(L,\sigma)\ge\frac1{16}\min\Bigl\{T,\;LT,\;L^{d/(d+2)}\sigma^{2/(d+2)}T^{(d+1)/(d+2)}\Bigr\} \label{eq:gaussian-lower} \end{equation}
+D030 PDF p9, TeX828-831, pass, A08; \begin{equation} V_T^{\mathrm G}(L,\sigma)\ge\frac1{16}L^{d/(d+2)}\sigma^{2/(d+2)}T^{(d+1)/(d+2)}. \label{eq:gaussian-lower-large-T} \end{equation}
+D031 PDF p12-13, TeX939-941, pass, A10; \begin{equation*} \frac1{|\Theta|}\sum_{P\in\Theta}\kl(P_0\|P)\le\frac{\log|\Theta|}{16} \end{equation*}
+D032 PDF p12-13, TeX946-948, pass, A10; \begin{equation*} \frac1M\sum_{j=1}^M\kl(P_j\|P_0)\le\alpha\log M,\qquad 0<\alpha<\frac18 \end{equation*}
+D033 PDF p12-13, TeX956-961, pass, A10; \begin{equation*} \frac1M\sum_{j=1}^M\kl(P_j\|P_0) =\frac1M\sum_{j=1}^M\kl(P_j\|\bar P)+\kl(\bar P\|P_0) =I(\theta;H)+\kl(\bar P\|P_0) \ge I(\theta;H) \end{equation*}
+D034 PDF p12-13, TeX969-973, pass, A10; \begin{equation*} P_0(y)=(1-\beta)\ind\{y=0\}+\frac{\beta}{M}\ind\{y\ne0\}, \qquad P_j(y)=\beta P_0(y)+(1-\beta)\ind\{y=j\}\quad(j\in[M]) \end{equation*}
+D035 PDF p12-13, TeX977-980, pass, A10; \begin{equation*} P_0(\widehat P\ne P_0)=\beta=\frac1{16},\qquad P_j(\widehat P\ne P_j)=\beta\Bigl(1-\frac{\beta}{M}\Bigr)<\frac1{16} \end{equation*}
+D036 PDF p12-13, TeX989-993, pass, A10; \begin{equation*} \kl(P_0\|P_j)=\frac1{2\sigma^2}\E_0\Bigl[\sum_{t=1}^Tf_j(x_t)^2\Bigr], \qquad \kl(P_j\|P_0)=\frac1{2\sigma^2}\E_j\Bigl[\sum_{t=1}^Tf_j(x_t)^2\Bigr] \end{equation*}
+D037 PDF p13, TeX1003-1006, pass, A11; \begin{align} |\Delta(x)-\Delta(y)|&=|f(y)-f(x)|\le L\|x-y\|,\notag\\ 0\le\Delta(x)&\le\min\{1,L\|x-x^\star\|\}\le\min\{1,L\sqrt d\}.\label{eq:gap-cap} \end{align}
+D038 PDF p14, TeX1020-1024, pass, A12; \begin{equation*} \Delta_i\le L\norm{x_j-x_i},\qquad \Delta_j\le2L\norm{x_j-x_i},\qquad \Delta_i+\Delta_j\le3L\norm{x_j-x_i}. \end{equation*}
+D039 PDF p14, TeX1028-1030, pass, A12; \begin{equation*} f^\star\le\hat f_{j-1}(x^\star)\le\hat f_{j-1}(x_j)\le f(x_i)+L\norm{x_j-x_i} \end{equation*}
+D040 PDF p14-15, TeX1047-1050, pass, A13; \begin{equation*} a_i\le L\sqrt d,\qquad a_i+a_j\le KL\norm{x_i-x_j}\quad(i\ne j) \end{equation*}
+D041 PDF p14, TeX1052-1056, pass, A13; \begin{align} \sum_{i=1}^{n}a_i^d&\le(KL\sqrt d)^d,\label{eq:packing-moment}\\ \sum_{i=1}^{n}a_i&\le KL\sqrt d\,n^{(d-1)/d}. \notag \end{align}
+D042 PDF p14-15, TeX1062-1065, pass, A13; \begin{equation*} \rho_i=\frac{a_i}{KL\sqrt d},\qquad Q_i=\prod_{k=1}^{d}(x_{i,k}-\rho_i,x_{i,k}+\rho_i) \end{equation*}
+D043 PDF p14-15, TeX1070-1075, pass, A13; \begin{align*} \rho_i+\rho_j &=\frac{a_i+a_j}{KL\sqrt d}\\ &\le\frac{\norm{x_i-x_j}}{\sqrt d}\\ &\le\|x_i-x_j\|_\infty. \end{align*}
+D044 PDF p14-15, TeX1085-1088, pass, A13; \begin{equation*} \operatorname{length}((x-\rho,x+\rho)\cap[0,1]) =\min\{x,\rho\}+\min\{1-x,\rho\}\ge\rho. \end{equation*}
+D045 PDF p14-15, TeX1092-1094, pass, A13; \begin{equation*} \Vol(Q_i\cap\X)\ge\rho_i^d. \end{equation*}
+D046 PDF p14-15, TeX1096-1101, pass, A13; \begin{align*} \sum_{i:a_i>0}\left(\frac{a_i}{KL\sqrt d}\right)^d &=\sum_{i:a_i>0}\rho_i^d\\ &\le\sum_{i:a_i>0}\Vol(Q_i\cap\X)\\ &\le\Vol(\X)=1. \end{align*}
+D047 PDF p14-15, TeX1106-1111, pass, A13; \begin{align*} \sum_{i=1}^{n}a_i &\le\left(\sum_{i=1}^{n}a_i^d\right)^{1/d} \left(\sum_{i=1}^{n}1^{d/(d-1)}\right)^{(d-1)/d}\\ &\le KL\sqrt d\,n^{(d-1)/d}. \end{align*}
+D048 PDF p15, TeX1120-1123, pass, A14; \begin{equation*} \sum_{t=1}^{T}\Delta_t^d\le(3L\sqrt d)^d, \qquad R_T\le3L\sqrt d\,T^{(d-1)/d}. \end{equation*}
+D049 PDF p15, TeX1128-1130, pass, A14; \begin{equation*} z_1\le\cdots\le z_{T+1},\qquad a_k=\Delta(z_k) \end{equation*}
+D050 PDF p15, TeX1140-1145, pass, A14; \begin{align*} 2R_T-a_1-a_{T+1} &=\sum_{k=1}^{T}(a_k+a_{k+1})\\ &\le3L\sum_{k=1}^{T}(z_{k+1}-z_k)\\ &=3L(z_{T+1}-z_1). \end{align*}
+D051 PDF p15, TeX1147-1151, pass, A14; \begin{align*} a_1+a_{T+1} &\le L(x^\star-z_1)+L(z_{T+1}-x^\star)\\ &=L(z_{T+1}-z_1). \end{align*}
+D052 PDF p15, TeX1153-1156, pass, A14; \begin{equation*} 2R_T\le4L(z_{T+1}-z_1)\le4L, \qquad R_T\le2L. \end{equation*}
+D053 PDF p16, TeX1164-1168, pass, A15; \begin{equation} R_T=\sum_{t=1}^{T}\Delta_t\ge T\min_{t\le T}\Delta_t =T s_T^{\mathrm{best}}. \label{eq:lower-transfer} \end{equation}
+D054 PDF p16, TeX1170-1175, pass, A15; \begin{align} \inf_{\mathcal A}\sup_f\E[R_T(\mathcal A,f)] &\ge\inf_{\mathcal A}\sup_f T\E[s_T^{\mathrm{best}}(\mathcal A,f)]\notag\\ &=T\inf_{\mathcal A}\sup_f\E[s_T^{\mathrm{best}}(\mathcal A,f)]. \label{eq:minimax-transfer} \end{align}
+D055 PDF p16, TeX1179-1184, pass, A15; \begin{equation} \inf_{\mathcal A}\sup_{f\in\operatorname{Lip}(k)} \E[s_T^{\mathrm{best}}] \ge\frac{\operatorname{rad}(\X)}{8\sqrt d}\,kT^{-1/d}. \label{eq:mv-bound} \end{equation}
+D056 PDF p16, TeX1187-1191, pass, A15; \begin{equation*} g(x)=\left(\frac{kD}{2}-k\norm{x-c}\right)_+, \qquad D=\frac{2\operatorname{rad}(\X)}{\sqrt d\,\lceil(2T)^{1/d}\rceil} \end{equation*}
+D057 PDF p16, TeX1200-1202, pass, A15; \begin{equation*} V_T(L)\ge\frac{\min\{L,1\}}{16\sqrt d}\,T^{(d-1)/d}. \end{equation*}
+D058 PDF p16-17, TeX1207-1209, pass, A03; \begin{equation*} f_z(x)=\pos{a-L\norm{x-z}} \end{equation*}
+D059 PDF p16-17, TeX1214-1217, pass, A03; \begin{equation*} |f_z(x)-f_z(y)|\le L\big|\norm{x-z}-\norm{y-z}\big| \le L\norm{x-y}. \end{equation*}
+D060 PDF p16-17, TeX1235-1237, pass, A03; \begin{equation*} \Vol(E(u)\cap\X)\le\sum_{t=1}^{T}\Vol(B(x_t^0(u),\rho))=TV_d\rho^d=\frac12 \end{equation*}
+D061 PDF p16-17, TeX1240-1245, pass, A03; \begin{equation*} \sup_{f\in\F}\E_{\mathcal A}[R_T] \ge\E_z\E_{\mathcal A}[R_T(\mathcal A,f_z)] \ge\frac T2\min\{1,L\rho\} =\frac12\min\bigl\{T,(2V_d)^{-1/d}LT^{(d-1)/d}\bigr\}. \end{equation*}
+D062 PDF p16-17, TeX1252-1256, pass, A03; \begin{equation*} (2V_d)^{-1/d}=2^{-1/d}\,\frac{\Gamma(d/2+1)^{1/d}}{\sqrt\pi} \ge\frac12\sqrt{\frac{d}{2\pi e}} =\frac{\sqrt d}{2\sqrt{2\pi e}}. \end{equation*}
+D063 PDF p16-17, TeX1269-1271, pass, A03; \begin{equation*} \frac12\bigl(\E R_1(\mathcal A,f_0)+\E R_1(\mathcal A,f_1)\bigr)=a/2. \end{equation*}
+D064 PDF p17-18, TeX1280-1282, pass, A16; \begin{equation*} R_T\le b_dLT^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t \end{equation*}
+D065 PDF p17-18, TeX1296-1298, pass, A16; \begin{equation*} \omega_t=\ub_t(x_t)-f(x_t)\qquad(1\le t\le T) \end{equation*}
+D066 PDF p18, TeX1304-1308, pass, A16; \begin{align} \log_2(2/a_T)\le M&<\log_2(2/a_T)+1,\notag\\ \frac{a_T}{4}<\eps_M&\le\frac{a_T}{2}. \label{eq:depth-interval} \end{align}
+D067 PDF p18, TeX1309-1312, pass, A16; \begin{equation} b_d=\begin{cases}2,&d=1,\\5\sqrt d,&d\ge2\end{cases} \label{eq:base-constant} \end{equation}
+D068 PDF p18-19, TeX1321-1323, pass, A17; \begin{equation*} \Prob(\mathcal E_T)\ge1-\delta. \end{equation*}
+D069 PDF p18-19, TeX1331-1337, pass, A17; \begin{align*} &\E\left[ e^{\lambda I_t\eta_t-\lambda^2\sigma^2 I_t/2} \mid\mathcal F_{t-1}\right]\\ &\quad=(1-I_t)+I_te^{-\lambda^2\sigma^2/2} \E[e^{\lambda\eta_t}\mid\mathcal F_{t-1}]\le1. \end{align*}
+D070 PDF p18-19, TeX1339-1341, pass, A17; \begin{equation*} M_t(\lambda)=e^{\lambda W_t-\lambda^2\sigma^2N_t/2},\qquad M_0=1 \end{equation*}
+D071 PDF p18-19, TeX1350-1352, pass, A17; \begin{equation*} \E[M_{\tau_n\wedge T}(\lambda)]\le1. \end{equation*}
+D072 PDF p18-19, TeX1357-1361, pass, A17; \begin{align*} \Prob(\tau_n\le T,W_{\tau_n}\ge a) &\le e^{-\lambda a+\lambda^2\sigma^2n/2}\\ &=e^{-a^2/(2n\sigma^2)}. \end{align*}
+D073 PDF p18-19, TeX1363-1366, pass, A17; \begin{equation*} \Prob(\tau_n\le T,|W_{\tau_n}|>a) \le2e^{-a^2/(2n\sigma^2)}. \end{equation*}
+D074 PDF p19, TeX1369-1375, pass, A17; \begin{equation} \Prob\left(\tau_n\le T, \frac{|W_{\tau_n}|}{n}> \sigma\sqrt{\frac{2\log(2/\delta^{\mathrm{vis}}_{n,m,z})}{n}}\right) \le\delta^{\mathrm{vis}}_{n,m,z}. \label{eq:visit-tail} \end{equation}
+D075 PDF p18-19, TeX1383-1385, pass, A17; \begin{equation*} \hat\mu_t(z,m)-\bar f_t(z,m)=W_{\tau_n}/n. \end{equation*}
+D076 PDF p18-19, TeX1389-1394, pass, A17; \begin{align*} \Prob(\mathcal E_T^c) &\le\sum_{m=0}^{M}\sum_{z\in \mathcal Z_m}\sum_{n=1}^{T} \frac{6\delta}{\pi^2n^2S_M}\\ &\le S_M\frac{6\delta}{\pi^2S_M}\frac{\pi^2}{6}=\delta. \end{align*}
+D077 PDF p19, TeX1400-1404, issue, A18; \begin{equation} \gl_t(x)\le f(x)\le\gu_t(x),\qquad 0\le\lb_t(x)\le f(x)\le\ub_t(x)\le1. \label{eq:validity} \end{equation}
+D078 PDF p19, TeX1411-1415, issue, A18; \begin{equation*} |\bar f_t(z,m)-f(z)| \le\frac{1}{N_t(z,m)}\sum_{s\le t:x_s\in C_m(z)}L\norm{x_s-z} \le Lr_m. \end{equation*}
+D079 PDF p19, TeX1417-1422, issue, A18; \begin{align*} |f(x)-\hat\mu_t(z,m)| &\le |f(x)-f(z)|+|f(z)-\bar f_t(z,m)| +|\bar f_t(z,m)-\hat\mu_t(z,m)|\\ &\le L\norm{x-z}+Lr_m+\gamma_t(z,m). \end{align*}
+D080 PDF p19, TeX1436-1438, pass, A18; \begin{equation*} h(x)-h(y)\le h_{i_y}(x)-h_{i_y}(y)\le L\norm{x-y}. \end{equation*}
+D081 PDF p20, TeX1449-1451, pass, A19; \begin{equation*} R_T\le5L\sqrt d\,T^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t. \end{equation*}
+D082 PDF p20, TeX1458-1465, pass, A19; \begin{align*} f^\star &\le\ub_{j-1}(x^\star)\\ &\le\ub_{j-1}(x_j)\\ &\le\ub_i(x_j)\\ &\le\ub_i(x_i)+L\norm{x_j-x_i}\\ &=f(x_i)+\omega_i+L\norm{x_j-x_i}. \end{align*}
+D083 PDF p20, TeX1467-1470, pass, A19; \begin{equation} \Delta_i\le\omega_i+L\norm{x_j-x_i}. \label{eq:post-past-gap} \end{equation}
+D084 PDF p20, TeX1475-1478, pass, A19; \begin{equation*} \mathcal G=\{t\le T:\Delta_t>2\omega_t\},\qquad \mathcal B=[T]\setminus\mathcal G \end{equation*}
+D085 PDF p20, TeX1480-1483, pass, A19; \begin{equation} \sum_{t\in\mathcal B}\Delta_t\le2\sum_{t\in\mathcal B}\omega_t. \label{eq:bad-gap} \end{equation}
+D086 PDF p20, TeX1485-1490, pass, A19; \begin{align*} \Delta_i&\le\omega_i+L\norm{x_j-x_i} <\Delta_i/2+L\norm{x_j-x_i},\\ \Delta_i&\le2L\norm{x_j-x_i},\\ \Delta_j&\le\Delta_i+L\norm{x_j-x_i}\le3L\norm{x_j-x_i}. \end{align*}
+D087 PDF p20, TeX1492-1495, pass, A19; \begin{equation*} \Delta_i+\Delta_j\le5L\norm{x_i-x_j} \qquad(i,j\in\mathcal G,\ i\ne j). \end{equation*}
+D088 PDF p20, TeX1497-1501, pass, A19; \begin{equation*} \sum_{t\in\mathcal G}\Delta_t \le5L\sqrt d\,|\mathcal G|^{(d-1)/d} \le5L\sqrt d\,T^{(d-1)/d}. \end{equation*}
+D089 PDF p20-21, TeX1509-1511, pass, A20; \begin{equation*} R_T\le2L+2\sum_{t=1}^{T}\omega_t. \end{equation*}
+D090 PDF p20-21, TeX1513-1515, pass, A20; \begin{equation*} R_T\le b_d L T^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t. \end{equation*}
+D091 PDF p21, TeX1519-1522, pass, A20; \begin{equation} \Delta_i+\Delta_j\le2\omega_i+3L|x_i-x_j|. \label{eq:post-pair-one} \end{equation}
+D092 PDF p21, TeX1532-1536, pass, A21; \begin{align*} \log(2/\delta_{t,m,z}) &=\log\frac{\pi^2t^2S_M}{3\delta}\le\Lambda_T,\\ \gamma_t(z,m)&\le\overline\gamma_T(N_t(z,m)). \end{align*}
+D093 PDF p21, TeX1546-1548, pass, A21; \begin{equation*} 0\le\omega_t\le4Lr_m+2\gamma_t(z_t,m). \end{equation*}
+D094 PDF p21, TeX1553-1555, pass, A21; \begin{equation*} \norm{x_s-x_t}\le\norm{x_s-z_t}+\norm{x_t-z_t}\le2r_m. \end{equation*}
+D095 PDF p21, TeX1557-1562, pass, A21; \begin{align*} \bar f_t(z_t,m)-f(x_t) &=\frac{1}{N_t(z_t,m)}\sum_{s\le t:x_s\in C_m(z_t)}(f(x_s)-f(x_t))\\ &\le\frac{1}{N_t(z_t,m)}\sum_{s\le t:x_s\in C_m(z_t)}2Lr_m =2Lr_m. \end{align*}
+D096 PDF p21, TeX1564-1569, pass, A21; \begin{align*} \ub_t(x_t) &\le\hat\mu_t(z_t,m)+\gamma_t(z_t,m)+Lr_m+L\norm{x_t-z_t}\\ &\le\bar f_t(z_t,m)+2\gamma_t(z_t,m)+2Lr_m\\ &\le f(x_t)+4Lr_m+2\gamma_t(z_t,m). \end{align*}
+D097 PDF p21-22, TeX1577-1580, pass, A22; \begin{equation*} \sum_{t=1}^{T}\gamma_t(z_t,m) \le2\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}. \end{equation*}
+D098 PDF p21-22, TeX1587-1589, pass, A22; \begin{equation*} N_{t_{z,k}}(z,m)\ge k. \end{equation*}
+D099 PDF p21-22, TeX1592-1599, pass, A22; \begin{align*} \sum_{t=1}^{T}\gamma_t(z_t,m) &\le\sigma\sqrt{2\Lambda_T} \sum_{z\in \mathcal Z_m}\sum_{k=1}^{a_z}k^{-1/2}\\ &\le2\sigma\sqrt{2\Lambda_T}\sum_{z\in \mathcal Z_m}\sqrt{a_z}\\ &\le2\sigma\sqrt{2\Lambda_T}\sqrt{|\mathcal Z_m|\sum_z a_z}\\ &=2\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}. \end{align*}
+D100 PDF p21-22, TeX1601-1604, pass, A22; \begin{equation*} \sum_{k=1}^{a}k^{-1/2} \le1+\int_1^{a}u^{-1/2}du=2\sqrt a-1\le2\sqrt a \end{equation*}
+D101 PDF p22-23, TeX1613-1615, issue, A23; \begin{equation*} C_d^{\mathrm{pack}}=\frac{2^d(1+\sqrt d)^d}{v_d} \end{equation*}
+D102 PDF p22-23, TeX1617-1621, pass, A23; \begin{equation*} \Pack([0,1]^d,r)\le C_d^{\mathrm{pack}}r^{-d} \quad(0<r\le\sqrt d),\qquad \Pack([0,1]^d,r)=1\quad(r>\sqrt d). \end{equation*}
+D103 PDF p22-23, TeX1628-1630, issue, A23; \begin{equation*} |S|v_d(r/2)^d\le(1+r)^d. \end{equation*}
+D104 PDF p22, TeX1636-1641, pass, A23; \begin{align} |\mathcal Z_m|&\le C_{\mathcal Z}\left[1+C_d^{\mathrm{pack}} \left(\frac{8L}{c\eps_m}\right)^d\right]\notag\\ &\le K_{\mathrm{cov}}\left[1+\left(\frac{L}{\eps_m}\right)^d\right], \label{eq:cell-bound} \end{align}
+D105 PDF p22-23, TeX1643-1646, pass, A23; \begin{equation*} K_{\mathrm{cov}}= \max\left\{1,C_{\mathcal Z}\max\left\{1,C_d^{\mathrm{pack}}(8/c)^d\right\}\right\}. \end{equation*}
+D106 PDF p23, TeX1657-1664, pass, A23; \begin{align} |\mathcal Z_m| &\le C_{\mathcal Z}\left[1+C_d^{\mathrm{pack}}\left(\frac{32L}{ca_T}\right)^d\right],\notag\\ S_M &\le C_{\mathcal Z}(M+1)\left[1+C_d^{\mathrm{pack}} \left(\frac{32L}{ca_T}\right)^d\right]. \label{eq:total-cells} \end{align}
+D107 PDF p23, TeX1677-1681, pass, A24; \begin{equation*} \boxed{ R_T\le b_d LT^{(d-1)/d}+\eps_mT +8\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}.} \end{equation*}
+D108 PDF p23, TeX1688-1698, pass, A24; \begin{align*} R_T &\le b_d LT^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t\\ &\le b_d LT^{(d-1)/d}+2\sum_{t=1}^{T} [4Lr_m+2\gamma_t(z_t,m)]\\ &=b_d LT^{(d-1)/d}+8Lr_mT+4\sum_{t=1}^{T}\gamma_t(z_t,m)\\ &\le b_d LT^{(d-1)/d}+8Lr_mT +8\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}\\ &=b_d LT^{(d-1)/d}+\eps_mT +8\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}. \end{align*}
+D109 PDF p23, TeX1709-1718, pass, A25; \begin{align} R_T &\le b_dLT^{(d-1)/d}+\eps_mT +8\sigma\sqrt{2\Lambda_TK_{\mathrm{cov}}T [1+(L/\eps_m)^d]}\notag\\ &\le b_dLT^{(d-1)/d}+\eps_mT +8\sqrt{2K_{\mathrm{cov}}}\left[ \sigma\sqrt{\Lambda_TT}+\sqrt{L^d\sigma^2\Lambda_TT\eps_m^{-d}}\right] \label{eq:single-scale-expanded} \end{align}
+D110 PDF p23, TeX1726-1730, pass, A25; \begin{equation} LT^{-1/d}<1,\qquad \left(\frac{L^d\sigma^2\Lambda_T}{T}\right)^{1/(d+2)}<1 \label{eq:fine-case} \end{equation}
+D111 PDF p24, TeX1735-1739, pass, A25; \begin{equation} \eps_m\ge LT^{-1/d},\qquad \eps_m\ge\left(\frac{L^d\sigma^2\Lambda_T}{T}\right)^{1/(d+2)} \label{eq:scale-conditions} \end{equation}
+D112 PDF p24, TeX1746-1750, pass, A25; \begin{equation} \eps_m<2\max\left\{LT^{-1/d}, \left(\frac{L^d\sigma^2\Lambda_T}{T}\right)^{1/(d+2)}\right\}. \label{eq:scale-selection} \end{equation}
+D113 PDF p24, TeX1756-1763, pass, A25; \begin{align} \eps_mT &<2\max\left\{LT^{(d-1)/d}, (L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right\}\notag\\ &\le2\left[LT^{(d-1)/d} +(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right]. \label{eq:bias-balanced} \end{align}
+D114 PDF p24, TeX1765-1773, pass, A25; \begin{align} \sqrt{L^d\sigma^2\Lambda_TT\eps_m^{-d}} &\le(L^d\sigma^2\Lambda_T)^{1/2}T^{1/2} \left(\frac{L^d\sigma^2\Lambda_T}{T}\right)^{-d/(2(d+2))}\notag\\ &=(L^d\sigma^2\Lambda_T)^{\frac12-\frac{d}{2(d+2)}} T^{\frac12+\frac{d}{2(d+2)}}\notag\\ &=(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}. \label{eq:variance-balanced} \end{align}
+D115 PDF p24, TeX1779-1784, pass, A25; \begin{equation} \left(\sigma\sqrt{\Lambda_TT}\right)^{d+2} \le(LT)^d\sigma^2\Lambda_TT =\left[(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right]^{d+2} \label{eq:stat-identity} \end{equation}
+D116 PDF p23-24, TeX1788-1792, pass, A25; \begin{equation*} R_T\le(b_d+2)LT^{(d-1)/d} +\left(2+16\sqrt{2K_{\mathrm{cov}}}\right) (L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}. \end{equation*}
+D117 PDF p24, TeX1797-1801, pass, A25; \begin{equation} C_{d,c,C_{\mathcal Z}} =\max\left\{1,\sqrt d,\,b_d+2,\,2+16\sqrt{2K_{\mathrm{cov}}}\right\} \label{eq:explicit-main-constant} \end{equation}
+D118 PDF p24-25, TeX1810-1816, pass, A26; \begin{align*} \frac{LT^{(d-1)/d}}{(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}} &=L^{1-d/(d+2)}\sigma^{-2/(d+2)}\Lambda_T^{-1/(d+2)} T^{(d-1)/d-(d+1)/(d+2)}\\ &=\left(\frac L\sigma\right)^{2/(d+2)} \Lambda_T^{-1/(d+2)}T^{-2/(d(d+2))}. \end{align*}
+D119 PDF p25, TeX1827-1837, pass, A26; \begin{align} \E[R_T] &=\E[R_T\ind_{\mathcal E_T}]+\E[R_T\ind_{\mathcal E_T^c}]\notag\\ &\le C_{d,c,C_{\mathcal Z}}\left[LT^{(d-1)/d} +(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right] +T^{-2}\,T\min\{1,L\sqrt d\}\notag\\ &\le C_{d,c,C_{\mathcal Z}}\left[LT^{(d-1)/d} +(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right] +T^{-1}. \label{eq:expected-split} \end{align}
+D120 PDF p25, TeX1854-1856, pass, A27; \begin{equation*} R_T\le b_dLT^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t+T\zeta. \end{equation*}
+D121 PDF p25, TeX1858-1862, pass, A27; \begin{equation} R_T\le b_dLT^{(d-1)/d}+\eps_mT +8\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}+T\zeta. \label{eq:approx-scale} \end{equation}
+D122 PDF p25, TeX1866-1871, pass, A27; \begin{align*} f^\star &\le\ub_{j-1}(x_j)+\zeta\\ &\le\ub_i(x_j)+\zeta\\ &\le f(x_i)+\omega_i+L\norm{x_j-x_i}+\zeta \end{align*}
+D123 PDF p25, TeX1875-1877, pass, A27; \begin{equation*} q(x)=(\Delta(x)-\zeta)_+,\qquad q_t=q(x_t) \end{equation*}
+D124 PDF p25, TeX1879-1882, pass, A27; \begin{equation*} |q(x)-q(y)|\le L\norm{x-y},\qquad 0\le q(x)\le\Delta(x)\le L\sqrt d. \end{equation*}
+D125 PDF p25, TeX1884-1887, pass, A27; \begin{equation} q_i\le\omega_i+L\norm{x_j-x_i}. \label{eq:approx-corrected} \end{equation}
+D126 PDF p26, TeX1912-1917, pass, A27; \begin{align*} \ub_{t-1}(x_t) &\ge\ub_{t-1}(g_t)\\ &\ge\ub_{t-1}(\widetilde x_t)-L\rho(\mathcal G)\\ &=\sup_{x\in\X}\ub_{t-1}(x)-L\rho(\mathcal G). \end{align*}
+D127 PDF p26, TeX1923-1930, pass, A27; \begin{align*} T\zeta &\le T\eps_M/4\le Ta_T/8\le T\eps_T^\star/8\\ &=\frac18\max\left\{LT^{(d-1)/d}, (L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right\}\\ &\le\frac18\left[LT^{(d-1)/d} +(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right]. \end{align*}
+D128 PDF p26-27, TeX1963-1966, pass, A28; \begin{equation*} f_0(x)=0,\qquad f_j(x)=\kappa\pos{1-2k\|x-\xi_j\|_\infty}\quad(j\in[J]) \end{equation*}
+D129 PDF p26-27, TeX1968-1970, pass, A28; \begin{equation*} |f_j(x)-f_j(y)|\le2k\kappa\|x-y\|_\infty\le L\norm{x-y} \end{equation*}
+D130 PDF p26, TeX1977-1981, pass, A28; \begin{equation} R_T(\mathcal A,f_j)\ge\kappa(T-\nu_j),\qquad \sum_{j=1}^J\nu_j\le T. \label{eq:gaussian-visit} \end{equation}
+D131 PDF p26-27, TeX1987-1992, pass, A28; \begin{equation*} \kl(P_0\|P_j) =\sum_{t=1}^T\E_0\Bigl[\kl\bigl(N(0,\sigma^2)\,\big\|\,N(f_j(x_t),\sigma^2)\bigr)\Bigr] =\frac1{2\sigma^2}\E_0\Bigl[\sum_{t=1}^Tf_j(x_t)^2\Bigr] \le\frac{\kappa^2}{2\sigma^2}\E_0[\nu_j]. \end{equation*}
+D132 PDF p26-27, TeX1999-2001, pass, A28; \begin{equation*} \E_j[\nu_j]\le\E_0[\nu_j]+\frac{T\kappa}{2\sigma}\sqrt{\E_0[\nu_j]}. \end{equation*}
+D133 PDF p26-27, TeX2003-2005, pass, A28; \begin{equation*} \frac1J\sum_{j=1}^J\E_j[\nu_j]\le\frac TJ+\frac{T\kappa}{2\sigma}\sqrt{\frac TJ}. \end{equation*}
+D134 PDF p27, TeX2007-2012, pass, A28; \begin{equation} \sup_{f\in\F}\E_f[R_T(\mathcal A,f)] \ge\frac1J\sum_{j=1}^J\E_j[R_T(\mathcal A,f_j)] \ge T\kappa\left(1-\frac1J-\frac{\kappa}{2\sigma}\sqrt{\frac TJ}\right). \label{eq:gaussian-average} \end{equation}
+D135 PDF p26-27, TeX2015-2019, pass, A28; \begin{equation*} \vartheta=\left(\frac{L^2T}{\sigma^2}\right)^{1/(d+2)},\qquad k=\max\{2,\lceil\vartheta\rceil\},\qquad \kappa=\min\{1,L/(2k)\} \end{equation*}
+D136 PDF p26-27, TeX2021-2026, pass, A28; \begin{equation*} \frac{\kappa}{2\sigma}\sqrt{\frac{T}{k^d}} \le\frac{L\sqrt T}{4\sigma k^{(d+2)/2}} =\frac14\left(\frac{\vartheta}{k}\right)^{(d+2)/2} \le\frac14. \end{equation*}
+D137 PDF p26-27, TeX2029-2033, pass, A28; \begin{equation*} \kappa\ge\min\left\{1,\frac{L}{4\max\{1,\vartheta\}}\right\} =\min\left\{1,\frac L4,\frac{L}{4\vartheta}\right\} \ge\frac14\min\left\{1,L,\frac L\vartheta\right\}. \end{equation*}
+全display数式:137環境。番号付き42式はB台帳でも各原式を併記した。
+
+監査台帳D: 実際に引用された21件の一次文献
+D01 gokcesu2024ps_aaai: pass。https://repository.bilkent.edu.tr/bitstreams/b6e582ca-3289-4662-8da5-5acff410b3f5/download Thm6/7（published p20706）を確認。https://arxiv.org/pdf/2108.10859 も確認。1D noiseless log、multid Hölder経路帰着、反復Gaussian boundは本稿換算と整合。
+D02 pmlr-v130-singh21a: pass（原典の証明への批判は支持、対数minimax比較R3）。https://proceedings.mlr.press/v130/singh21a/singh21a.pdf Section2.2 iid設定とinf_A sup_(f,P)、Lemma8 reverseKL、Thm9のE0 visitproofを直接確認。本稿とconditional一般モデルが同一とはしない。
+D03 gokcesu2022minimax: issue R1。https://arxiv.org/pdf/2206.02383 SectionIII Step3-4 adaptive score、Thm1/2 rateと平均regretを確認。
+D04 bubeck2011xarmed: pass。https://www.jmlr.org/papers/volume12/bubeck11a/bubeck11a.pdf Thm12/13（原典p1619）とboundedrewardモデル。Gaussianで同じσ依存を直接保証する原典としては扱っていない。
+D05 kleinberg2019metric: pass（m5）。https://arxiv.org/pdf/1312.1277 Thm1.2/1.3/1.5、Section4.4 Gaussian/subG拡張を確認。
+D06 kleinberg2004continuum: pass背景範囲のみ。https://papers.neurips.cc/paper_files/paper/2004/file/b75bd27b5a48a1b48987a18d831f6336-Paper.pdf intro、1D bounds、Thm4.2のrandomized lowerを確認。原典全証明の再監査は未実施。
+D07 auer2007continuous: unresolved全文。著者所属機関 https://pure.unileoben.ac.at/en/publications/improved-rates-for-the-stochastic-continuum-armed-bandit-problem/ で書誌を確認。本文の背景一般引用に限り、主証明依存はない。原典の個別定理・率は本稿で明示されていない。
+D08 kleinberg2008metric: pass背景範囲。https://arxiv.org/pdf/0809.4882 Section1、Thm1.2/1.3/2.4、Algorithm2.3 とoraclescopeを確認。全26頁の証明を再証明したわけではない。
+D09 piyavskii1972absolute_extremum: unresolved原典全文。刊行記録 https://www.mathnet.ru/php/archive.phtml?jrnid=zvmmf&option_lang=eng&paperid=6654&wshow=paper で著者・題名・1972年・掲載頁・DOIを確認。本文のhistoricalpriorityの全文照合は未了。
+D10 shubert1972sequential: pass publisher abstract、unresolved全文。https://epubs.siam.org/doi/abs/10.1137/0709036 の1D boundedrate、globalmaximum、1972年を確認。PS具体的錐式の原典全文照合は未了。
+D11 malherbe2017: pass。https://proceedings.mlr.press/v70/malherbe17a/malherbe17a.pdf Proposition6、adaptive randomized algorithm quantifiers、min{L,1}/(16sqrt(d))simplelowerを確認。
+D12 bouttier2020ps: pass引用範囲。https://arxiv.org/pdf/2002.02390 Theorem3.5、simple/certifiedaccuracyと評価回数の解析。主累積定理の直接の出典と誤記していない。
+D13 srinivas2010gpucb: pass一般引用。https://arxiv.org/pdf/0912.3995 GP-UCBとkernel assumptions、Theorem2/3を確認。noise-free O(1)はIwazakiの出典。
+D14 iwazaki2025noisefree_gpucb: pass（m6）。https://arxiv.org/pdf/2502.19006 Thm1、SEとMatérnν>d、knownRKHS Bを確認。
+D15 wang2020practical_lipschitz: issue m4。https://arxiv.org/pdf/1901.09277 Algorithm1 M>=L、Thm1を確認。未知L推定保証の直接の出典ではない。
+D16 abbasi2011improved: pass。https://proceedings.neurips.cc/paper/2011/file/e1d5be1c7f2f456670de3d53c7b54f4a-Paper.pdf Section2 conditional mgfとfiltrationを確認。
+D17 tsybakov2009: pass。著者の書籍原典を全文PDF https://drs.ess.gov.et/bitstreams/5952dee9-9447-48d6-883d-8b3177da3220/download で直接確認。Thm2.5 bookp99/PDFp109 Eq(2.45) forwardKL、M>=2、Pj≪P0、pairseparation；Eq(2.69) bookp114/PDFp124 mixture M+1 hypothesesを確認。
+D18 scarlett2019fano: pass。https://arxiv.org/pdf/1901.00555 Lemma4 PDFp13 Eq(23)-(24)、mutualinformationのreference/mixture上界を確認。
+D19 lattimore2020bandit: pass。https://tor-lattimore.com/downloads/book/book.pdf Lemma15.1 bookp198、Exercise15.8 bookp205 continuousactions、Exercise15.2 visitcount changeofmeasure、Pinsker14.12を確認。Thm9.1 bookp124 MOSS上界は本稿未引用部分だがR3の直接根拠。
+D20 malherbe2017appendix: pass。https://arxiv.org/pdf/1703.02628v3 Proposition5とその proof p26を直接確認。ICML Proposition6との番号対応は正しい。
+D21 bull2011ego: pass適応元という帰属のみ。https://www.jmlr.org/papers/volume12/bull11a/bull11a.pdf 原典のidentityを確認し、Malherbe Proposition5/6がBullへのadaptationを明示することを確認。本稿はBullの直接のLipschitz累積定理を主張していない。BullのRKHS全証明の再監査は未実施。
+未解決の網羅性: TeX362『PSの累積リグレットを扱う唯一の解析』およびTeX365『近傍共有PS型noiseあり解析は存在しない』は、指定された主要先行研究との比較では理解できるが、全世界の文献に対する否定・唯一性は本監査だけでは確定できない。『我々の知る限り／対象とするPS型…』と範囲を限定すると正確になる。未確認背景原典は上記D07/D09/D10。core theorem dependenciesの未監査箇所はないが、外部原典の全証明を逐行監査したのではなく本稿の引用対象の箇所を直接確認した。
+
+査読基準と執筆参考
+TMLR reviewer guide https://www.jmlr.org/tmlr/reviewer-guide.html と acceptance criteria https://www.jmlr.org/tmlr/acceptance-criteria.html の correctness/support/interest を用いた。NeurIPS2026 https://neurips.cc/Conferences/2026/ReviewerGuidelines のTheory項目に沿って仮定、定義、証明、scopeを監査した。
+ユーザー指定のprivate reference はGitHub Appで REFERENCE_INDEX.md を最初に読み、Higham Handbook of Writing for the Mathematical Sciences, Chapter11 Refereeing and Reviewing（PDFp241-243）の整合性・記号・引用・公正な批評の観点を参考にした。これは著者の一般的助言であり、本査読の採否基準は上記TMLRを優先した。参考章 https://github.com/ozatamago/private-writing-science-reference/blob/main/handbook_of_writing_for_the_mathematical_sciences_third_edition/11_chapter_11_refereeing_and_reviewing.md 。参考repoと原稿repoは変更していない。
+
+終了時 PDF SHA256: 6bb423a86a14df3912fd1e7a8ab18a1ed66222495f460fc32810e0fcf9285ce3
+終了時 TeX SHA256: 0a5a22277b2ea4f60ad9d0e882fa86e2de965cd117022f65360602b10e370224
+
+台帳訂正記録 (2026-10-10): 旧台帳Bの式(6)/(7)の内容説明、式(10)の条件説明、A03/A08ほか複数の証明行範囲に誤りがあった。最新版の各数式環境と各命題・証明の開始/終了を再照合し、A/B/Cを訂正した。式(11)は一般の一様近似最大化条件であり、メッシュh条件はTeX1936-1938の番号なし記述である。訂正は参照台帳と説明の修正であり、独立査読の主要所見・推奨に変更はない。TMLR 4択はLeaning accept。

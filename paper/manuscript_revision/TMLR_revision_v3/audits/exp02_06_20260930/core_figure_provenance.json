@@ -1,0 +1,14 @@
+{
+ "gaussian_main_core.pdf": {
+  "matching_assets": [
+   "paper/manuscript_revision/report_experiments/english_camera_2026_09_28/main_figures_four/gaussian_core.pdf"
+  ],
+  "sha256": "b4ba2ef096865b4a6562000d057fa89c486dd79ddbdb212ace912e8a8a09c01a"
+ },
+ "gaussian_remaining_core.pdf": {
+  "matching_assets": [
+   "paper/manuscript_revision/report_experiments/english_camera_2026_09_28/appendix_figures_remaining/gaussian_core.pdf"
+  ],
+  "sha256": "658ba6b1b29ca52f36d59cedec136ac0f299d30c2e082dd3e4fcd2ccb5fd1309"
+ }
+}

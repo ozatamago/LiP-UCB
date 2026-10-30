@@ -1,0 +1,3791 @@
+--- v2/main.tex
++++ v3/main.tex
+@@ -40,7 +40,7 @@
+ \hypersetup{
+   pdftitle={Lipschitz伝播を用いたLipschitzバンディットの累積リグレット解析},
+   pdfauthor={Yusuke Ozaki and Chong Liu},
+-  pdfsubject={Japanese reference manuscript}
++  pdfsubject={Japanese reference manuscript, TMLR revision v3}
+ }
+ 
+ % Citations
+@@ -174,6 +174,30 @@
+ \addr ニューヨーク州立大学オールバニ校
+ }
+ 
++
++% Notation for the integrated theory. Existing theorem numbers are preserved.
++\newcommand{\X}{\mathcal X}
++\newcommand{\F}{\mathcal F_L}
++\newcommand{\Prob}{\mathbb P}
++\newcommand{\N}{\mathbb N}
++\newcommand{\ind}{\mathbf 1}
++\newcommand{\norm}[1]{\left\lVert #1\right\rVert_2}
++\newcommand{\ub}{\overline f}
++\newcommand{\lb}{\underline f}
++\newcommand{\gu}{\overline g}
++\newcommand{\gl}{\underline g}
++\newcommand{\eps}{\varepsilon}
++\newcommand{\Pack}{\operatorname{Pack}}
++\newcommand{\diam}{\operatorname{diam}}
++\newcommand{\Vol}{\operatorname{vol}_d}
++\newcommand{\logplus}{\log_{+}}
++\newcommand{\pos}[1]{\left(#1\right)_{+}}
++\newcommand{\step}[1]{\par\smallskip\noindent\textbf{#1}\quad}
++\newtheorem{addedlemma}{補題}
++\newtheorem{addedcorollary}{系}
++\newtheorem{addedproposition}{命題}
++\allowdisplaybreaks[1]
++
+ \begin{document}
+ \raggedbottom
+ \maketitle
+@@ -184,13 +208,13 @@
+ Piyavskii--Shubert（PS）型手法は、これらの上界の下側包絡線を最大化する点を順に評価する、Lipschitz性から自然に導かれる楽観的最適化法である。
+ 本論文では、元の入力空間における累積リグレット解析と、近傍観測を用いて不確実性を低減する信頼上界とを組み合わせたPS型の枠組みを構成する。
+ \(R_T\)を\(T\)ラウンドにわたる累積リグレット、\(L\)をLipschitz定数、\(d\)を入力次元とする。
+-ノイズなし設定では、瞬時リグレットに対する最近傍上界と、layer-cake表現および\(d\)次元充填数を用いる統一的な幾何学的計算を組み合わせる。
+-この単一の計算から、\(d=1\)では\(O(L\log T)\)、\(d\ge2\)では\(O_d\!\left(LT^{(d-1)/d}\right)\)の累積リグレット上界を得る。
++ノイズなし設定では、PSの選択則から二点間の最適性ギャップを制約する不等式を導き、ギャップに比例する半径の領域の充填から、ギャップの $d$ 乗和を評価する。
++この解析により、$d=1$ では $R_T\le2L$、$d\ge2$ では $R_T\le3\sqrt d\,LT^{(d-1)/d}$ を得る。固定した $d,L$ では、既存の単純リグレット下界から得られる累積下界と次数が一致する。
+ ノイズあり設定では、\(\sigma\)を条件付きsub-Gaussianノイズパラメータとし、Lipschitz伝播上側信頼限界（LiP-UCB）を導入する。
+ LiP-UCBは、セル単位の信頼区間をLipschitz連続性によって入力空間全体へ伝播させ、得られた上側包絡線を時間とともに単調に狭める。
+ したがって、同一点を繰り返し観測しなくても、近傍セルの観測からその点の不確実性を低減できる。
+-時間一様な信頼事象と局所的な幅の近傍--遠方分解を用いることで、任意の\(\delta\in(0,1)\)に対し、少なくとも\(1-\delta\)の確率で\(R_T=\widetilde O_d\!\left(LT^{(d-1)/d}+(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right)\)が成立することを示す。
+-ここで、\(\widetilde O_d\)は、\(T\)、\(1/\delta\)、有限スケール族の大きさ、\(1/L\)への対数的依存性と、\(d\)および固定された被覆正則性定数のみに依存する定数を省略する。
++観測後の上界誤差と幾何的なギャップ評価を組み合わせ、任意の $\delta\in(0,1)$ に対し、少なくとも $1-\delta$ の確率で $R_T=O_{d,c,C_{\mathcal Z}}\!\left(LT^{(d-1)/d}+(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right)$ が成立することを示す。
++ここで $S_M$ は保持セルの総数、$\Lambda_T=\log(\pi^2T^2S_M/(3\delta))$、$c,C_{\mathcal Z}$ は固定された被覆正則性定数である。幾何項には対数因子を伴わない。
+ \(d\)、\(L\)、\(\sigma>0\)を固定すると統計項が漸近的に支配的となり、そのホライズン指数は対数因子を除いて既知のminimax指数\((d+1)/(d+2)\)と一致する。
+ 本研究は、metric banditで確立されている統計と幾何の結合を、観測から得られる信頼区間をLipschitz錐として入力空間全体へ伝播し、その下側包絡線を直接最大化するPS型構造のなかで具体化する。
+ これにより、PS型Lipschitz大域最適化と確率的continuous-armed banditの間に、元の入力空間の幾何を保った直接的な解析上の接続を与える。
+@@ -212,9 +236,9 @@
+ \citet{gokcesu2024ps_aaai}に帰属させた\(d>1\)のノイズありrateは、同論文の定理6におけるノイズなし指数\(\alpha/d\)に定理7を適用して得られるものであり、独立した多次元ノイズあり定理として明記されたものではない。
+ 同論文のノイズあり上界は、i.i.d.\ Gaussianノイズ下での反復平均を仮定しており、\(d'\)列の距離バンディット上界と同様に期待リグレット上界である。
+ \citet{pmlr-v130-singh21a}の下界も期待リグレットに関するものである一方、本研究のノイズあり上界は少なくとも\(1-\delta\)の確率で成立する。
+-同論文のノイズなし下界は定理~4と注~6に基づき、特に\(d=1\)の\(\Omega(\log T)\)は定理~4の\(t^{-1}\) simple-regret下界を注~6の関係により総和して得られる。ノイズあり下界は同論文の定理~9に基づく。
++ノイズなし下界は、\citet[命題~6]{malherbe2017}の既観測最良点の単純リグレット下界に、同じ実行について成立する $R_T\ge T s_T^{\mathrm{best}}$ を適用したものである（系~\ref{v3:cor-minimax}）。ここで $s_T^{\mathrm{best}}=f^\star-\max_{t\le T}f(x_t)$ とし、$d,L$ を固定する。ノイズあり下界の $T$ の指数は\citet[定理~9]{pmlr-v130-singh21a}に基づく。
+ 本研究のノイズありの欄では、正のノイズを固定した場合における\(T\)への主要な依存性を示す。
+-一般の高確率上界には、これに加えて幾何項\(\tilde O_d\!\left(LT^{(d-1)/d}\right)\)が含まれる。
++一般の高確率上界には、これに加えて幾何項\(O_d\!\left(LT^{(d-1)/d}\right)\)が含まれる。
+ }
+ \label{tab:regret_comparison_combined}
+ \renewcommand{\arraystretch}{1.05}
+@@ -252,7 +276,7 @@
+ \(O(\log T)\)\\
+ % \citep{gokcesu2024ps_aaai}
+ \OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+-\(O(L\log T)\)\\
++\(O(L)\)\\
+ {\footnotesize （本研究）}
+ }
+ &
+@@ -301,13 +325,13 @@
+ & ノイズなし
+ &
+ \RegCellLower{
+-\(\Omega(\log T)\)\\
+-{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
++\(\Omega(1)\)\\
++{\footnotesize \citeauthor{malherbe2017}~(\citeyear{malherbe2017})}
+ }
+ &
+ \RegCellLower{
+ \(\Omega\!\left(T^{(d-1)/d}\right)\)\\
+-{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
++{\footnotesize \citeauthor{malherbe2017}~(\citeyear{malherbe2017})}
+ }
+ &
+ \RegCellLower{
+@@ -356,22 +380,24 @@
+ 
+ 本論文では、二つの部分問題を解く方法として、PS型の錐状包絡線最大化を保つLipschitz伝播上側信頼限界（LiP-UCB）を導入する。LiP-UCBは、局所領域に蓄積された観測から時間一様な信頼区間を計算し、その上端をLipschitz錐として入力空間全体へ伝播する。さらに、これらの錐の下側包絡線を時間とともに狭め、その最大点を次のクエリとして選ぶ。この構成では、ある点を再観測しなくても、その近傍で後から得た観測がその点の上界を狭める。理論解析では、\(L\)が既知であること、ノイズあり設定ではsub-Gaussianパラメータ\(\sigma\)も既知であること、および包絡線を厳密に大域最大化することを仮定する。完全な複数スケール仮定は節~\ref{sec:noisy_algorithm}で述べる。
+ 
+-\noindent\textbf{アプローチと貢献.} ノイズなし設定では、瞬時リグレットの最近傍上界をlayer-cake表現と\(d\)次元充填数に結び付ける。ノイズあり設定では、時間一様な信頼事象の上で、伝播後の区間幅を近傍項と遠方項に分解する。本論文の貢献は次の三つである。
++\noindent\textbf{アプローチと貢献.} ノイズなし設定では、PSの選択則から得られる二点間のギャップ不等式を、可変半径の領域の充填と組み合わせる。ノイズあり設定では、再帰的な区間縮小によって過去の観測後誤差を将来の選択へ結び付け、幾何項と統計項を分離する。本論文の貢献は次の三つである。
+ \begin{itemize}
+-\item \textbf{ノイズ観測に対する新しいPS型アルゴリズム（LiP-UCB）.}
+-LiP-UCBは、観測を複数スケールのセルに集約し、セル単位で時間一様な信頼区間を構成する。その上端をLipschitz錐として入力空間全体へ伝播し、これらの錐の下側包絡線を再帰的に狭め、毎ラウンドその包絡線の最大点をクエリする。
+-各クエリ点を反復評価するノイズありPS型手法と異なり、LiP-UCBは近傍の観測を空間的に共有する。
+-階層的分割に基づく手法と異なり、LiP-UCBは元の\(d\)次元空間上で直接定義した単一の錐状包絡線を最大化してクエリを選ぶ。
+-\item \textbf{元の\(d\)次元空間におけるノイズなし解析.} 単一の幾何学的計算から、\(d=1\)では\(R_T=O(L\log T)\)、\(d\ge2\)では\(R_T=O_d\!\left(LT^{(d-1)/d}\right)\)を導く。
+-\item \textbf{LiP-UCBの高確率リグレット保証.} 任意の\(\delta\in(0,1)\)に対し、少なくとも\(1-\delta\)の確率で
++\item \textbf{ノイズ観測に対するPS型アルゴリズム（LiP-UCB）.}
++LiP-UCBは、観測を複数スケールのセルに集約し、セル単位で時間一様な信頼区間を構成する。その上端をLipschitz錐として入力空間全体へ伝播し、これらの錐の下側包絡線を再帰的に狭め、その最大点を次のクエリとして選ぶ。同一点の反復観測を要求せず、近傍の観測を空間的に共有する。
++\item \textbf{元の $d$ 次元空間におけるノイズなし解析.}
++PS方策に対して $d=1$ では $R_T\le2L$、$d\ge2$ では $R_T\le3\sqrt d\,LT^{(d-1)/d}$ を示す。任意の初期点と同点処理を許し、初回も損失に含める。固定した $d,L$ における $T$ の次数は、既存の単純リグレット下界から導かれる累積下界と一致する。
++\item \textbf{LiP-UCBの高確率リグレット保証.}
++任意の $\delta\in(0,1)$ に対し、少なくとも $1-\delta$ の確率で
+ \[
+-R_T=\widetilde O_d\!\left(LT^{(d-1)/d}+(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right)
++R_T=O_{d,c,C_{\mathcal Z}}\!\left(LT^{(d-1)/d}+
++(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right)
+ \]
+-が成り立つことを示す。\(d\)、\(L\)、\(\sigma>0\)を固定すると、統計項のホライズン指数は、対数因子を除いて既知のminimax指数\((d+1)/(d+2)\)と一致する。
++を示す。ここで $S_M$ はセル総数、$\Lambda_T=\log(\pi^2T^2S_M/(3\delta))$、$c,C_{\mathcal Z}$ は被覆正則性定数である。幾何項には対数因子を伴わない。固定した $d,L,\sigma>0$ では、統計項の $T$ の指数は既知のminimax指数 $(d+1)/(d+2)$ と一致するが、対数因子まで含めた一致は主張しない。
+ \end{itemize}
+ 
+-\noindent\textbf{証明上の技術的新規性.}
+-ノイズなし解析は、PS型手法について既知の最近傍型1ステップ上界から出発するが、その累積の仕方が既存解析と異なる。既存の多次元累積リグレット解析は、入力空間を一次元経路へ帰着する。本研究では、各ラウンドの瞬時リグレットを最近傍距離で抑え、この距離が閾値\(r\)以上となるラウンドの数を元の\(d\)次元空間の充填数で数える。この裾計数をlayer-cake表現で積分すると、\(d=1\)の対数率と\(d\ge2\)のべき率が単一の幾何学的計算から得られる。ノイズあり解析では、ホライズンから定めた同一回数だけ各クエリを反復してノイズなしの場合へ還元する方法をとらない。代わりに、時間一様な良事象の上で、再帰的に狭められる伝播包絡線の幅によって瞬時リグレットを制御する。各二進幅スケールでは、遠方ラウンドを充填数に割り当て、近傍ラウンドを、局所信頼半径がそのスケールまで縮むのに必要な訪問回数に割り当てる。この幅に基づく近傍--遠方分解は、元の\(d\)次元幾何と統計的不確実性を一つの計数議論に結合する。この計数から、\(L\)、\(d\)、\(\sigma\)への依存性を明示した累積リグレットの高確率上界を得る。
++\noindent\textbf{証明の中心となる評価.}
++ノイズなし解析では、過去の評価点 $x_i$ のギャップを、将来の選択点 $x_j$ までの距離で抑える。これとLipschitz条件を組み合わせると、二点のギャップの和が距離の定数倍以下となる。各点の周囲に、そのギャップに比例する半径の領域を置くと、領域は互いに交わらず、その体積和からギャップの $d$ 乗和を抑えられる。一次元では、さらに最適点を解析上追加して座標順に和を取ることで、$R_T\le2L$ を得る。任意の点列の最近傍距離和に残る対数因子を、距離和そのものを改善せずに回避する。
++ノイズあり解析では、同じ考え方に観測後の上界誤差を加える。包絡線の時間方向の単調性を使い、過去の誤差で説明できる損失と幾何的に制約される損失を分ける。観測後誤差は、任意の保持スケールのセル半径と信頼半径で評価できる。各セルの訪問回数について信頼半径を足し合わせ、保持スケールを解析上選ぶことで、幾何項に対数因子を掛けずに高確率上界を導く。
+ 
+ \section{関連研究}
+ \label{sec:related_work}
+@@ -407,10 +433,9 @@
+ \noindent\textbf{本研究の位置づけ.}
+ 本研究は、連続腕バンディットと距離バンディットで用いられる累積リグレット基準の下で、PS型Lipschitz大域最適化を研究する。
+ 信頼幅と距離空間の幾何を結合する点は連続腕バンディットと共通であり、この一般原理そのものは本研究の新規性ではない。HOOなどの手法は、木構造の分割内のセルを選択する。これに対し本研究は、Lipschitz錐の下側包絡線を元の入力空間で直接最大化するPS型構造を保つ。
+-ノイズなし解析では、既知の最近傍型1ステップ上界を、元の\(d\)次元空間における裾計数、充填上界、layer-cake表現と組み合わせて、累積リグレットの上界を得る。これにより、一次元経路への帰着を用いずに、\citet{bouttier2020ps}の多次元充填数の観点と\citet{gokcesu2024ps_aaai}の累積リグレットという目的を結び付ける。
+-ノイズあり解析では、時間一様な信頼区間をLipschitz錐として伝播し、再帰的に狭められる包絡線の幅を二進的な近傍--遠方分解で数える。これにより、各クエリに同一回数の反復観測を課すことなく、近傍観測による幅の縮小を高確率の累積リグレット上界へ変換する。この意味で、本研究の解析は、PS型大域最適化を、連続腕バンディットとX-armedバンディットに共通する統計的・幾何学的計数の観点へ結び付ける
+-\citep{kleinberg2004continuum,auer2007continuous,bubeck2011xarmed}。
+-表~\ref{tab:regret_comparison_combined}は、関連研究と本研究のリグレット上界・下界を問題設定ごとに比較する。
++ノイズなし解析では、PSの選択則に整合するギャップの乗和を直接評価し、元の $d$ 次元空間で累積リグレットを抑える。特に、\citet{gokcesu2024ps_aaai}が示した一次元の対数上界に対し、同じLipschitz設定で $R_T\le2L$ を得る。無雑音下界は、\citet[命題~6]{malherbe2017}の単純リグレット下界から導く既存結果の系として位置付ける。
++ノイズあり解析では、時間一様な信頼区間をLipschitz錐として伝播し、単調に狭まる包絡線の観測後誤差を累積リグレットへ結び付ける。これにより、元の入力空間の幾何と近傍観測の共有を同じPS型の解析で扱う。近傍・遠方の幅に基づく計数は、詳細な閾値評価と、追加の局所被覆・深さ条件を必要とする近最適次元の補足に用いる。
++表~\ref{tab:regret_comparison_combined}は、関連研究と本研究の上界・下界を比較する。
+ 
+ \section{準備}
+ \label{sec:preliminaries}
+@@ -474,6 +499,32 @@
+ 
+ ノイズなし設定は$\eta_t=0$の特殊な場合であり、このとき$Y_t=f(x_t)$である。
+ 
++
++関数 $f$ は試行開始前に固定され、アルゴリズムの実現した乱数を見て変更されない。
++$L$ はLipschitz定数の上限であり、最小のLipschitz定数と一致する必要はない。
++初回を含むすべての評価を累積リグレットに含める。
++ギャップ関数は $L$-Lipschitzであり、
++\begin{align}
++ |\Delta(x)-\Delta(y)|&=|f(y)-f(x)|\le L\|x-y\|,\label{eq:gap-lipschitz}\\
++ 0\le\Delta(x)&\le\min\{1,L\|x-x^\star\|\}\le\min\{1,L\sqrt d\}.\label{eq:gap-cap}
++\end{align}
++したがって、方策によらず
++\begin{equation}
++ R_T\le T\min\{1,L\sqrt d\}.\label{eq:trivial-regret}
++\end{equation}
++
++ノイズなしのミニマックス値は
++\begin{equation}
++ V_T(L)=\inf_{\mathcal A}\sup_{f\in\F}
++ \E_{\mathcal A}[R_T(\mathcal A,f)],\qquad
++ \F=\{f:\X\to[0,1]: f\text{ は }L\text{-Lipschitz}\}
++ \label{eq:minimax}
++\end{equation}
++とする。期待値は内部乱数について取る。方策は $L,d,T$ を知ってよく、
++計算量は制限しない。ノイズなしの上界は各乱数実現に対して成立する。
++ノイズありの上界の確率は、観測ノイズと内部乱数の両方を含む。
++
++
+ \noindent\textbf{追加の記法.}
+ \(z\in\mathbb R^d\)と\(r>0\)に対し、閉球を\(B(z,r)\triangleq\{x\in\mathbb R^d:\ \|x-z\|\le r\}\)と定義する。
+ \(\mathcal X_t\triangleq\{x_1,\dots,x_t\}\)を、ラウンド\(t\)までにクエリした点の集合とする。
+@@ -483,6 +534,7 @@
+ \]
+ と定義する。特に、\(d_t(x_{t+1})\)は次のクエリ点から\(\mathcal X_t\)までの最近傍距離である。
+ 添字付きの記号\(d_t(\cdot)\)は常にこの最近傍距離を表し、入力次元\(d\)とは関係しない。
++最大値ノルムを $\|x\|_\infty=\max_{1\le k\le d}|x_k|$ とし、$\Vol$ は $d$ 次元Lebesgue体積を表す。
+ \(d\)次元ユークリッド単位球の体積を
+ \[
+ v_d\triangleq \frac{\pi^{d/2}}{\Gamma\!\left(\frac d2+1\right)}
+@@ -559,122 +611,101 @@
+ でも用いられている。
+ アルゴリズム~\ref{alg:ps_proxy_noiseless}にこの規則をまとめ、図~\ref{fig:ps_1d}に1次元の例を示す。
+ 
+-\section{ノイズなしPS型楽観的方策}
+-\label{sec:noiseless_ps_policy}
+-
+-本節では、ノイズなし設定のPS型楽観的アルゴリズムを、任意の入力次元\(d\)について解析する。
+-layer-cake議論により、\citet{gokcesu2024ps_aaai}の1次元累積リグレット解析を任意の\(d\)へ拡張する。
+-得られる上界は次元への依存を明示し、\(d\)次元Lipschitzバンディットに対する既知のminimaxレートと一致する~\citep{pmlr-v130-singh21a}。
+-
+-\subsection{リグレット解析}
+-\label{sec:noiseless_regret_analysis}
+-
+-定理~\ref{thm:regret_bound_d_geometric}は、節~\ref{sec:ps_algorithm}のPS代理関数最大化則の累積リグレットを上から抑える。
+-
+-\begin{theorem}[ノイズなしPS型楽観的方策の累積リグレット上界]
++\section{ノイズなしPS型楽観的方策}\label{sec:noiseless_ps_policy}
++\subsection{リグレット解析}\label{sec:noiseless_regret_analysis}
++
++\begin{theorem}[ノイズなし PS 方策の累積リグレット上界]
+ \label{thm:regret_bound_d_geometric}
+-\(d\ge1\)、\(\mathcal X=[0,1]^d\)、\(T\ge2\)、\(f:\mathcal X\to[0,1]\)とする。
+-仮定~\ref{asm:lipschitz}が成立し、観測はノイズなしであり、すべての\(t\in\{1,\dots,T-1\}\)について\(x_{t+1}\)を\eqref{eq:ps_proxy_argmax_noiseless}で選ぶと仮定する。
+-このとき、
+-\[
+-R_T =
+-\begin{cases}
+-O\!\bigl(L\log T\bigr), & d=1,\\[1mm]
+-O_d\!\bigl(L\,T^{(d-1)/d}\bigr), & d\ge 2
+-\end{cases}
+-\]
+-である。
++仮定~\ref{asm:lipschitz}の下で、観測はノイズなしとし、任意の $T\ge1$ に対して式\eqref{eq:ps_proxy_noiseless}--\eqref{eq:ps_proxy_argmax_noiseless}を実行する。
++任意の初期点と任意の同点処理について、
++\begin{equation}
++ R_T\le
++ \begin{cases}
++  2L, & d=1,\\
++  3\sqrt d\,L T^{(d-1)/d}, & d\ge2.
++ \end{cases}
++ \label{eq:ps-final}
++\end{equation}
++より強い中間評価として、すべての $d\ge1$ で
++\begin{equation}
++ \sum_{t=1}^{T}\Delta_t^d\le(3L\sqrt d)^d
++ \label{eq:ps-moment-main}
++\end{equation}
++が成立する。初回の評価も $R_T$ に含む。
+ \end{theorem}
+-
+-証明では、補題~\ref{lem:inst_regret_2L_d}の1ステップ上界と、補題~\ref{lem:geom_sum_dt_layercake}の距離和上界を組み合わせる。
+-
+-\begin{remark}[ノイズなしレートの解釈]
+-定理~\ref{thm:regret_bound_d_geometric}の指数\((d-1)/d\)は、最近傍距離のユークリッド的スケーリングから生じる。
+-\([0,1]^d\)内で互いに十分離れた\(n\)点の間隔は\(n^{-1/d}\)のオーダーであり、このスケールを時間について足し合わせると、和は\(n^{(d-1)/d}\)のオーダーで増大する。
+-\(d=1\)では、この和は対数的にしか増大しない。
+-この種の\(\ell_2\)充填距離推定と密接に関連する結果は、\citet[Lem.~17, Thm.~8]{kim2025inexactacq}でも報告されている。
++証明は付録~\ref{v3:proof-ps-main}に示す。
++
++\begin{remark}[定数次数と次元依存の解釈]
++\label{v3:remark-ps}
++$d=1$ では $R_T$ 自体が $T$ に依存しない上限を持つ。
++これは $R_T$ が最初から一定であることではなく、非負の増分の総和が有界であることを意味する。
++$d\ge2$ では、$d$ 乗和の上界を通常の和に戻す際に $T^{(d-1)/d}$ が生じる。
++下界の系~\ref{v3:cor-minimax}と合わせ、固定した $d,L$ に関してこの指数はミニマックスで一致する。
+ \end{remark}
+-
+-ノイズなし解析の基本となる1ステップ制御は、PS代理関数最大化点の瞬時リグレットを、クエリ済み集合までの最近傍距離で上から抑える。
+-この上界は\citet[補題~2]{gokcesu2024ps_aaai}で明示されている。
+-
+-\begin{lemma}[最近傍距離による瞬時リグレット上界]
++任意の点列の最近傍距離和を定数で抑えるわけではない。
++PS 方策と真の関数値の整合性を保持した次の二点間評価が重要である。
++
++\begin{lemma}[二点間のギャップ評価と最近傍上界]
+ \label{lem:inst_regret_2L_d}
+-仮定~\ref{asm:lipschitz}の下で\(t\ge1\)を固定する。
+-観測\(\{f(x_i)\}_{i=1}^t\)はノイズなしであり、\(x_{t+1}\)をPS代理関数最大化則\eqref{eq:ps_proxy_argmax_noiseless}で選ぶとする。このとき、
+-\begin{equation}
+-\label{eq:inst_regret_d}
+-f(x^\star)-f(x_{t+1})
+-\;\le\;
+-2L\, d_t(x_{t+1}).
+-\end{equation}
++定理~\ref{thm:regret_bound_d_geometric}の条件で、任意の $1\le i<j\le T$ について
++\begin{align}
++ \Delta_i&\le L\norm{x_j-x_i},\label{eq:ps-old-gap}\\
++ \Delta_j&\le2L\norm{x_j-x_i},\label{eq:ps-new-gap}\\
++ \Delta_i+\Delta_j&\le3L\norm{x_j-x_i}.
++ \label{eq:ps-pair}
++\end{align}
++特に、本論文の最近傍上界
++\begin{equation}
++ \Delta_{t+1}\le2L d_t(x_{t+1})\qquad(1\le t<T)
++ \label{eq:inst_regret_d}
++\end{equation}
++も成立する。
+ \end{lemma}
+-
+-\noindent
+-証明は付録~\ref{app:proof_inst_regret_2L_d}に示す。
+-
+-定義より
+-\[
+-R_T=\Delta(x_1)+\sum_{t=1}^{T-1}\bigl(f(x^\star)-f(x_{t+1})\bigr)
+-\quad\text{であり、}\quad
+-\Delta(x_1)\le L\|x^\star-x_1\|\le L\sqrt d
+-\]
+-である。
+-よって、\eqref{eq:inst_regret_d}を\(t=1,\dots,T-1\)について足すと、加法的分解
+-\begin{equation}
+-\label{eq:cum_regret_additive_decomp_noiseless}
+-R_T \;\le\; L\sqrt d+2L\sum_{t=1}^{T-1} d_t(x_{t+1})
+-\end{equation}
+-を得る。残るのは距離和\(\sum_{t=1}^{T-1} d_t(x_{t+1})\)の評価である。
+-この上界は純粋に幾何学的であり、単位超立方体内の任意の点列で成り立つ。
+-
+-\begin{lemma}[最近傍距離の幾何学的和に対する上界]
+-\label{lem:geom_sum_dt_layercake}
+-\(d\ge1\)、\(T\ge2\)、\(x_1,\dots,x_T\in[0,1]^d\)とし、\(d_t(x)\triangleq\min_{1\le i\le t}\|x-x_i\|\)と定義する。
+-\(d\)のみに依存する定数\(C_d^{(\mathrm{geom})}>0\)が存在して、
+-\begin{equation}
+-\label{eq:geom_sum_dt_bound}
+-\sum_{t=1}^{T-1} d_t(x_{t+1})
+-\;\le\;
+-C_d^{(\mathrm{geom})}
+-\begin{cases}
+-1+\log(T-1), & d=1,\\[1mm]
+-(T-1)^{(d-1)/d}, & d\ge 2.
+-\end{cases}
+-\end{equation}
++証明は付録~\ref{v3:proof-ps-pair}に示す。
++
++\begin{lemma}[異なる半径の領域の充填によるギャップ和評価]
++\label{v3:lem-gap-packing}
++$x_1,\ldots,x_n\in[0,1]^d$ と非負の数 $a_1,\ldots,a_n$ を考える。
++$K\ge1$ と $L>0$ について
++\begin{equation}
++ a_i\le L\sqrt d,\qquad
++ a_i+a_j\le KL\norm{x_i-x_j}\quad(i\ne j)
++ \label{eq:packing-premise}
++\end{equation}
++が成立するとする。このとき
++\begin{align}
++ \sum_{i=1}^{n}a_i^d&\le(KL\sqrt d)^d,\label{eq:packing-moment}\\
++ \sum_{i=1}^{n}a_i&\le KL\sqrt d\,n^{(d-1)/d}.
++ \label{eq:packing-sum}
++\end{align}
++$n=0$ の場合、両方の和を $0$ とする。
+ \end{lemma}
+-
+-\noindent\textit{証明の概略.}
+-\(r>0\)に対し、
+-\[
+-N_r(T)\triangleq \#\{t\in\{1,\dots,T-1\}: d_t(x_{t+1})\ge r\}
+-\]
+-とする。
+-\(0\le d_t(x_{t+1})\le\sqrt d\)なので、layer-cake表現より
+-\[
+-\sum_{t=1}^{T-1} d_t(x_{t+1})=\int_0^{\sqrt d}N_r(T)\,dr
+-\]
+-である。
+-自明な上界と補題~\ref{lem:packing_dt_r_far}の充填上界から、次の上界が成り立つ。
+-\[
+-\begin{aligned}
+-N_r(T)&\le T-1 && \text{（自明）},\\
+-N_r(T)&\le C_d^0 r^{-d} && (0<r\le1),\\
+-N_r(T)&\le C_d^0 && (r\ge1),
+-\end{aligned}
+-\qquad\text{ここで } C_d^0\triangleq \frac{2^{2d}}{v_d}.
+-\]
+-二つの上界が一致する均衡半径\(r_0\triangleq\min\{1,(C_d^0/(T-1))^{1/d}\}\)と\(1\)で積分を分割すると、上界
+-\[
+-(T-1)r_0+C_d^0\int_{r_0}^1 r^{-d}\,dr+O_d(1)
+-\]
+-を得る。
+-この上界は、\(d=1\)では\(1+\log(T-1)\)のオーダー、\(d\ge2\)では\((T-1)^{(d-1)/d}\)のオーダーである。
+-完全な証明は付録~\ref{app:proof_geom_sum_dt_layercake_short}に示す。
+-
+-\begin{proof}[定理~\ref{thm:regret_bound_d_geometric}の証明]
+-距離和の上界\eqref{eq:geom_sum_dt_bound}を加法的分解\eqref{eq:cum_regret_additive_decomp_noiseless}に代入すると、定理のレートを得る。
+-\end{proof}
++証明は付録~\ref{v3:proof-gap-packing}に示す。
++
++\begingroup
++\renewcommand{\theaddedcorollary}{3a}
++\begin{addedcorollary}[既存の単純リグレット下界から得られる累積下界]
++\label{v3:cor-minimax}
++任意の $d\ge1,L>0,T\ge1$ について
++\begin{equation}
++ V_T(L)\ge\frac{\min\{L,1\}}{16\sqrt d}\,T^{(d-1)/d}.
++ \label{eq:literature-lower}
++\end{equation}
++したがって固定した $d,L$ では
++\begin{equation}
++ V_T(L)=\Theta_{d,L}\!\left(T^{(d-1)/d}\right),
++ \quad\text{特に } V_T(1)=\Theta(1)\ (d=1).
++ \label{eq:minimax-order}
++\end{equation}
++これは Malherbe--Vayatis\cite[命題6]{malherbe2017}の下界からの系であり、
++累積下界そのものを新規貢献とはしない。
++\end{addedcorollary}
++\endgroup
++証明は付録~\ref{v3:proof-literature-lower}に示す。
++同付録には値域と乱択の扱いを独立に確認する直接構成も載せる。
++そこではより一様な $\min\{T,LT^{(d-1)/d}\}$ 型の評価を得るが、
++使用する隠れた局所関数の構成は既存下界と同種である。
++
+ 
+ \section{区間縮小を用いたノイズありPS-UCB}
+ \label{sec:noisy_ps_ucb_interval_tightening}
+@@ -688,15 +719,16 @@
+ \subsection{Lipschitz伝播上側信頼限界}
+ \label{sec:noisy_algorithm}
+ 
+-有限深さ\(M\ge0\)、正の半径\(\{r_m\}_{m=0}^M\)、有限な中心集合\(\{\mathcal Z_m\}_{m=0}^M\)を固定する。
++試行前に有限深さ\(M\ge0\)、正の半径\(\{r_m\}_{m=0}^M\)、有限な中心集合\(\{\mathcal Z_m\}_{m=0}^M\)を固定する。
+ \(z\in\mathcal Z_m\)に対して\(C_m(z)\triangleq\mathcal X\cap B(z,r_m)\)と定義し、各スケール\(m\)でセル族\(\{C_m(z):z\in\mathcal Z_m\}\)が\(\mathcal X\)を被覆することを要求する。
+ \(M\)、\(r_m\)、\(\mathcal Z_m\)の選び方は、後のリグレット定理で指定する。
+ 目標失敗確率\(\delta\in(0,1)\)を固定し、
+-\[
++\begin{equation}
++\label{eq:confidence-allocation}
+ S_M\triangleq\sum_{m=0}^{M}|\mathcal Z_m|,
+ \qquad
+ \delta_{t,m,z}\triangleq\frac{6\delta}{\pi^2t^2S_M}
+-\]
++\end{equation}
+ と定義する。
+ あらかじめ定義した各セルについて、訪問回数を
+ \[
+@@ -807,6 +839,7 @@
+ と定義する。
+ \end{assumption}
+ 
++解析用に $\varepsilon_{M+1}=2^{-(M+1)}$ も定義するが、スケール $M+1$ のセルは保持しない。
+ この選択により、主定理で釣り合わせる幾何スケールと統計スケールが、保持した二進族に含まれる。
+ 各スケールのセル数を抑えるために、次の充填数を用いる。
+ 
+@@ -880,7 +913,7 @@
+ 以下のリグレット定理は、各ラウンドで\(\overline f_t\)の大域最大化点を\(\mathcal X\)上で厳密に選ぶことを仮定する。
+ 一方、節~\ref{sec:experiments}の実験では、付録~\ref{app:experimental_implementation_details}の有限格子上で\(\overline f_t\)を最大化する。
+ これは、連続領域上の厳密最大化に対する計算上の近似である。
+-系~\ref{cor:finite_grid_maximization}は、有限格子上の最大化による追加リグレットを評価し、この格子が連続領域版の定理のリグレット次数を保つことを示す。
++系~\ref{cor:finite_grid_maximization}は、有限格子上で最大化する実行の累積リグレットを評価し、所定の被覆半径の下で連続領域版と同じ次数を保証する。
+ この格子が実験に与える影響は、付録~\ref{app:grid}で調べる。
+ \end{remark}
+ 
+@@ -903,131 +936,134 @@
+ 補題~\ref{lem:clean_event_probability}は\(\mathbb P(\mathcal E_T)\ge1-\delta\)を示す。
+ \(\mathcal E_T\)の上では、妥当性とclippingより、すべての\(t\le T\)と\(x\in\mathcal X\)について\(0\le w_t(x)\le 1/2\)である。
+ 
+-\subsection{理論解析}
+-\label{sec:noisy_regret_analysis}
+-
+-定理~\ref{thm:regret_bound_local_threshold_maintext}は、定義~\ref{def:packing_number}の充填数と、各二進スケール\(m\)の局所閾値\(n_m^{\mathrm{loc}}\)を用いる。
+-充填数は、遠方ラウンドの数と保持セルの数の両方を制御する。
+-局所閾値は、伝播幅の統計部分を二進レベル\(\varepsilon_m=2^{-m}\)の定数倍以下へ縮めるのに必要なセル訪問回数である。
+-
+-\begin{definition}[二進スケールにおける局所閾値]
++\subsection{理論解析}\label{sec:noisy_regret_analysis}
++\begin{definition}[信頼区間の対数因子と局所閾値]
+ \label{def:local_threshold_nmloc}
+-\(S_M\)を節~\ref{sec:noisy_algorithm}のとおりとし、
+-\[
+-\Lambda_T
+-\triangleq
+-\log\!\left(\frac{\pi^2T^2S_M}{3\delta}\right),
+-\qquad
+-\bar\gamma_T(n)
+-\triangleq
+-\sigma\sqrt{\frac{2\Lambda_T}{n}}
+-\]
+-と定義する。各\(m\in\{0,\dots,M\}\)に対し、
+-\[
+-n_m^{\mathrm{loc}}
+-\triangleq
+-\min\left\{
+-n\in\mathbb N:\ n\ge 1,
+-\bar\gamma_T(n)\le \frac{\varepsilon_m}{8}
+-\right\}
+-\]
+-とする。
++\begin{align}
++ \Lambda_T&=\log\frac{\pi^2T^2S_M}{3\delta},
++ &\overline\gamma_T(n)&=\sigma\sqrt{\frac{2\Lambda_T}{n}},\label{eq:lambda}\\
++ n_m^{\mathrm{loc}}
++ &=\min\{n\in\N:n\ge1,\ \overline\gamma_T(n)\le\eps_m/8\}
++ \label{eq:threshold}
++\end{align}
++とする。局所閾値は近傍・遠方の幅に基づく計数に用いる記号であり、
++主定理の証明にその閾値計数は必要ない。
+ \end{definition}
+-
+-\(u>0\)に対して\(\log_+(u)\triangleq\max\{0,\log u\}\)と書き、
+-\[
+-\ell_T\triangleq1+\Lambda_T+\log_+(T/L)
+-\]
+-と定義する。
+-以下の結果の証明は、すべて付録~\ref{app:noisy_proofs}に示す。
+-
+-\begin{theorem}[LiP-UCBの累積リグレット上界]
++\(u>0\) に対し \(\log_+(u)=\max\{0,\log u\}\) と書く。
++
++\begin{theorem}[LiP-UCB の累積リグレット上界]
+ \label{thm:regret_bound_local_threshold_maintext}
+-\(\mathcal X=[0,1]^d\)、\(d\ge1\)とし、\(f:\mathcal X\to[0,1]\)は既知の定数\(L>0\)について\(L\)-Lipschitz連続であるとする。
+-また、\(T\ge2\)、\(\delta\in(0,1)\)とし、観測ノイズは既知の\(\sigma\ge0\)について仮定~\ref{ass:conditional_subgaussian_noise}を満たすとする。
+-仮定~\ref{ass:scale_depth}と仮定~\ref{ass:multiscale_cover}に従って\(M\)、\(r_m\)、\(\mathcal Z_m\)を選ぶ。
+-アルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}を実行し、各\(t\in\{1,\dots,T-1\}\)で厳密な大域最大化点\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\)を選ぶとする。
+-このとき、\(d\)、\(c\)、\(C_{\mathcal Z}\)のみに依存する定数\(C_{d,c,C_{\mathcal Z}}>0\)が存在し、少なくとも\(1-\delta\)の確率で
+-\[
+-R_T
+-\le
+-C_{d,c,C_{\mathcal Z}}\,\ell_T
+-\left[
+-L T^{(d-1)/d}
+-+
+-(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}
+-\right]
+-\]
+-が成立する。同値に、\(c\)と\(C_{\mathcal Z}\)を固定すると
+-\[
+-R_T=\tilde O_d\!\left(LT^{(d-1)/d}+
+-(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right)
+-\]
+-である。ここで\(\tilde O_d\)が隠すのは、ちょうど対数因子\(\ell_T=1+\Lambda_T+\log_+(T/L)\)と固定被覆定数である。
++仮定~\ref{asm:lipschitz}、\ref{ass:conditional_subgaussian_noise}、\ref{ass:scale_depth}、\ref{ass:multiscale_cover}を満たす $d\ge1,L>0,\sigma\ge0,T\ge2,\delta\in(0,1)$ を考える。
++アルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}で厳密最大化を行うと、$d,c,C_{\mathcal Z}$ のみに依存する有限定数 $C_{d,c,C_{\mathcal Z}}$ が存在し、
++少なくとも $1-\delta$ の確率で
++\begin{equation}
++ \boxed{
++ R_T\le C_{d,c,C_{\mathcal Z}}\left[
++ L T^{(d-1)/d}
++ +(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}
++ \right].}
++ \label{eq:lip-main}
++\end{equation}
++定数は $L,\sigma,T,\delta$ に依存しない。
++幾何項に対数因子は掛からず、$\Lambda_T$ は統計項の中にのみ現れる。
+ \end{theorem}
+-
+-追加の局所被覆条件の下では、入力次元\(d\)を問題インスタンスのnear-optimality dimensionに置き換えて、この上界を精緻化できる（付録~\ref{app:near_optimality_dimension}）。
++証明は付録~\ref{v3:proof-lip-main}に示す。
+ 
+ \begin{corollary}[有限格子上での包絡線最大化]
+ \label{cor:finite_grid_maximization}
+-定理~\ref{thm:regret_bound_local_threshold_maintext}の仮定がすべて成り立つとする。
+-ただし、上側包絡線は有限の候補集合\(\mathcal G\subset\mathcal X\)上で最大化する。すなわち、\(t\in\{1,\dots,T-1\}\)について\(x_{t+1}\in\argmax_{x\in\mathcal G}\overline f_t(x)\)とする。
+-さらに、ユークリッド被覆半径
+-\[
+-\rho(\mathcal G)\triangleq\sup_{x\in\mathcal X}\min_{g\in\mathcal G}\|x-g\|
+-\]
+-が仮定~\ref{ass:scale_depth}で保持した最細二進幅\(\varepsilon_M=2^{-M}\)と整合すること、すなわち
+-\begin{equation}
+-\label{eq:grid_compatibility}
+-\rho(\mathcal G)\le\frac{\varepsilon_M}{4L}
+-\end{equation}
+-を仮定する。
+-このとき、定理~\ref{thm:regret_bound_local_threshold_maintext}の結論は、定数\(C_{d,c,C_{\mathcal Z}}\)を\(\kappa_d\,C_{d,c,C_{\mathcal Z}}\)に置き換えて成り立つ。ここで、\(\kappa_d\ge1\)は\(d\)のみに依存する。
+-\(\mathcal G\)が、各軸の間隔が\(h\)で端点を含む\([0,1]^d\)上の正則テンソル格子であれば、\(\rho(\mathcal G)=h\sqrt d/2\)であり、条件~\eqref{eq:grid_compatibility}は\(Lh\sqrt d\le\varepsilon_M/2\)と書ける。
++定理~\ref{thm:regret_bound_local_threshold_maintext}の条件で、$t\ge2$ の選択を
++$x_t\in\argmax_{g\in\mathcal G}\ub_{t-1}(g)$ に置き換える。
++有限集合 $\mathcal G\subset\X$ の被覆半径
++\begin{equation}
++ \rho(\mathcal G)=\sup_{x\in\X}\min_{g\in\mathcal G}\norm{x-g}
++ \label{eq:grid-radius}
++\end{equation}
++が
++\begin{equation}
++ \rho(\mathcal G)\le\frac{\eps_M}{4L}\label{eq:grid_compatibility}
++\end{equation}
++を満たすなら、
++定理~\ref{thm:regret_bound_local_threshold_maintext}と同じ次数の上界が、$d,c,C_{\mathcal Z}$ のみに依存する定数で成立する。
++より一般に、すべての $t\ge2$ で
++\begin{equation}
++ \sup_{x\in\X}\ub_{t-1}(x)-\ub_{t-1}(x_t)\le\zeta,
++ \qquad \zeta\le\eps_M/4
++ \label{eq:approx-rule}
++\end{equation}
++を満たす選択則にも同じ結論が成立する。
+ \end{corollary}
+-
+-証明は付録~\ref{app:finite_grid_maximization}に示す。
+-近似最大化は、補題~\ref{lem:inst_regret_by_width}の幅による瞬時リグレット上界を
+-\begin{equation}
+-\label{eq:inst_regret_grid}
+-f(x^\star)-f(x_{t+1})
+-\le
+-2\,w_t(x_{t+1})+L\rho(\mathcal G)
+-\end{equation}
+-へ弱める。
+-条件~\eqref{eq:grid_compatibility}は必要である。
+-この条件は、1ラウンドあたりの超過をギャップ閾値の8分の1以下に抑える。
+-\(L\rho(\mathcal G)\)と\(\varepsilon_M\)を結び付ける上界がなければ、定理~\ref{thm:regret_bound_local_threshold_maintext}の証明におけるスケールの制限は成り立たない。
+-条件~\eqref{eq:grid_compatibility}の下では、この1ラウンドあたりの超過は、許容される二進スケールの範囲を高々1レベルずらすだけであり、命題~\ref{prop:noisy_regret_epsilon_form}の\(\epsilon T\)項に吸収される。
+-したがって、有限格子版の保証は、定理~\ref{thm:regret_bound_local_threshold_maintext}の上界に\(L(T-1)\rho(\mathcal G)\)を加えて得られるものではない。
+-\(L(T-1)\rho(\mathcal G)\)は\eqref{eq:inst_regret_grid}における累積最適化超過の上界にすぎず、格子上の最大化と厳密最大化の間で実測されたリグレット差ではない。
+-実験で用いる格子は\eqref{eq:grid_compatibility}を2倍の余裕をもって満たす（注意~\ref{rem:grid_instantiation}）。よって、節~\ref{sec:experiments}で評価した実装は、解析対象のアルゴリズムの一事例である。
+-付録~\ref{app:grid}では、この実装を厳密最大化およびより粗い格子と比較する。
++証明は付録~\ref{v3:proof-grid}に示す。
++これは格子版と厳密版を独立に実行した際のリグレット差を抑える主張ではない。
++評価するのは、近似最大化を行う実行そのものの $R_T$ である。
+ 
+ \begin{corollary}[正のノイズを固定した領域]
+ \label{cor:fixed_positive_noise_rate}
+-\(\delta\in(0,1)\)を固定する。
+-定理~\ref{thm:regret_bound_local_threshold_maintext}の条件の下で、\(d\)と\(L\)を固定し、\(\sigma>0\)を\(T\)と独立に固定すると仮定する。
+-このとき、少なくとも\(1-\delta\)の確率で
+-\[
+-R_T=O_{d,c,C_{\mathcal Z}}\!\left(
+-\ell_T(L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right)
+-\]
+-が成立する。
++定理~\ref{thm:regret_bound_local_threshold_maintext}の条件の下で、$d,L,\sigma>0,c,C_{\mathcal Z},\delta$ を $T$ と独立に固定する。
++十分大きい $T$ では、少なくとも $1-\delta$ の確率で
++\begin{equation}
++ R_T=O_{d,c,C_{\mathcal Z}}\!\left(
++ (L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right).
++ \label{eq:positive-noise}
++\end{equation}
++仮定~\ref{ass:scale_depth}、\ref{ass:multiscale_cover}では $\log S_M=O(\log T)$ なので、固定パラメータの下で
++$\Lambda_T=O(\log T)$ である。
+ \end{corollary}
+-
+-この系は、定理~\ref{thm:regret_bound_local_threshold_maintext}の幾何項と統計項を比較すれば得られる。比較の詳細は、付録~\ref{app:proof_thm_regret_bound_local_threshold}で主定理の証明に続けて示す。
++証明は付録~\ref{v3:proof-positive-noise}に示す。
++
++\begingroup
++\renewcommand{\theaddedcorollary}{14a}
++\begin{addedcorollary}[有限スケール LiP-UCB のノイズなし上界]
++\label{v3:cor-zero-noise}
++定理~\ref{thm:regret_bound_local_threshold_maintext}の条件で、アルゴリズムに与えるノイズ上限も $\sigma=0$ とする。
++\begin{equation}
++ b_d=\begin{cases}2,&d=1,\\5\sqrt d,&d\ge2\end{cases}
++ \label{eq:base-constant}
++\end{equation}
++と置くと、各内部乱数実現について
++\begin{equation}
++ R_T\le\left(b_d+\frac12\right)L T^{(d-1)/d}.
++ \label{eq:lip-noiseless}
++\end{equation}
++特に $d=1$ で $R_T\le5L/2$ である。
++\end{addedcorollary}
++\endgroup
++証明は付録~\ref{v3:proof-zero-noise}に示す。
++有限セルからの包絡線は、$\sigma=0$ でも一般には厳密なPS包絡線に等しくない。
++セル半径による誤差の総量が幾何項に収まる、という主張である。
++実際の観測がノイズなしでも、正の $\sigma$ を入力した方策にこの系を適用しない。
++
++\begingroup
++\renewcommand{\theaddedcorollary}{14b}
++\begin{addedcorollary}[期待累積リグレットへの移行]
++\label{v3:cor-expectation}
++定理~\ref{thm:regret_bound_local_threshold_maintext}または系~\ref{cor:finite_grid_maximization}の右辺を $B_T(\delta)$ とすると、
++\begin{equation}
++ \E[R_T]\le B_T(\delta)+\delta\,T\min\{1,L\sqrt d\}.
++ \label{eq:expected-bound}
++\end{equation}
++特に $\delta=T^{-2}$ とすれば失敗事象の寄与は高々 $T^{-1}$ である。
++\end{addedcorollary}
++\endgroup
++証明は付録~\ref{v3:proof-expectation}に示す。
+ 
+ \noindent\textbf{証明の概略.}
+-確率が少なくとも\(1-\delta\)である事象\(\mathcal E_T\)の上で、補題~\ref{lem:validity_interval_tightening}は二つのことを示す。伝播包絡線と再帰的に狭めた包絡線が\(f\)を挟むこと、および幅\(w_t(x)\)が\(t\)について単調非増加であることである。
+-補題~\ref{lem:inst_regret_by_width}は、瞬時リグレットを選択点の幅\(w_t(x_{t+1})\)で上から抑える。この上界を足し合わせると（補題~\ref{lem:cum_regret_by_width}）、累積リグレットの評価は、クエリ列に沿った累積幅の評価に帰着する。
+-ギャップの大きいラウンドを、二進幅スケール\(\varepsilon_m\)ごとに遠方ラウンドと近傍ラウンドに分ける。
+-遠方ラウンドは幾何学的である。選択点どうしが互いに十分離れているので、ノイズなし設定と同様に、充填議論でその数を抑えられる（補題~\ref{lem:cube_packing_bound}、\ref{lem:far_term_bound_covering}）。
+-近傍ラウンドは統計的不確実性にも依存する。選択点が過去のクエリ点に近いだけでは幅は縮まらず、選択点を含む活性セルの信頼半径も縮む必要がある（補題~\ref{lem:width_to_neighbor}）。
+-スケール\(m\)では、近傍ラウンド一つの寄与は高々\(\varepsilon_m\)のオーダーであり、一つのセルに必要な訪問回数は\(n_m^{\mathrm{loc}}\)であり、関連するセルの数は\(\mathrm{Pack}(\mathcal X,c r_m)\)で抑えられる（補題~\ref{lem:pre_near_counting}、および付録~\ref{app:near_term_bound}の補題~\ref{lem:near_term_bound_local_threshold}）。
+-\(c r_m>\sqrt d=\operatorname{diam}(\mathcal X)\)となる粗いスケールは、\(L<c/(8\sqrt d)\)のときにだけ現れる。このスケールでは充填数は1であり、代わりに各ラウンドのリグレットを\(L\operatorname{diam}(\mathcal X)\)で抑える。
+-命題~\ref{prop:noisy_regret_epsilon_form}は、遠方項と近傍項の上界を小ギャップ項\(\epsilon T\)と組み合わせて、\(\epsilon\)-形式のリグレット上界を与える。これを\(\epsilon\)について最適化すると、定理~\ref{thm:regret_bound_local_threshold_maintext}を得る。
+-\(\sigma>0\)を固定すると統計項が漸近的に支配的となり、系~\ref{cor:fixed_positive_noise_rate}を得る。
++良事象上では、上側包絡線は真の関数を上から抑え、時間について単調非増加であり、空間について $L$-Lipschitzである。
++観測後誤差 $\omega_t=\overline f_t(x_t)-f(x_t)$ を用いると、
++リグレットは幾何項と $2\sum_t\omega_t$ の和で抑えられる（補題~\ref{v3:lem-post-reduction}、\ref{v3:lem-post-one}）。
++各 $\omega_t$ を、観測点を含むセルの半径と観測後の信頼半径で評価し、訪問回数について和を取る。
++その結果、元の多重スケール方策のリグレットを任意の保持スケールで評価できる（命題~\ref{v3:prop-single-scale}）。
++保持スケールの中で空間近似誤差と統計誤差を釣り合わせることで、定理~\ref{thm:regret_bound_local_threshold_maintext}を得る。
++この解析上のスケール選択は、アルゴリズムの深さや更新則を変更しない。
++幅に基づく近傍・遠方の計数は、命題~\ref{prop:noisy_regret_epsilon_form}と付録~\ref{app:near_optimality_dimension}の補助解析として扱う。
++近最適次元による次数の精緻化には、局所被覆条件に加えて、必要なスケールを保持する深さ条件が必要である。
++
++近似最大化では、同じ実行について
++\begin{equation}
++ \Delta_{t+1}\le2w_t(x_{t+1})+L\rho(\mathcal G)\label{eq:inst_regret_grid}
++\end{equation}
++も成り立つ。系~\ref{cor:finite_grid_maximization}の条件は同じ次数を保証する十分条件であり、必要条件とは主張しない。
++実験の格子はこの条件を2倍の余裕で満たす（注意~\ref{rem:grid_instantiation}）。
++
+ 
+ \section{実験}
+ \label{sec:experiments}
+@@ -1093,19 +1129,24 @@
+ \section{結論}
+ \label{sec:conclusion}
+ 
+-本論文では、Piyavskii--Shubert（PS）型の錐状包絡線最大化を維持しながら、元の\(d\)次元入力空間における累積リグレットを解析した。ノイズなし設定では、単一の幾何学的計算から
++本論文では、Piyavskii--Shubert（PS）型の錐状包絡線最大化を維持しながら、元の $d$ 次元入力空間における累積リグレットを解析した。ノイズなし設定では、任意の初期点と同点処理について
+ \[
+-R_T=
++R_T\le
+ \begin{cases}
+-O(L\log T), & d=1,\\
+-O_d\!\left(LT^{(d-1)/d}\right), & d\ge2
++2L,&d=1,\\
++3\sqrt d\,LT^{(d-1)/d},&d\ge2
+ \end{cases}
+ \]
+-を導いた。ノイズあり設定では、Lipschitz伝播上側信頼限界（LiP-UCB）を提案し、条件付きsub-Gaussianノイズの下で、幾何項と統計項からなる高確率累積リグレット上界を証明した。固定された\(d\)、\(L\)、\(\sigma>0\)に対しては統計項が漸近的に支配的となり、そのホライズン指数は対数因子を除いて既知のminimax指数\((d+1)/(d+2)\)と一致する。したがって、本論文は、PS型構造を維持したノイズなし・ノイズあり方策に対して、元の入力空間上の累積リグレット保証を与えた。
++を示した。固定した $d,L$ では、既存の単純リグレット下界から得られる累積下界と次数が一致する。ノイズあり設定ではLiP-UCBを提案し、条件付きsub-Gaussianノイズの下で
++\[
++R_T=O_{d,c,C_{\mathcal Z}}\!\left(LT^{(d-1)/d}+
++(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\right)
++\]
++という高確率上界を証明した。対数因子 $\Lambda_T$ は統計項にのみ現れる。固定した $d,L,\sigma>0$ では統計項が漸近的に支配的となり、$T$ の指数は既知のminimax指数と一致する。アルゴリズムに与えるノイズ上限も0なら、有限スケールのLiP-UCBにも同じ幾何的次数が成立する。
+ 
+ 七つの合成問題と五つの観測モデルを組み合わせた数値実験では、各手法が自身の解析で定めた定数を用いるとき、LiP-UCBは一様には優れなかった。しかし、多重スケール包絡により、LiP-UCBは不適切な固定スケールを選んだときの大きなリグレットを避けた（最悪の固定スケールに対する中央値の比は\(0.22\)--\(0.62\)）。また、LiP-UCBの構成要素は、様々な問題設定に柔軟に対応することを可能にする。本論文の中心的な貢献は累積リグレット保証であり、数値実験はLiP-UCBの有限ホライズンにおける挙動を補足するものである。
+ 
+-解析上は、序論で設定した二つの部分問題にそれぞれ答えた。ノイズなし解析では、既知の最近傍型1ステップ上界を、元の\(d\)次元空間におけるpacking numberとlayer-cake表現に結び付け、累積リグレットへ変換した。これにより、多次元問題を一次元経路へ帰着する必要がなくなった。ノイズあり解析では、時間一様な信頼区間をLipschitz錐として伝播し、伝播後の包絡線幅によって瞬時リグレットを制御した。さらに、各二進幅スケールの近傍ラウンドと遠方ラウンドを数えることで、累積リグレットの高確率上界を得た。この結果は、\citet{bouttier2020ps}の多次元packing numberによる評価複雑度解析と、\citet{gokcesu2024ps_aaai}の累積リグレット解析に関連しつつ、元の多次元入力空間、高確率保証、および近傍観測の共有を同じPS型解析の下で扱う。近似包絡線最大化を含む計算効率の改善、\(L\)と\(\sigma\)の適応的推定、および高次元問題への拡張は、今後の重要な課題である。
++解析の中心は、選択則から得られる二点間のギャップ制約と、可変半径の領域の充填である。ノイズなし設定では、この制約からギャップの乗和を直接抑えた。ノイズあり設定では、再帰的な区間縮小を用いて観測後誤差を将来の選択へ結び付け、幾何項と観測誤差の総和に分けた。これにセル訪問回数に基づく信頼半径の総和評価を組み合わせ、アルゴリズムのスケール深さを変えずに主定理を導いた。有限格子保証も近似最大化を行う実行自体に適用される。近似包絡線最大化を含む計算効率の改善、$L$ と $\sigma$ の適応的推定、および高次元問題への拡張は、今後の課題である。
+ 
+ 最後に、本研究がLipschitz bandit分野に与えるより広い意味を述べる。Lipschitz banditは行動空間の距離構造を利用する幾何学的な逐次意思決定問題であるが、HOOやZoomingに代表される既存手法では、アルゴリズム上の幾何は主として階層セルや適応的な被覆球として表現され、その解析ではcovering・packing数が探索の複雑度を制御するために用いられてきた。これに対し、本研究は、セル単位の統計量を大域的なLipschitz錐状信頼包絡線へ変換し、その空間的な収縮を元の\(d\)次元packing geometryによって累積リグレットへ結び付けた。この接続により、各空間解像度でどれだけ多くの未解決領域が共存し得るかと、ある領域の観測がLipschitz伝播を通じて周囲の不確実性をどの範囲まで縮小し得るかを、同じ多重スケール幾何の上で捉えられる。この表現は、covering・packing geometryを実行後の探索系列を評価する複雑度尺度として用いるだけでなく、次の問い合わせ点を決める獲得規則へ組み込む可能性を与える。より広くは、Lipschitz banditにおける幾何を、問題の難しさを事後的に記述する解析量から、観測の配分を能動的に導くアルゴリズム設計原理へと拡張するための基点となり得る。
+ 
+@@ -1176,16 +1217,26 @@
+ が成り立つ。
+ 1次元Lipschitz問題では\(\alpha=1\)なので、\(K=\lceil T^{2/3}\rceil\)かつ\(\mathbb E[R_T]=\widetilde O(T^{2/3})\)である。
+ 
+-定理~\ref{thm:regret_bound_local_threshold_maintext}の右辺を\(B_T(\delta)\)と書く。
+-このとき、任意の\(\delta\in(0,1)\)について\(\Pr(R_T\le B_T(\delta))\ge1-\delta\)であり、\(d=1\)では\(B_T(\delta)=\widetilde O(L+(L\sigma^2)^{1/3}T^{2/3})\)である。
+-\(0\le R_T\le T\)なので、\(\delta=T^{-2}\)とすると
+-\[
+-\mathbb E[R_T]
+-\le B_T(T^{-2})+T^{-1}
+-=\widetilde O(T^{2/3})
+-\]
+-を得る。
+-最後の等号は、\(\delta\)が\(B_T(\delta)\)に対数的にしか入らないことから従う。
++\phantomsection\label{v3:proof-expectation}
++\begin{proof}[系~\ref{v3:cor-expectation}の証明]
++$\mathcal E_T$ 上で $R_T\le B_T(\delta)$、$\Prob(\mathcal E_T^c)\le\delta$ である。
++式\eqref{eq:trivial-regret}を $D_T=T\min\{1,L\sqrt d\}$ と書くと、
++\begin{align}
++ \E[R_T]
++ &=\E[R_T\ind_{\mathcal E_T}]+\E[R_T\ind_{\mathcal E_T^c}]\\
++ &\le B_T(\delta)\Prob(\mathcal E_T)+D_T\Prob(\mathcal E_T^c)\\
++ &\le B_T(\delta)+\delta D_T.
++\end{align}
++ここでは実行に用いた信頼水準と、上界に代入する信頼水準を同一にする。
++$\delta=T^{-2}$ とすると、$D_T\le T$ から $\delta D_T\le T^{-1}$ である。
++また、
++\begin{equation}
++ \Lambda_T(T^{-2})=\log\frac{\pi^2T^4S_M}{3}
++\end{equation}
++なので、固定した問題パラメータでは対数の次数も $O(\log T)$ のままである。
++したがって期待値上界も、幾何項の次数と統計項の $T$ の指数を保つ。
++\end{proof}
++固定した $L,\sigma>0$ と $\delta=T^{-2}$ では、期待累積リグレットは $\widetilde O(T^{2/3})$ となる。
+ 
+ 両結果は、1次元において同じホライズン指数をもつ。
+ 一方、保証の形式と仮定は異なる。
+@@ -1320,1556 +1371,1573 @@
+ そのため、近傍の観測が孤立した誤評価を修正できる。
+ 
+ 
+-\section{ノイズなし解析の証明}
+-\label{app:noiseless_proofs}
+-
+-\subsection{補題~\ref{lem:inst_regret_2L_d}の証明}
+-\label{app:proof_inst_regret_2L_d}
+-
++\section{ノイズなし解析の証明}\label{app:noiseless_proofs}
++\subsection{補題~\ref{lem:inst_regret_2L_d}の証明}\label{app:proof_inst_regret_2L_d}
++\phantomsection\label{v3:proof-ps-pair}
+ \begin{proof}
+-\(t\ge1\)を固定し、
+-\[
+-i^\star\in\arg\min_{1\le i\le t}\|x_{t+1}-x_i\|
+-\]
+-とする。
+-このとき、\(d_t(x_{t+1})=\|x_{t+1}-x_{i^\star}\|\)である。
+-仮定~\ref{asm:lipschitz}より、\(\mathcal X\)上で\(f\le\hat f_t\)である。
+-また、\(x_{t+1}\)は\(\hat f_t\)を最大化する。
+-これらと、\(\hat f_t\)の定義と、同じ添字\(i^\star\)でのLipschitz連続性から、
+-\[
+-f(x^\star)
+-\le \hat f_t(x^\star)
+-\le \hat f_t(x_{t+1})
+-\le f(x_{i^\star})+L\,d_t(x_{t+1})
+-\le f(x_{t+1})+2L\,d_t(x_{t+1})
+-\]
+-を得る。
+-これは\eqref{eq:inst_regret_d}である。
++任意の $1\le i<j\le T$ を固定する。$x_j$ の選択直前には
++$i$ 回目の評価が包絡線に含まれている。式\eqref{eq:ps_proxy_noiseless}の楽観性と選択則から、
++\begin{align}
++ f^\star=f(x^\star)
++ &\le\widehat f_{j-1}(x^\star)\\
++ &\le\max_{x\in\X}\widehat f_{j-1}(x)
++   =\widehat f_{j-1}(x_j)\\
++ &=\min_{1\le k<j}\{f(x_k)+L\norm{x_j-x_k}\}\\
++ &\le f(x_i)+L\norm{x_j-x_i}.
++ \label{eq:ps-key-chain}
++\end{align}
++両端から $f(x_i)$ を引くと
++$\Delta_i\le L\norm{x_j-x_i}$ を得る。
++次に、同じ関数の二点間の差を用いて
++\begin{align}
++ \Delta_j
++ &=f^\star-f(x_j)\\
++ &=f^\star-f(x_i)+f(x_i)-f(x_j)\\
++ &\le\Delta_i+|f(x_i)-f(x_j)|\\
++ &\le\Delta_i+L\norm{x_j-x_i}\\
++ &\le2L\norm{x_j-x_i}.
++\end{align}
++さらに、
++\begin{align}
++ \Delta_i+\Delta_j
++ &\le2\Delta_i+L\norm{x_j-x_i}\\
++ &\le3L\norm{x_j-x_i}.
++\end{align}
++この最後の不等式は左右とも二点について対称であるから、時刻の大小を問わず使える。
++$j=t+1$ として $i\le t$ の中の最近傍を選べば、
++$\Delta_{t+1}\le2L d_t(x_{t+1})$ が従う。
+ \end{proof}
+ 
+-
+-\subsection{補題~\ref{lem:packing_dt_r_far}の証明}
+-\label{app:proof_packing_dt_r_far}
+-
+-\begin{lemma}[最近傍距離が大きいラウンドに対する充填上界]
++\noindent\textbf{重複点。}
++$i\ne j$ で $x_i=x_j$ なら $0\le\Delta_i+\Delta_j\le0$ なので、両方のギャップは0である。
++したがって正のギャップを持つ重複点は現れない。後の和では、ギャップ0の重複点を残してよい。
++
++\subsection{補題~\ref{lem:packing_dt_r_far}の証明}\label{app:proof_packing_dt_r_far}
++\begin{lemma}[最近傍距離が大きいラウンドの充填上界]
+ \label{lem:packing_dt_r_far}
+-\(d\ge1\)、\(T\ge2\)、\(x_1,\dots,x_T\in[0,1]^d\)とし、\(d_t\)と\(v_d\)は節~\ref{sec:preliminaries}のとおりとする。
+-\(r>0\)に対して、
+-\[
+-N_r(T)\triangleq \#\bigl\{t\in\{1,\dots,T-1\}: d_{t}(x_{t+1}) \ge r\bigr\}
+-\]
+-と定義する。
+-このとき、すべての\(r>0\)に対して
+-\begin{equation}
+-\label{eq:packing_dt_r_far}
+-N_r(T)\le \frac{(1+r)^d}{v_d(r/2)^d}
+-\end{equation}
+-が成り立つ。
++任意の点列 $x_1,\ldots,x_T\in[0,1]^d$ に対して
++\begin{equation}
++ N_r(T)=\#\{t\in\{1,\ldots,T-1\}:d_t(x_{t+1})\ge r\}
++\end{equation}
++と定義する。このとき、すべての $r>0$ について
++\begin{equation}
++ N_r(T)\le\frac{(1+r)^d}{v_d(r/2)^d}.
++ \label{eq:packing_dt_r_far}
++\end{equation}
+ \end{lemma}
+-
+ \begin{proof}
+-\(m=N_r(T)\)とし、\(d_{t_k}(x_{t_k+1})\ge r\)を満たすラウンドを\(t_1<\cdots<t_m\)とする。
+-また、\(z^{(k)}\triangleq x_{t_k+1}\)とおく。
+-\(a<b\)ならば、点\(z^{(a)}\)は\(\{x_1,\dots,x_{t_b}\}\)に含まれる。
+-よって、
+-\[
+-\|z^{(b)}-z^{(a)}\|
+-\ge d_{t_b}(x_{t_b+1})
+-\ge r
+-\]
+-である。
+-したがって、各\(z^{(k)}\)を中心とする半径\(r/2\)の開球は、互いに交わらない。
+-これらの開球は、体積\((1+r)^d\)の直方体\([-r/2,\,1+r/2]^d\)に含まれる。
+-体積を比べると\(m\,v_d(r/2)^d\le(1+r)^d\)となり、これは\eqref{eq:packing_dt_r_far}である。
++該当時刻を $t_1<\cdots<t_n$、$z_k=x_{t_k+1}$ とする。
++$a<b$ なら $t_a+1\le t_b$ なので $z_a$ は時刻 $t_b$ までの既観測点に含まれ、
++\begin{equation}
++ \norm{z_b-z_a}\ge d_{t_b}(x_{t_b+1})\ge r.
++\end{equation}
++半径 $r/2$ の開球が二つ交われば、三角不等式から中心間距離が $r$ 未満となり矛盾する。
++したがって開球は互いに交わらない。
++すべての球は $[-r/2,1+r/2]^d$ に含まれるから、体積の加法性より
++\begin{equation}
++ n v_d(r/2)^d\le(1+r)^d.
++\end{equation}
++$n=N_r(T)$ を代入すれば主張を得る。
+ \end{proof}
+ 
+-
+-\subsection{補題~\ref{lem:geom_sum_dt_layercake}の証明}
+-\label{app:proof_geom_sum_dt_layercake_short}
+-
++\subsection{ギャップの乗和と累積リグレットの評価}\label{app:proof_geom_sum_dt_layercake_short}
++\phantomsection\label{v3:proof-gap-packing}
++\begin{proof}[補題~\ref{v3:lem-gap-packing}の証明]
++$a_i=0$ の添字は和に影響しないので、まず $a_i>0$ の添字だけを考える。
++各添字に対して
++\begin{equation}
++ \rho_i=\frac{a_i}{KL\sqrt d},\qquad
++ Q_i=\prod_{k=1}^{d}(x_{i,k}-\rho_i,x_{i,k}+\rho_i)
++ \label{eq:variable-cubes}
++\end{equation}
++と置く。仮定 $a_i\le L\sqrt d$ と $K\ge1$ より $0<\rho_i\le1$ である。
++
++\step{領域が互いに交わらないこと。}
++仮定とノルムの比較から
++\begin{align}
++ \rho_i+\rho_j
++ &=\frac{a_i+a_j}{KL\sqrt d}\\
++ &\le\frac{\norm{x_i-x_j}}{\sqrt d}\\
++ &\le\|x_i-x_j\|_\infty.
++ \label{eq:variable-disjoint}
++\end{align}
++最後の不等式は
++$\norm{v}^2=\sum_k v_k^2\le d\max_k|v_k|^2$
++を平方根にしたものである。
++最大の座標差を達成する座標 $k$ では
++$|x_{i,k}-x_{j,k}|\ge\rho_i+\rho_j$ なので、
++二つの開区間はその座標方向で交わらない。よって $Q_i\cap Q_j=\varnothing$ である。
++
++\step{境界付近でも必要な体積が残ること。}
++任意の $x\in[0,1]$ と $0<\rho\le1$ について
++\begin{equation}
++ \operatorname{length}((x-\rho,x+\rho)\cap[0,1])
++ =\min\{x,\rho\}+\min\{1-x,\rho\}\ge\rho.
++\end{equation}
++実際、$x\ge\rho$ または $1-x\ge\rho$ なら一方だけで $\rho$ 以上であり、
++どちらでもなければ和は $x+(1-x)=1\ge\rho$ である。
++座標ごとの長さを掛けて
++\begin{equation}
++ \Vol(Q_i\cap\X)\ge\rho_i^d.
++\end{equation}
++互いに交わらない領域の体積を足すと
++\begin{align}
++ \sum_{i:a_i>0}\left(\frac{a_i}{KL\sqrt d}\right)^d
++ &=\sum_{i:a_i>0}\rho_i^d\\
++ &\le\sum_{i:a_i>0}\Vol(Q_i\cap\X)\\
++ &\le\Vol(\X)=1.
++\end{align}
++これが式\eqref{eq:packing-moment}である。
++
++\step{通常の和への変換。}
++$d>1$ では共役指数 $d$ と $d/(d-1)$ に対するヘルダーの不等式より
++\begin{align}
++ \sum_{i=1}^{n}a_i
++ &\le\left(\sum_{i=1}^{n}a_i^d\right)^{1/d}
++      \left(\sum_{i=1}^{n}1^{d/(d-1)}\right)^{(d-1)/d}\\
++ &\le KL\sqrt d\,n^{(d-1)/d}.
++\end{align}
++$d=1$ では $d$ 乗和自体が通常の和である。
++$n=0$ は空和の規約による。
++\end{proof}
++
++\phantomsection\label{v3:proof-ps-main}
++\begin{proof}[定理~\ref{thm:regret_bound_d_geometric}の証明]
++式\eqref{eq:gap-cap}と補題~\ref{lem:inst_regret_2L_d}から、$a_t=\Delta_t,K=3$ は補題~\ref{v3:lem-gap-packing}の仮定を満たす。
++したがって
++\begin{equation}
++ \sum_{t=1}^{T}\Delta_t^d\le(3L\sqrt d)^d,
++ \qquad R_T\le3L\sqrt d\,T^{(d-1)/d}.
++\end{equation}
++これは $d\ge2$ の結論を与える。$d=1$ の定数を改善するため、以下では別に座標順を用いる。
++
++\step{任意の初期点のままで最適点を解析上追加する。}
++$T$ 個の評価点と、解析用の $x^\star$ を一つ加えた $T+1$ 点を
++\begin{equation}
++ z_1\le\cdots\le z_{T+1},\qquad a_k=\Delta(z_k)
++\end{equation}
++と並べる。重複は残す。追加した点のギャップは0なので
++$\sum_{k=1}^{T+1}a_k=R_T$ である。
++$x^\star$ は追加評価しない。方策がその位置を知る必要もない。
++
++隣接対が二つの実評価点なら補題~\ref{lem:inst_regret_2L_d}より
++$a_k+a_{k+1}\le3L(z_{k+1}-z_k)$ である。
++一方が追加した最適点なら、他方のギャップは
++$L|z_k-z_{k+1}|$ 以下なので同じ不等式が成立する。
++したがって
++\begin{align}
++ 2R_T-a_1-a_{T+1}
++ &=\sum_{k=1}^{T}(a_k+a_{k+1})\\
++ &\le3L\sum_{k=1}^{T}(z_{k+1}-z_k)\\
++ &=3L(z_{T+1}-z_1).
++ \label{eq:one-dimensional-sum}
++\end{align}
++$z_1\le x^\star\le z_{T+1}$ だから、
++\begin{align}
++ a_1+a_{T+1}
++ &\le L(x^\star-z_1)+L(z_{T+1}-x^\star)\\
++ &=L(z_{T+1}-z_1).
++\end{align}
++よって
++\begin{equation}
++ 2R_T\le4L(z_{T+1}-z_1)\le4L,
++ \qquad R_T\le2L.
++\end{equation}
++この議論は $T=1$ にも適用できる。
++より直接には $R_1\le L$ である。
++全ての不等式は一つの固定関数と一つの実現した評価点列に対して成立する。
++\end{proof}
++
++\begingroup
++\renewcommand{\theaddedproposition}{B.1}
++\begin{addedproposition}[任意の点列の最近傍距離和]
++\label{lem:geom_sum_dt_layercake}
++任意の $x_1,\ldots,x_T\in[0,1]^d$ と $T\ge2$ について
++\begin{equation}
++ \sum_{t=1}^{T-1}d_t(x_{t+1})\le C_d^{\mathrm{geom}}
++ \begin{cases}
++ 1+\log(T-1),&d=1,\\
++ (T-1)^{(d-1)/d},&d\ge2
++ \end{cases}
++ \label{eq:geom_sum_dt_bound}
++\end{equation}
++となる $d$ のみの定数が存在する。
++この結果は補助評価であり、定理~\ref{thm:regret_bound_d_geometric}の主証明には使わない。
++\end{addedproposition}
++\endgroup
+ \begin{proof}
+-\(N_r(T)\)を補題~\ref{lem:packing_dt_r_far}のとおりとする。
+-\(d_t(x_{t+1})=\int_0^\infty\mathbf 1\{d_t(x_{t+1})\ge r\}\,dr\)であり、\(d_t(x_{t+1})\le\mathrm{diam}([0,1]^d)=\sqrt d\)である。
+-これを\(t=1,\dots,T-1\)について足し合わせると、layer-cake恒等式
+-\[
+-\sum_{t=1}^{T-1} d_t(x_{t+1})
+-=
+-\int_0^{\sqrt d} N_r(T)\,dr
+-\]
+-を得る。
+-\(C_d^0\triangleq 2^{2d}/v_d\)とおく。
+-このとき、\(N_r(T)\)は次の三つの上界を満たす。
+-\begin{align*}
+-N_r(T)&\le T-1, && r>0,\\
+-N_r(T)&\le C_d^0r^{-d}, && 0<r\le1,\\
+-N_r(T)&\le\frac{2^d}{v_d}\Bigl(1+\frac1r\Bigr)^d\le C_d^0, && r\ge1.
+-\end{align*}
+-第一の上界は自明である。
+-第二の上界は、\(0<r\le1\)では\((1+r)^d\le2^d\)なので、\eqref{eq:packing_dt_r_far}から従う。
+-第三の上界は、\(r\ge1\)において\eqref{eq:packing_dt_r_far}から従う。
+-ここで、
+-\[
+-r_0\triangleq\min\Bigl\{1,\Bigl(\frac{C_d^0}{T-1}\Bigr)^{1/d}\Bigr\}
+-\]
+-と定義する。
+-\(r_0<1\)のとき\(C_d^0r_0^{-d}=T-1\)なので、\(r_0\)は第一と第二の上界が一致する半径である。
+-三つの上界を、それぞれ区間\([0,r_0]\)、\([r_0,1]\)、\([1,\sqrt d]\)で用いると、
+-\[
+-\sum_{t=1}^{T-1} d_t(x_{t+1})
+-\le
+-(T-1)r_0
+-+C_d^0\int_{r_0}^{1}r^{-d}\,dr
+-+C_d^0(\sqrt d-1)
+-\]
+-を得る。
+-\(d=1\)のとき、
+-\[
+-(T-1)r_0\le C_1^0,
+-\qquad
+-\int_{r_0}^1r^{-1}\,dr=\log(1/r_0)\le\log(T-1)+O(1)
+-\]
+-である。
+-よって、上界\(C_1^{(\mathrm{geom})}(1+\log(T-1))\)を得る。
+-\(d\ge2\)のとき、\(\int_{r_0}^1r^{-d}\,dr\le r_0^{1-d}/(d-1)\)である。
+-また、\(r_0\)の選び方から、
+-\[
+-(T-1)r_0=O_d\bigl((T-1)^{(d-1)/d}\bigr),
+-\qquad
+-r_0^{1-d}=O_d\bigl((T-1)^{(d-1)/d}\bigr)
+-\]
+-である。
+-\(O_d(1)\)項を定数へ吸収すると、\eqref{eq:geom_sum_dt_bound}が示される。
++$n=T-1$、$C'_d=2^{2d}/v_d$ とする。非負量の積分表示から
++\begin{align}
++ \sum_{t=1}^{T-1}d_t(x_{t+1})
++ &=\sum_{t=1}^{T-1}\int_0^{\sqrt d}\ind\{d_t(x_{t+1})\ge r\}\,dr\\
++ &=\int_0^{\sqrt d}N_r(T)\,dr.
++\end{align}
++補題~\ref{lem:packing_dt_r_far}と自明な個数上界から、
++\begin{equation}
++ N_r(T)\le n,\qquad
++ N_r(T)\le C'_d r^{-d}\ (0<r\le1),\qquad
++ N_r(T)\le C'_d\ (r\ge1).
++\end{equation}
++$r_0=\min\{1,(C'_d/n)^{1/d}\}$ と置くと
++\begin{equation}
++ \int_0^{\sqrt d}N_r(T)\,dr
++ \le nr_0+C'_d\int_{r_0}^{1}r^{-d}\,dr+C'_d(\sqrt d-1).
++ \label{eq:distance-integral}
++\end{equation}
++$r_0=1$ なら $n\le C'_d$ なので、右辺は $d$ だけの定数で抑えられる。
++$r_0<1$ の場合、$d=1$ では $nr_0=C'_1$、
++$\int_{r_0}^1r^{-1}dr=\log(n/C'_1)$ である。
++$d>1$ では
++\begin{align}
++ nr_0&=(C'_d)^{1/d}n^{(d-1)/d},\\
++ \int_{r_0}^{1}r^{-d}dr
++ &=\frac{r_0^{1-d}-1}{d-1}
++ \le\frac{(C'_d/n)^{(1-d)/d}}{d-1}.
++\end{align}
++式\eqref{eq:distance-integral}へ代入して主張を得る。
+ \end{proof}
+-\section{ノイズあり解析の証明}
+-\label{app:noisy_proofs}
+-
+-本付録では、条件付きsub-Gaussianノイズ下のLiP-UCBについて、節~\ref{sec:noisy_ps_ucb_interval_tightening}の結果を証明する。
+-本付録全体を通して、仮定~\ref{asm:lipschitz}と仮定~\ref{ass:conditional_subgaussian_noise}が成り立つとする。
+-仮定~\ref{ass:scale_depth}と仮定~\ref{ass:multiscale_cover}は、有限な複数スケールの上界が必要とする箇所で明示的に用いる。
+-まず記法を定め、セルの信頼区間が時間について一様に成り立つことを示す。
+-この証明では、適応的に選ばれたクエリ点を扱うためにマルチンゲールの議論を用いる。
+-次に、幅に基づくリグレット帰着、近傍項と遠方項の上界、累積リグレット定理を順に証明する。
+-
+-
++任意点列では、二進格子の中点を粗い順に追加すると、
++各解像度の最近傍距離和は $1/2$ となる。
++したがって距離和そのものに対数が残ることと、PSのリグレットが有界であることは両立する。
++
++\subsection{既存下界からの導出と乱択を含む直接構成}
++\phantomsection\label{v3:proof-literature-lower}
++\begin{proof}[系~\ref{v3:cor-minimax}の証明]
++同じ固定関数と同じ実行について、既観測最良点の単純リグレットを
++$s_T^{\mathrm{best}}=f^\star-\max_{t\le T}f(x_t)=\min_{t\le T}\Delta_t$ とすると、
++\begin{equation}
++ R_T=\sum_{t=1}^{T}\Delta_t\ge T\min_{t\le T}\Delta_t
++ =T s_T^{\mathrm{best}}.
++ \label{eq:lower-transfer}
++\end{equation}
++したがって、同じ関数クラスと方策クラスについて
++\begin{align}
++ \inf_{\mathcal A}\sup_f\E[R_T(\mathcal A,f)]
++ &\ge\inf_{\mathcal A}\sup_f T\E[s_T^{\mathrm{best}}(\mathcal A,f)]\\
++ &=T\inf_{\mathcal A}\sup_f\E[s_T^{\mathrm{best}}(\mathcal A,f)].
++ \label{eq:minimax-transfer}
++\end{align}
++これは時刻ごとに異なる最悪関数を選んで足す操作ではない。
++
++Malherbe--Vayatis\cite[命題6]{malherbe2017}の下界は
++\begin{equation}
++ \inf_{\mathcal A}\sup_{f\in\operatorname{Lip}(k)}
++ \E[s_T^{\mathrm{best}}]
++ \ge\frac{\operatorname{rad}(\X)}{8\sqrt d}\,kT^{-1/d}.
++ \label{eq:mv-bound}
++\end{equation}
++元の $\operatorname{Lip}(k)$ は実数値関数を許すので、値域制約は別に確認する。
++同命題の下界証明\cite{malherbe2017appendix}は、
++\begin{equation}
++ g(x)=\left(\frac{kD}{2}-k\norm{x-c}\right)_+,
++ \qquad
++ D=\frac{2\operatorname{rad}(\X)}{\sqrt d\,\lceil(2T)^{1/d}\rceil}
++ \label{eq:mv-bump}
++\end{equation}
++という関数を用いる。$\X=[0,1]^d$ では $\operatorname{rad}(\X)=1/2$ である。
++$k=\min\{L,1\}$ とすれば、$0\le g\le kD/2\le1$、
++かつ $g$ は $k$-Lipschitzなので $g\in\F$ である。
++よって、値域を制限した本設定でも同じ下界構成が使える。
++
++原命題の方策は履歴に依存する分布から次の点を選ぶので乱択を含む。
++固定した有限予算を知る方策も、その後の選択を任意に定めて無限列へ延長すれば同方策クラスに含まれる。
++式\eqref{eq:minimax-transfer}に\eqref{eq:mv-bound}を入れると
++\begin{equation}
++ V_T(L)\ge\frac{\min\{L,1\}}{16\sqrt d}\,T^{(d-1)/d}.
++\end{equation}
++固定した $d,L$ における上界との次数一致は定理~\ref{thm:regret_bound_d_geometric}から従う。
++\end{proof}
++
++\begingroup
++\renewcommand{\theaddedproposition}{B.2}
++\begin{addedproposition}[値域制約を含む直接下界の再提示]
++\label{v3:prop-direct-lower}
++$\F$ と $V_T(L)$ を節~\ref{sec:problem_setting}のとおりとすると、
++\begin{equation}
++ V_T(L)\ge c_d\min\{T,LT^{(d-1)/d}\},
++ \qquad c_d=\frac{1}{8\,2^{1/d}}.
++ \label{eq:direct-lower}
++\end{equation}
++したがって
++\begin{equation}
++ V_T(L)=\Theta_d\!\left(\min\{T,LT^{(d-1)/d}\}\right)
++ \label{eq:uniform-minimax}
++\end{equation}
++と書ける。定数 $c_d$ の最適性を主張しない。
++以下では、局所的なピークを隠す標準的な構成により、値域と乱択の扱いを明示して証明する。
++\end{addedproposition}
++\endgroup
++\begin{proof}
++$q=\lceil(2T)^{1/d}\rceil$、$N=q^d\ge2T$ とする。
++単位立方体を辺長 $1/q$ の $N$ 個の小立方体に分け、中心を $z_1,\ldots,z_N$ とする。
++$r=1/(2q)$、$a=\min\{1,Lr\}$ とし、
++\begin{equation}
++ f_j(x)=\pos{a-L\norm{x-z_j}}\qquad(1\le j\le N)
++ \label{eq:direct-bumps}
++\end{equation}
++を作る。
++
++\step{関数クラスへの所属。}
++距離関数は1-Lipschitzで、正部分を取る写像も1-Lipschitzなので
++\begin{equation}
++ |f_j(x)-f_j(y)|\le L\big|\norm{x-z_j}-\norm{y-z_j}\big|
++ \le L\norm{x-y}.
++\end{equation}
++また $0\le f_j\le a\le1$、$f_j(z_j)=a$ である。
++正の領域 $P_j=\{x:f_j(x)>0\}$ は半径 $a/L\le r$ の開球であり、
++小立方体の内部に含まれる。したがって $P_j$ は互いに交わらない。
++
++\step{乱択を固定したときの履歴の一致。}
++任意の適応的乱択方策を取り、全内部乱数を $u$ に固定する。
++すべての観測が0であった場合の決定的な評価点列を
++$x_1^0(u),\ldots,x_T^0(u)$ と書く。この $T$ 点が入る正の領域は高々 $T$ 個である。
++
++その点列が一度も $P_j$ に入らない添字 $j$ を固定する。
++初回点は観測前なので、実際の $f_j$ の下でも $x_1^0(u)$ であり、観測は0となる。
++第 $t-1$ 回までの履歴が0の履歴と一致したなら、
++第 $t$ 回の選択も $x_t^0(u)$ で、やはり観測は0となる。
++帰納法により全 $T$ 回の履歴が一致する。
++このとき $R_T(\mathcal A,f_j;u)=Ta$ である。
++
++\step{関数分布と内部乱数の順序。}
++関数の添字を、方策の乱数とは独立に $\{1,\ldots,N\}$ から一様に選ぶ。
++各 $u$ で少なくとも $N-T$ 個の添字が前の条件を満たすため
++\begin{equation}
++ \frac1N\sum_{j=1}^{N}R_T(\mathcal A,f_j;u)
++ \ge\frac{N-T}{N}Ta\ge\frac12Ta.
++\end{equation}
++内部乱数の期待値を取ると
++\begin{equation}
++ \sup_{f\in\F}\E_{\mathcal A}[R_T]
++ \ge\frac1N\sum_{j=1}^{N}\E_{\mathcal A}[R_T(\mathcal A,f_j)]
++ \ge\frac T2\min\{1,L/(2q)\}.
++\end{equation}
++$q\le2(2T)^{1/d}$ なので
++\begin{align}
++ \frac T2\min\{1,L/(2q)\}
++ &\ge\frac T2\min\left\{1,\frac{L}{4(2T)^{1/d}}\right\}\\
++ &\ge\frac{1}{8\,2^{1/d}}
++       \min\{T,LT^{(d-1)/d}\}.
++\end{align}
++任意の方策について成立するので下界を得る。
++上界は定理~\ref{thm:regret_bound_d_geometric}と $R_T\le T$ を組み合わせる。
++関数分布は予算に依存するが、実現した乱数にも途中の評価点にも依存しない。
++\end{proof}
++
++\noindent\textbf{一次元の初回下界。}
++$a=\min\{L,1\}$、$f_0(x)=ax$、$f_1(x)=a(1-x)$ とすれば
++\begin{equation}
++ \frac12\bigl(\E R_1(\mathcal A,f_0)+\E R_1(\mathcal A,f_1)\bigr)=a/2.
++\end{equation}
++以後の損失は非負なので $V_T(L)\ge a/2$。
++これは一次元で式\eqref{eq:direct-lower}より大きい定数を与える。
++
++\noindent\textbf{使用しない総和。}
++一般には $\sup_f\sum_t\E\Delta_t(f)\le\sum_t\sup_f\E\Delta_t(f)$ である。
++したがって右辺の下界を左辺の下界として使わない。
++Singh\cite[注6]{pmlr-v130-singh21a}の時刻ごとの単純リグレット下界の総和は本証明に用いない。
++式\eqref{eq:lower-transfer}と単一の固定関数分布に対する議論だけで十分である。
++
++\section{ノイズあり解析の証明}\label{app:noisy_proofs}
+ \subsection{設定と記法}
+ \label{app:noisy_setup}
+-
+-節~\ref{sec:noisy_algorithm}とアルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}の記法を用いる。
+-すなわち、セル\(C_m(z)=\mathcal X\cap B(z,r_m)\)、訪問回数\(N_t(z,m)\)、経験平均\(\hat\mu_t(z,m)\)、信頼半径\(\gamma_t(z,m)\)と信頼度配分\(\delta_{t,m,z}=6\delta/(\pi^2t^2S_M)\)、活性セルの集合\(\mathcal A_t\)、伝播した下限\(L_{t,z,m}\)と上限\(U_{t,z,m}\)、包絡線\(\underline g_t,\overline g_t\)と\(\underline f_t,\overline f_t\)（\(\underline f_0\equiv0\)、\(\overline f_0\equiv1\)）、半幅\(w_t(x)=(\overline f_t(x)-\underline f_t(x))/2\)、選択規則\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\)である。
+-仮定~\ref{ass:scale_depth}の\(\varepsilon_m=2^{-m}\)と\(r_m=\varepsilon_m/(8L)\)も用いる。
+-ただし、\(\varepsilon_m\)は\(m=M+1\)まで定義を延ばす。
+-定義~\ref{def:local_threshold_nmloc}の\(\Lambda_T\)、\(\bar\gamma_T\)、\(n_m^{\mathrm{loc}}\)も用いる。
+-さらに、最近傍距離を\(d_t(x)=\min_{1\le i\le t}\|x-x_i\|\)、ギャップを\(\Delta(x)=f(x^\star)-f(x)\)と書く。
+-
+-\(N_t(z,m)\ge1\)のとき、セルにおけるノイズなしの値の平均を
+-\[
+-\bar f_t(z,m)
+-\triangleq
+-\frac{1}{N_t(z,m)}\sum_{s=1}^{t}f(x_s)\,\mathbf 1\{x_s\in C_m(z)\}
+-\]
+-と定義する。
+-このとき、
+-\[
+-\hat\mu_t(z,m)-\bar f_t(z,m)
+-=
+-\frac{1}{N_t(z,m)}
+-\sum_{s=1}^{t}
+-\eta_s\,\mathbf 1\{x_s\in C_m(z)\}
+-\]
+-が成り立つ。
+-ラウンド\(t\)までの良事象を
+-\[
+-\mathcal E_t
+-\triangleq
+-\left\{
+-\left|\hat\mu_s(z,m)-\bar f_s(z,m)\right|\le\gamma_s(z,m)
+-\ \text{がすべての } s\in\{1,\dots,t\}\text{ と }(z,m)\in\mathcal A_s\text{ で成り立つ}
+-\right\}
+-\]
+-と定義する。
+-ただし、\(\mathcal E_0\)は全確率空間とする。
+-
+-\paragraph{セル数.}
+-仮定~\ref{ass:scale_depth}と仮定~\ref{ass:multiscale_cover}のもとで、\(a_T\triangleq\min\{1,\epsilon_T^\star\}\)とする。
+-\(M\)を最小の深さに選んだので、\(2^{-M}>a_T/4\)である。
+-\(r_m=\varepsilon_m/(8L)\)は\(m\)について減少するので、保持した各スケールで
+-\[
+-c r_m\ge c r_M>\frac{c\,a_T}{32L}
+-\]
+-が成り立つ。
+-\(c r_m>\sqrt d\)のときは、\([0,1]^d\)の二点間の距離が\(\sqrt d\)を超えないので、\(\mathrm{Pack}(\mathcal X,c r_m)=1\)である。
+-それ以外のときは\(c r_m\in(0,\sqrt d]\)であり、補題~\ref{lem:cube_packing_bound}より
+-\[
+-\mathrm{Pack}(\mathcal X,c r_m)
+-\le C_d^{\mathrm{pack}}(c r_m)^{-d}
+-\le C_d^{\mathrm{pack}}\left(\frac{32L}{c\,a_T}\right)^{d}
+-\]
+-となる。
+-式~\eqref{eq:center_set_size_condition}を\(m\)について足し合わせると、
+-\[
+-S_M
+-\le
+-C_{\mathcal Z}(M+1)
+-\left[
+-1+
+-C_d^{\mathrm{pack}}
+-\left(\frac{32L}{c\,a_T}\right)^d
+-\right]
+-\]
+-を得る。
+-したがって、\(d\)、\(L\)、\(\sigma\)、\(c\)、\(C_{\mathcal Z}\)を固定すると、\(\log S_M=O(\log T)\)である。
+-
+-\paragraph{二進集合.}
+-\(m\in\{0,\dots,M\}\)と\(\epsilon\in(2^{-M},1)\)に対して、幅の二進スライス、そのうちギャップが大きい部分、近傍ラウンドと遠方ラウンドを
+-\begin{align*}
+-\mathcal T_m
+-&\triangleq
+-\left\{
+-t\in\{1,\dots,T-1\}:
+-\varepsilon_{m+1}<w_t(x_{t+1})\le\varepsilon_m
+-\right\},
+-\qquad
+-\mathcal T_{m,\ge\epsilon}
+-\triangleq
+-\left\{
+-t\in\mathcal T_m:\Delta(x_{t+1})\ge\epsilon
+-\right\},
+-\\
+-\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}
+-&\triangleq
+-\left\{
+-t\in\mathcal T_{m,\ge\epsilon}:d_t(x_{t+1})\le r_m
+-\right\},
+-\qquad
+-\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}
+-\triangleq
+-\left\{
+-t\in\mathcal T_{m,\ge\epsilon}:d_t(x_{t+1})>r_m
+-\right\}
+-\end{align*}
+-と定義する。
+-\(\mathcal T_{m,\ge\epsilon}\)は、近傍部分と遠方部分の互いに素な和集合である。
+-
++セル統計と包絡線は節~\ref{sec:noisy_algorithm}のとおりとする。
++$t\le T$ までに制限した良事象を $\mathcal E_t$ とし、$\mathcal E_0$ は全確率空間とする。
++$\mathcal E_T\subseteq \mathcal E_t$ である。
++セル内の真の関数値の平均は同じセルに入った観測点の平均であり、
++セル中心の値そのものではない。その差は後でLipschitz条件により評価する。
++
++\noindent\textbf{観測後の誤差。}
++観測後の上界誤差を表す解析量は
++\begin{equation}
++ \omega_t=\ub_t(x_t)-f(x_t)\qquad(1\le t\le T)
++ \label{eq:post-error}
++\end{equation}
++である。$\mathcal E_T$ 上で非負となる。
++$x_t$ を選ぶ前の $\ub_{t-1}$ ではなく、$Y_t$ を取り込んだ後の $\ub_t$ を使う。
++付録~\ref{app:grid}の最大化誤差 $e_t$ とは別の記号である。
++
++\noindent\textbf{保持スケールとセル数。}
++$M=\lceil\log_2(2/a_T)\rceil$ より
++\begin{align}
++ \log_2(2/a_T)\le M&<\log_2(2/a_T)+1,\\
++ \frac{a_T}{4}<\eps_M&\le\frac{a_T}{2}.
++ \label{eq:depth-interval}
++\end{align}
++$r_m$ は $m$ について減少するから、
++$cr_m\ge cr_M>ca_T/(32L)$ である。
++補題~\ref{lem:cube_packing_bound}の充填上界と、$r>\sqrt d$ のとき $\Pack(\X,r)=1$ であることから
++\begin{align}
++ |\mathcal Z_m|
++ &\le C_{\mathcal Z}\left[1+C_d^{\mathrm{pack}}\left(\frac{32L}{ca_T}\right)^d\right],\\
++ S_M
++ &\le C_{\mathcal Z}(M+1)\left[1+C_d^{\mathrm{pack}}
++             \left(\frac{32L}{ca_T}\right)^d\right].
++ \label{eq:total-cells}
++\end{align}
++固定した $d,L,\sigma,c,C_{\mathcal Z}$ では、
++$a_T\ge\min\{1,LT^{-1/d}\}$ と $M=O(\log T)$ より
++$S_M$ は $T$ の多項式と $\log T$ の積で抑えられる。
++したがって $\log S_M=O(\log T)$ である。
++この評価には、付録~\ref{app:cube_packing}の幾何学的な充填上界を用いる。
++
++\noindent\textbf{幅に基づく計数のための二進集合。}
++$m=0,\ldots,M$ と $\eps\in(\eps_M,1)$ について
++\begin{align}
++ \mathcal T_m
++ &=\{t\in\{1,\ldots,T-1\}:\eps_{m+1}<w_t(x_{t+1})\le\eps_m\},\\
++ \mathcal T_{m,\ge\eps}
++ &=\{t\in\mathcal T_m:\Delta_{t+1}\ge\eps\},\\
++ \mathcal T^{\mathrm{near}}_{m,\ge\eps}
++ &=\{t\in\mathcal T_{m,\ge\eps}:d_t(x_{t+1})\le r_m\},\\
++ \mathcal T^{\mathrm{far}}_{m,\ge\eps}
++ &=\{t\in\mathcal T_{m,\ge\eps}:d_t(x_{t+1})>r_m\}
++ \label{eq:dyadic-sets}
++\end{align}
++とする。近傍と遠方は互いに素で、その和集合が $\mathcal T_{m,\ge\eps}$ である。
++これらの集合は命題~\ref{prop:noisy_regret_epsilon_form}と付録~\ref{app:near_optimality_dimension}に用い、定理~\ref{thm:regret_bound_local_threshold_maintext}の主証明には用いない。
+ 
+ \subsection{良事象と伝播包絡線の妥当性}
+ \label{app:proof_clean_event_and_validity}
+-
+ \begin{lemma}[良事象の確率]
+ \label{lem:clean_event_probability}
+-仮定~\ref{ass:conditional_subgaussian_noise}のもとで、任意の\(\delta\in(0,1)\)、ホライズン\(T\ge2\)、および信頼度配分\(\delta_{t,m,z}=6\delta/(\pi^2t^2S_M)\)をもつ任意の有限な複数スケールのセル族に対して、
+-\[
+-\mathbb P(\mathcal E_T)\ge 1-\delta.
+-\]
++仮定~\ref{ass:conditional_subgaussian_noise}を満たす予測可能な点列と、観測前に固定した任意の有限セル族を考える。
++式\eqref{eq:confidence-allocation}の配分を用いると
++\begin{equation}
++ \Prob(\mathcal E_T)\ge1-\delta.
++ \label{eq:good-probability}
++\end{equation}
++これは厳密最大化・近似最大化のいずれの点列にも成立する。
+ \end{lemma}
+-
+ \begin{proof}
+-方針を述べる。
+-各セルと各訪問回数\(n\)について、最初の\(n\)回の訪問でのノイズの和を、停止した指数型優マルチンゲールで抑える。
+-その後、セルと訪問回数について合併上界をとる。
+-
+-\emph{優マルチンゲール.}
+-セル\((z,m)\)を固定する。
+-\(x_t\)は\(\mathcal F_{t-1}\)-可測なので、指示変数\(\mathbf 1\{x_t\in C_m(z)\}\in\{0,1\}\)も\(\mathcal F_{t-1}\)-可測である。
+-すなわち、この指示変数は予測可能である。
+-したがって、任意の\(\lambda\in\mathbb R\)に対して、仮定~\ref{ass:conditional_subgaussian_noise}よりほとんど確実に
+-\begin{align}
+-&\mathbb E\!\left[
+-\exp\!\left(
+-\lambda\mathbf 1\{x_t\in C_m(z)\}\eta_t
+--\tfrac{\lambda^2\sigma^2}{2}\mathbf 1\{x_t\in C_m(z)\}
+-\right)
+-\,\middle|\,\mathcal F_{t-1}
+-\right]
+-\notag\\
+-&\quad=
+-1-\mathbf 1\{x_t\in C_m(z)\}
+-+\mathbf 1\{x_t\in C_m(z)\}\,
+-e^{-\lambda^2\sigma^2/2}\,
+-\mathbb E\!\left[e^{\lambda\eta_t}\,\middle|\,\mathcal F_{t-1}\right]
+-\le1
+-\label{eq:predictable_subgaussian_increment}
+-\end{align}
+-が成り立つ。
+-指数過程を
+-\[
+-M_t(\lambda)
+-\triangleq
+-\exp\left(
+-\lambda\sum_{s=1}^{t}\eta_s\mathbf 1\{x_s\in C_m(z)\}
+--\frac{\lambda^2\sigma^2}{2}N_t(z,m)
+-\right),
+-\qquad
+-M_0(\lambda)\triangleq1
+-\]
+-と定義する。
+-\(N_t(z,m)=N_{t-1}(z,m)+\mathbf 1\{x_t\in C_m(z)\}\)なので、\(M_t(\lambda)\)は\(M_{t-1}(\lambda)\)と式~\eqref{eq:predictable_subgaussian_increment}の指数関数との積である。
+-\(M_{t-1}(\lambda)\)は\(\mathcal F_{t-1}\)-可測なので、\(\mathbb E[M_t(\lambda)\mid\mathcal F_{t-1}]\le M_{t-1}(\lambda)\)である。
+-ゆえに、\(\{M_t(\lambda)\}_{t\ge0}\)は非負の優マルチンゲールである。
+-
+-\emph{訪問時刻.}
+-\(j\)回目の訪問時刻を\(\tau_j(z,m)\triangleq\inf\{t\ge1:N_t(z,m)=j\}\)と定義する（\(\inf\emptyset=\infty\)）。
+-\(t\ge1\)に対して
+-\[
+-\{\tau_j(z,m)=t\}
+-=\{N_{t-1}(z,m)=j-1\}\cap\{x_t\in C_m(z)\}
+-\in\mathcal F_{t-1}
+-\]
+-なので、\(\tau_j(z,m)\)は停止時刻である。
+-\(\tau_j(z,m)<\infty\)のとき\(\xi_j^{z,m}\triangleq\eta_{\tau_j(z,m)}\)、それ以外のとき\(\xi_j^{z,m}\triangleq0\)と定義する。
+-事象\(\{\tau_n(z,m)\le T\}\)上では\(N_{\tau_n(z,m)}(z,m)=n\)であり、
+-\begin{equation}
+-\sum_{s=1}^{\tau_n(z,m)}\eta_s\mathbf 1\{x_s\in C_m(z)\}
+-=
+-\sum_{j=1}^{n}\xi_j^{z,m}
+-\label{eq:stopped_noise_sum}
+-\end{equation}
+-が成り立つ。
+-したがって、この事象上で\(M_{\tau_n(z,m)}(\lambda)
+-=\exp(\lambda\sum_{j=1}^{n}\xi_j^{z,m}-\lambda^2\sigma^2n/2)\)である。
+-
+-\emph{固定した訪問回数での偏差.}
+-\(n\ge1\)を固定し、\(\sigma>0\)とする。
+-\(\tau_n(z,m)\wedge T\)は有界停止時刻なので、選択停止定理より
+-\[
+-\mathbb E\bigl[M_{\tau_n(z,m)\wedge T}(\lambda)\bigr]\le M_0(\lambda)=1
+-\]
+-が成り立つ。
+-\(a>0\)と\(\lambda>0\)を固定する。
+-事象\(\{\tau_n(z,m)\le T,\ \sum_{j=1}^{n}\xi_j^{z,m}\ge a\}\)上では\(\tau_n(z,m)\wedge T=\tau_n(z,m)\)である。
+-よって、この事象上で\(M_{\tau_n(z,m)\wedge T}(\lambda)\ge\exp(\lambda a-\lambda^2\sigma^2n/2)\)が成り立つ。
+-Markovの不等式でこの事象の確率を抑え、\(\lambda=a/(n\sigma^2)\)と選ぶと、
+-\[
+-\mathbb P\left(\tau_n(z,m)\le T,\ \sum_{j=1}^{n}\xi_j^{z,m}\ge a\right)
+-\le\exp\left(-\lambda a+\frac{\lambda^2\sigma^2n}{2}\right)
+-=\exp\left(-\frac{a^2}{2n\sigma^2}\right)
+-\]
+-を得る。
+-ノイズ\(-\eta_t\)も同じ\(\sigma\)で仮定~\ref{ass:conditional_subgaussian_noise}を満たすので、同じ議論で下側の裾も抑えられる。
+-そこで、
+-\[
+-\delta_{n,m,z}^{\mathrm{vis}}\triangleq\frac{6\delta}{\pi^2n^2S_M}
+-\qquad\text{とし、}\qquad
+-a=\sigma\sqrt{2n\log\bigl(2/\delta_{n,m,z}^{\mathrm{vis}}\bigr)}
+-\]
+-と選ぶ。
+-このとき\(2\exp(-a^2/(2n\sigma^2))=\delta_{n,m,z}^{\mathrm{vis}}\)なので、
+-\begin{equation}
+-\mathbb P\left(
+-\tau_n(z,m)\le T,\
+-\left|\sum_{j=1}^{n}\xi_j^{z,m}\right|
+->\sigma\sqrt{2n\log\bigl(2/\delta_{n,m,z}^{\mathrm{vis}}\bigr)}
+-\right)
+-\le
+-\delta_{n,m,z}^{\mathrm{vis}}
+-\label{eq:stopped_two_sided_subgaussian_tail}
+-\end{equation}
+-を得る。
+-\(\sigma=0\)のときは、任意の\(\lambda\in\mathbb R\)に対して、条件付きJensen不等式より
+-\[
+-1=\exp\bigl(\lambda\mathbb E[\eta_t\mid\mathcal F_{t-1}]\bigr)
+-\le\mathbb E\bigl[e^{\lambda\eta_t}\mid\mathcal F_{t-1}\bigr]\le1
+-\]
+-が成り立つ。
+-指数関数の狭義凸性より、\(\eta_t=0\)がほとんど確実に成り立つ。
+-よって、すべての\(\xi_j^{z,m}\)は\(0\)であり、式~\eqref{eq:stopped_two_sided_subgaussian_tail}の確率は\(0\)である。
+-
+-\emph{訪問回数からラウンドへ.}
+-\(N_t(z,m)=n\ge1\)を満たす\(t\le T\)を固定する。
+-このとき\(\tau_n(z,m)\le t\le T\)であり、区間\((\tau_n(z,m),t]\)には訪問が起きない。
+-よって、式~\eqref{eq:stopped_noise_sum}より
+-\[
+-\hat\mu_t(z,m)-\bar f_t(z,m)=\frac1n\sum_{j=1}^{n}\xi_j^{z,m}
+-\]
+-が成り立つ。
+-さらに\(n=N_t(z,m)\le t\)なので、
+-\[
+-\delta_{t,m,z}=\frac{6\delta}{\pi^2t^2S_M}\le\delta_{n,m,z}^{\mathrm{vis}}
+-\]
+-が成り立つ。
+-ゆえに、\(\sigma\sqrt{2\log(2/\delta_{n,m,z}^{\mathrm{vis}})/n}\le\gamma_t(z,m)\)が成り立つ。
+-したがって、式~\eqref{eq:stopped_two_sided_subgaussian_tail}の余事象がすべての\(n\in\{1,\dots,T\}\)で成り立つなら、\((z,m)\in\mathcal A_t\)を満たすすべての\(t\le T\)で\(|\hat\mu_t(z,m)-\bar f_t(z,m)|\le\gamma_t(z,m)\)が成り立つ。
+-
+-\emph{合併上界.}
+-式~\eqref{eq:stopped_two_sided_subgaussian_tail}をすべてのセルとすべての\(n\le T\)に適用する。
+-\(\sum_{m=0}^{M}|\mathcal Z_m|=S_M\)と\(\sum_{n\ge1}n^{-2}=\pi^2/6\)を用いると、
+-\[
+-\mathbb P(\mathcal E_T^c)
+-\le
+-\sum_{m=0}^{M}\sum_{z\in\mathcal Z_m}\sum_{n=1}^{\infty}
+-\frac{6\delta}{\pi^2n^2S_M}
+-=
+-\delta
+-\qedhere
+-\]
+-を得る。
++\step{指数型優マルチンゲール。}
++セル $(z,m)$ を固定し、$I_t=\ind\{x_t\in C_m(z)\}$、
++$S_t=\sum_{s\le t}I_s\eta_s$、$N_t=\sum_{s\le t}I_s$ とする。
++$I_t$ は $\mathcal F_{t-1}$-可測なので、任意の $\lambda\in\R$ について
++\begin{align}
++ &\E\left[
++ e^{\lambda I_t\eta_t-\lambda^2\sigma^2 I_t/2}
++ \mid\mathcal F_{t-1}\right]\\
++ &\quad=(1-I_t)+I_te^{-\lambda^2\sigma^2/2}
++              \E[e^{\lambda\eta_t}\mid\mathcal F_{t-1}]\le1.
++\end{align}
++したがって
++\begin{equation}
++ M_t(\lambda)=e^{\lambda S_t-\lambda^2\sigma^2N_t/2},\qquad M_0=1
++\end{equation}
++は非負優マルチンゲールである。
++適応的に選んだ訪問数を、固定標本数の独立な観測として扱う必要はない。
++
++\step{訪問回数を固定した偏差。}
++$n$ 回目のセル訪問時刻を
++$\tau_n=\inf\{t\ge1:N_t=n\}$ と定め、到達しない場合は $\infty$ とする。
++$\{\tau_n=t\}=\{N_{t-1}=n-1\}\cap\{I_t=1\}$ は $\mathcal F_{t-1}$ に属する。
++$\tau_n\wedge T$ は有界停止時刻なので、選択停止により
++\begin{equation}
++ \E[M_{\tau_n\wedge T}(\lambda)]\le1.
++\end{equation}
++$\sigma>0,a>0,\lambda>0$ とすると、
++$\{\tau_n\le T,S_{\tau_n}\ge a\}$ 上では
++$M_{\tau_n\wedge T}\ge e^{\lambda a-\lambda^2\sigma^2n/2}$ である。
++マルコフの不等式と $\lambda=a/(n\sigma^2)$ より
++\begin{align}
++ \Prob(\tau_n\le T,S_{\tau_n}\ge a)
++ &\le e^{-\lambda a+\lambda^2\sigma^2n/2}\\
++ &=e^{-a^2/(2n\sigma^2)}.
++\end{align}
++$-\eta_t$ に同じ議論を使うと
++\begin{equation}
++ \Prob(\tau_n\le T,|S_{\tau_n}|>a)
++ \le2e^{-a^2/(2n\sigma^2)}.
++\end{equation}
++$\delta^{\mathrm{vis}}_{n,m,z}=6\delta/(\pi^2n^2S_M)$ とし、
++$a=\sigma\sqrt{2n\log(2/\delta^{\mathrm{vis}}_{n,m,z})}$ を代入すると
++\begin{equation}
++ \Prob\left(\tau_n\le T,
++ \frac{|S_{\tau_n}|}{n}>
++ \sigma\sqrt{\frac{2\log(2/\delta^{\mathrm{vis}}_{n,m,z})}{n}}\right)
++ \le\delta^{\mathrm{vis}}_{n,m,z}.
++ \label{eq:visit-tail}
++\end{equation}
++
++\step{ノイズ上限が0の場合。}
++$\sigma=0$ なら、条件付きイェンセンの不等式より、例えば $\lambda=1$ について
++\begin{equation}
++ 1=e^{\E[\eta_t\mid\mathcal F_{t-1}]}
++ \le\E[e^{\eta_t}\mid\mathcal F_{t-1}]\le1.
++\end{equation}
++狭義凸性の等号条件から $\eta_t$ は条件付きで定数となり、条件付き平均が0なので
++$\eta_t=0$ がほとんど確実に成り立つ。
++有限個の時刻全体でもこの性質は同時に成立し、式\eqref{eq:visit-tail}の失敗確率は0である。
++
++\step{ラウンド時刻への変換と和集合上界。}
++$N_t(z,m)=n\ge1$ なら、$\tau_n\le t$ で、それ以降 $t$ まで追加訪問はない。
++したがって
++\begin{equation}
++ \widehat\mu_t(z,m)-\bar f_t(z,m)=S_{\tau_n}/n.
++\end{equation}
++$n\le t$ より $\delta_{t,m,z}\le\delta^{\mathrm{vis}}_{n,m,z}$ なので、
++ラウンド $t$ の信頼半径は式\eqref{eq:visit-tail}の半径以上である。
++全セルと $n\le T$ に対して和集合上界を取り、$\sum_{n\ge1}n^{-2}=\pi^2/6$ を用いると
++\begin{align}
++ \Prob(\mathcal E_T^c)
++ &\le\sum_{m=0}^{M}\sum_{z\in \mathcal Z_m}\sum_{n=1}^{T}
++       \frac{6\delta}{\pi^2n^2S_M}\\
++ &\le S_M\frac{6\delta}{\pi^2S_M}\frac{\pi^2}{6}=\delta.
++\end{align}
+ \end{proof}
+ 
+-
+-\begin{lemma}[縮小包絡線の妥当性と単調性]
++\begin{lemma}[包絡線の妥当性・単調性・Lipschitz連続性]
+ \label{lem:validity_interval_tightening}
+-\(f:\mathcal X\to[0,1]\)は仮定~\ref{asm:lipschitz}を満たすとし、アルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}のclip付き再帰更新を考える。
+-任意の\(t\in\{1,\dots,T\}\)に対して、良事象\(\mathcal E_t\)上で
+-\[
+-\underline g_t(x)\le f(x)\le \overline g_t(x)
+-\quad\text{かつ}\quad
+-\underline f_t(x)\le f(x)\le \overline f_t(x),
+-\qquad \forall x\in\mathcal X
+-\]
+-が成り立ち、したがって\(w_t(x)\ge0\)である。
+-また、良事象とは無関係に、すべての\(x\in\mathcal X\)と\(t\ge0\)に対して\(w_t(x)\le1/2\)と
+-\[
+-\overline f_{t+1}(x)\le \overline f_t(x),
+-\qquad
+-\underline f_{t+1}(x)\ge \underline f_t(x)
+-\]
+-が成り立つ。
+-したがって、\(w_t(x)\)は\(t\)について非増加である。
++仮定~\ref{asm:lipschitz}とアルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}の更新式の下で、$\mathcal E_t$ 上では
++\begin{equation}
++ \gl_t(x)\le f(x)\le\gu_t(x),\qquad
++ 0\le\lb_t(x)\le f(x)\le\ub_t(x)\le1.
++ \label{eq:validity}
++\end{equation}
++また、良事象とは無関係に $\ub_t\le\ub_{t-1}$、$\lb_t\ge\lb_{t-1}$、
++$w_t\le w_{t-1}$、$w_t\le1/2$ である。
++各 $\ub_t,\lb_t$ は $L$-Lipschitzである。
+ \end{lemma}
+-
+ \begin{proof}
+-\emph{現在のラウンドの包絡線.}
+-\(t\in\{1,\dots,T\}\)を固定し、\(\mathcal E_t\)が成り立つとする。
+-さらに、\(x\in\mathcal X\)と\((z,m)\in\mathcal A_t\)を固定する。
+-\(x_s\in C_m(z)\)を満たす各\(x_s\)は\(\|x_s-z\|\le r_m\)を満たす。
+-よって、\(|f(x_s)-f(z)|\le Lr_m\)をこれらの\(s\le t\)について平均すると、\(|\bar f_t(z,m)-f(z)|\le Lr_m\)を得る。
+-この不等式、\(\mathcal E_t\)、および\(z\)と\(x\)の間のLipschitz連続性より、
+-\begin{align*}
+-|f(x)-\hat\mu_t(z,m)|
+-&\le
+-|f(x)-f(z)|+|f(z)-\bar f_t(z,m)|+|\bar f_t(z,m)-\hat\mu_t(z,m)|
+-\\
+-&\le
+-L\|x-z\|+Lr_m+\gamma_t(z,m)
+-\end{align*}
+-が成り立つ。
+-これは\(L_{t,z,m}(x)\le f(x)\le U_{t,z,m}(x)\)を意味する。
+-\((z,m)\in\mathcal A_t\)について下限の最大値と上限の最小値をとると、\(\underline g_t(x)\le f(x)\le\overline g_t(x)\)を得る。
+-
+-\emph{縮小した包絡線.}
+-\(t\)に関する帰納法を用いる。
+-\(t=0\)の場合は、\(f\)が\([0,1]\)に値をとることから従う。
+-\(\mathcal E_{t-1}\)上で\(\underline f_{t-1}\le f\le\overline f_{t-1}\)が成り立つと仮定する。
+-\(\mathcal E_t\subseteq\mathcal E_{t-1}\)なので、\(\mathcal E_t\)上ではこの仮定と現在のラウンドの上下界がともに成り立つ。
+-これらと\(0\le f\le1\)より
+-\[
+-\max\{0,\underline f_{t-1},\underline g_t\}\le f
+-\le\min\{1,\overline f_{t-1},\overline g_t\}
+-\]
+-であり、これは\(\underline f_t\le f\le\overline f_t\)にほかならない。
+-特に、\(\mathcal E_t\)上で\(w_t(x)\ge0\)である。
+-
+-\emph{決定論的な主張.}
+-clip付き更新より\(\underline f_t\ge0\)かつ\(\overline f_t\le1\)なので、すべての\(t\)と\(x\)に対して\(w_t(x)\le1/2\)である。
+-再帰更新より
+-\begin{align*}
+-\overline f_{t+1}&=\min\{1,\overline f_t,\overline g_{t+1}\}\le\overline f_t,\\
+-\underline f_{t+1}&=\max\{0,\underline f_t,\underline g_{t+1}\}\ge\underline f_t
+-\end{align*}
+-なので、\(w_{t+1}(x)\le w_t(x)\)である。
+-これらの議論はいずれも良事象を用いない。
++$\bar f_t(z,m)$ は $z$ から半径 $r_m$ 内の関数値の平均なので
++\begin{equation}
++ |\bar f_t(z,m)-f(z)|
++ \le\frac{1}{N_t(z,m)}\sum_{s\le t:x_s\in C_m(z)}L\norm{x_s-z}
++ \le Lr_m.
++\end{equation}
++$\mathcal E_t$ 上では、任意の $x$ と活性セルについて
++\begin{align}
++ |f(x)-\widehat\mu_t(z,m)|
++ &\le |f(x)-f(z)|+|f(z)-\bar f_t(z,m)|
++       +|\bar f_t(z,m)-\widehat\mu_t(z,m)|\\
++ &\le L\norm{x-z}+Lr_m+\gamma_t(z,m).
++\end{align}
++よって $L_{t,z,m}(x)\le f(x)\le U_{t,z,m}(x)$。
++下限の最大値、上限の最小値を取っても $f$ を挟む。
++$t=0$ の妥当性は $f\in[0,1]$ から従う。
++$\mathcal E_t\subseteq E_{t-1}$ と更新式を使う帰納法で\eqref{eq:validity}を得る。
++
++単調性は $\min\{1,\ub_{t-1},\gu_t\}\le\ub_{t-1}$ と
++$\max\{0,\lb_{t-1},\gl_t\}\ge\lb_{t-1}$ から従い、良事象を使わない。
++$\ub_t\le1$ と $\lb_t\ge0$ から $w_t\le1/2$ である。
++良事象の外では下限が上限を超え得るため、$w_t\ge0$ までは主張しない。
++
++各伝播錐は $L$-Lipschitzである。
++有限個の $L$-Lipschitz関数 $h_i$ の最小値を $h$ とすると、
++$h(y)=h_{i_y}(y)$ となる添字に対して
++\begin{equation}
++ h(x)-h(y)\le h_{i_y}(x)-h_{i_y}(y)\le L\norm{x-y}.
++\end{equation}
++$x,y$ を交換して絶対値の不等式を得る。最大値も同様である。
++定数関数 $0,1$ も $L$-Lipschitzなので、更新式への帰納法で結論を得る。
+ \end{proof}
+-\subsection{幅に基づくリグレットへの帰着}
++
++\subsection{幅と観測後誤差に基づくリグレットへの帰着}
+ \label{app:noisy_width_reduction}
+-
+ \begin{lemma}[幅による瞬時リグレットの制御]
+ \label{lem:inst_regret_by_width}
+-節~\ref{sec:problem_setting}の問題設定と、
+-アルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}の
+-再帰的に縮小した包絡線のもとで、\(t\in\{1,\dots,T-1\}\)を固定する。
+-\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\)、
+-\(x^\star\in\arg\max_{x\in\mathcal X} f(x)\)とする。
+-このとき、良事象\(\mathcal E_t\)上で次が成り立つ。
+-\[
+-f(x^\star)-f(x_{t+1})
+-\le
+-2\,w_t(x_{t+1}).
+-\]
++$1\le t<T$ とし、$x_{t+1}\in\argmax_x\ub_t(x)$ とする。
++$\mathcal E_t$ 上で
++\begin{equation}
++ \Delta_{t+1}\le2w_t(x_{t+1}).
++ \label{eq:width-instant}
++\end{equation}
+ \end{lemma}
+-
+ \begin{proof}
+-\(\mathcal E_t\)上では、補題~\ref{lem:validity_interval_tightening}により包絡線は妥当である。
+-また、\(x_{t+1}\)は\(\overline f_t\)を最大化する。したがって、
+-\[
+-f(x^\star)-f(x_{t+1})
+-\le
+-\overline f_t(x^\star)-\underline f_t(x_{t+1})
+-\le
+-\overline f_t(x_{t+1})-\underline f_t(x_{t+1})
+-=
+-2w_t(x_{t+1}).
+-\]
++妥当性と最大化から
++\begin{align}
++ f(x^\star)-f(x_{t+1})
++ &\le\ub_t(x^\star)-\lb_t(x_{t+1})\\
++ &\le\ub_t(x_{t+1})-\lb_t(x_{t+1})=2w_t(x_{t+1}).
++\end{align}
+ \end{proof}
+ 
+-\begin{lemma}[累積幅による累積リグレット上界]
++\begin{lemma}[累積幅による幅に基づく上界]
+ \label{lem:cum_regret_by_width}
+-補題~\ref{lem:inst_regret_by_width}の設定のもとで、\(t=1,\dots,T-1\)について
+-\(x_{t+1}\in\arg\max_{x\in\mathcal X}\overline f_t(x)\)と仮定する。
+-\(\Delta_t\)と\(R_T\)は節~\ref{sec:problem_setting}のとおりとする。
+-良事象\(\mathcal E_T\)が成り立つなら、次が成り立つ。
+-\[
+-\begin{aligned}
+-0&\le\Delta_1\le\min\{1,L\sqrt d\},\\
+-R_T
+-&\le
+-\Delta_1
+-+
+-2\sum_{t=1}^{T-1} w_t(x_{t+1})
+-\le
+-\min\{1,L\sqrt d\}
+-+
+-2\sum_{t=1}^{T-1} w_t(x_{t+1}).
+-\end{aligned}
+-\]
++$\mathcal E_T$ 上で
++\begin{equation}
++ R_T\le\min\{1,L\sqrt d\}+2\sum_{t=1}^{T-1}w_t(x_{t+1}).
++ \label{eq:legacy-width-sum}
++\end{equation}
+ \end{lemma}
+-
+ \begin{proof}
+-\(R_T=\Delta_1+\sum_{t=1}^{T-1}\Delta_{t+1}\)と書く。
+-すべての\(t\le T\)について\(\mathcal E_T\subseteq\mathcal E_t\)なので、
+-補題~\ref{lem:inst_regret_by_width}から、\(t=1,\dots,T-1\)について
+-\(\Delta_{t+1}\le2w_t(x_{t+1})\)を得る。これを足し合わせると、最初の不等式を得る。
+-\(f\)は\([0,1]\)に値をとる\(L\)-Lipschitz関数であり、
+-\(\operatorname{diam}(\mathcal X)=\sqrt d\)である。
+-ゆえに、次が成り立つ。
+-\[
+-0
+-\le
+-\Delta_1
+-\le
+-\min\{1,L\|x^\star-x_1\|\}
+-\le
+-\min\{1,L\sqrt d\}.
+-\qedhere
+-\]
++$R_T=\Delta_1+\sum_{t=1}^{T-1}\Delta_{t+1}$ と書き、
++$\Delta_1\le\min\{1,L\sqrt d\}$ と補題~\ref{lem:inst_regret_by_width}を適用する。
++$\mathcal E_T\subseteq \mathcal E_t$ なので全時刻に同時に適用できる。
+ \end{proof}
+ 
++\begingroup
++\renewcommand{\theaddedlemma}{19a}
++\begin{addedlemma}[観測後誤差と幾何項による上界]
++\label{v3:lem-post-reduction}
++$\mathcal E_T$ 上で、上側包絡線が $f\le\ub_t$、$\ub_t\le\ub_{t-1}$ を満たし、
++$L$-Lipschitzであるとする。厳密最大化で選んだ点列について
++\begin{equation}
++ R_T\le5L\sqrt d\,T^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t.
++ \label{eq:post-general}
++\end{equation}
++この結果は、包絡線のセルによる具体的な構成を必要としない。
++\end{addedlemma}
++\endgroup
++\begin{proof}
++\step{過去の観測後誤差を将来の選択へ適用する。}
++$1\le i<j\le T$ とする。妥当性、選択則、時間についての単調性、
++空間についてのLipschitz性をこの順に用いると
++\begin{align}
++ f^\star
++ &\le\ub_{j-1}(x^\star)\\
++ &\le\ub_{j-1}(x_j)\\
++ &\le\ub_i(x_j)\\
++ &\le\ub_i(x_i)+L\norm{x_j-x_i}\\
++ &=f(x_i)+\omega_i+L\norm{x_j-x_i}.
++\end{align}
++したがって
++\begin{equation}
++ \Delta_i\le\omega_i+L\norm{x_j-x_i}.
++ \label{eq:post-past-gap}
++\end{equation}
++この箇所で再帰的縮小を使う。過去の上界を保持しない別方策に、
++同じ不等式を仮定せず適用することはできない。
++
++\step{誤差で説明できる部分と、それ以外を分ける。}
++\begin{equation}
++ \mathcal G=\{t\le T:\Delta_t>2\omega_t\},\qquad
++ \mathcal B=[T]\setminus\mathcal G
++\end{equation}
++とする。$\omega_t\ge0$ なので
++\begin{equation}
++ \sum_{t\in\mathcal B}\Delta_t\le2\sum_{t\in\mathcal B}\omega_t.
++ \label{eq:bad-gap}
++\end{equation}
++$i<j$ がともに $\mathcal G$ に属する場合、\eqref{eq:post-past-gap}から
++\begin{align}
++ \Delta_i&\le\omega_i+L\norm{x_j-x_i}
++             <\Delta_i/2+L\norm{x_j-x_i},\\
++ \Delta_i&\le2L\norm{x_j-x_i},\\
++ \Delta_j&\le\Delta_i+L\norm{x_j-x_i}\le3L\norm{x_j-x_i}.
++\end{align}
++よって
++\begin{equation}
++ \Delta_i+\Delta_j\le5L\norm{x_i-x_j}
++ \qquad(i,j\in\mathcal G,\ i\ne j).
++\end{equation}
++補題~\ref{v3:lem-gap-packing}を $\mathcal G$ 上、$a_t=\Delta_t,K=5$ として使うと
++\begin{equation}
++ \sum_{t\in\mathcal G}\Delta_t
++ \le5L\sqrt d\,|\mathcal G|^{(d-1)/d}
++ \le5L\sqrt d\,T^{(d-1)/d}.
++\end{equation}
++$\mathcal G$ が空なら左辺は0とする。
++これに\eqref{eq:bad-gap}を加えて主張を得る。
++\end{proof}
++
++\begingroup
++\renewcommand{\theaddedlemma}{19b}
++\begin{addedlemma}[一次元における係数の改善]
++\label{v3:lem-post-one}
++補題~\ref{v3:lem-post-reduction}の条件で $d=1$ なら
++\begin{equation}
++ R_T\le2L+2\sum_{t=1}^{T}\omega_t.
++ \label{eq:post-one}
++\end{equation}
++したがって $b_d$ を式\eqref{eq:base-constant}とすると、全次元で
++\begin{equation}
++ R_T\le b_d L T^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t.
++ \label{eq:post-unified}
++\end{equation}
++\end{addedlemma}
++\endgroup
++\begin{proof}
++式\eqref{eq:post-past-gap}と $\Delta_j\le\Delta_i+L|x_j-x_i|$ より、$i<j$ について
++\begin{equation}
++ \Delta_i+\Delta_j\le2\omega_i+3L|x_i-x_j|.
++ \label{eq:post-pair-one}
++\end{equation}
++実評価点全てと、解析用の最適点 $x^\star$ を座標順に並べる。
++$z_1\le\cdots\le z_{T+1}$、$a_k=\Delta(z_k)$ とすると
++$\sum_k a_k=R_T$。
++隣接する二つの実評価点について\eqref{eq:post-pair-one}を使う。
++一方が解析用の最適点なら、他方のギャップは距離の $L$ 倍以下なので、誤差項は不要である。
++
++各実評価点は高々二つの隣接対に含まれる。
++その点が先に評価された側である場合だけ $2\omega_t$ を数えるので、
++誤差項の総和は高々 $4\sum_t\omega_t$ である。したがって
++\begin{equation}
++ 2R_T-a_1-a_{T+1}
++ \le3L(z_{T+1}-z_1)+4\sum_{t=1}^{T}\omega_t.
++\end{equation}
++$z_1\le x^\star\le z_{T+1}$ から
++$a_1+a_{T+1}\le L(z_{T+1}-z_1)$。
++よって
++\begin{equation}
++ 2R_T\le4L(z_{T+1}-z_1)+4\sum_t\omega_t
++ \le4L+4\sum_t\omega_t.
++\end{equation}
++両辺を2で割る。重複点や $T=1$ でも同じ議論が成立する。
++\end{proof}
+ 
+ \subsection{単位立方体に対する充填上界}
+ \label{app:cube_packing}
+-
+-\begin{lemma}[\(\lbrack 0,1\rbrack^d\)に対する充填上界]
++\begin{lemma}[単位立方体の充填数]
+ \label{lem:cube_packing_bound}
+-\(d\ge1\)、\(\mathcal X=[0,1]^d\)とし、
+-\(\mathrm{Pack}(\mathcal X,r)\)を定義~\ref{def:packing_number}のとおりとする。
+-このとき、\(d\)のみに依存する定数\(C_d^{\mathrm{pack}}>0\)が存在し、
+-\[
+-\mathrm{Pack}(\mathcal X,r)\le C_d^{\mathrm{pack}} r^{-d},
+-\qquad
+-\forall r\in(0,\sqrt d].
+-\]
++\begin{equation}
++ C_d^{\mathrm{pack}}=\frac{2^d(1+\sqrt d)^d}{v_d}
++ \label{eq:packing-constant}
++\end{equation}
++と置くと、
++\begin{equation}
++ \Pack([0,1]^d,r)\le C_d^{\mathrm{pack}}r^{-d}
++ \quad(0<r\le\sqrt d),\qquad
++ \Pack([0,1]^d,r)=1\quad(r>\sqrt d).
++ \label{eq:packing-bound}
++\end{equation}
++したがって、全ての $r>0$ で
++$\Pack([0,1]^d,r)\le1+C_d^{\mathrm{pack}}r^{-d}$ である。
+ \end{lemma}
+-
+ \begin{proof}
+-点間距離が\(r\)より大きい集合\(S\subseteq[0,1]^d\)を取る。
+-補題~\ref{lem:packing_dt_r_far}の証明と同様に、球\(B(x,r/2)\)（\(x\in S\)）の内部は互いに交わらず、
+-各球は\([-r/2,1+r/2]^d\)に含まれる。
+-ゆえに、次が成り立つ。
+-\[
+-|S|\,v_d\left(\frac r2\right)^d\le(1+r)^d.
+-\]
+-ここで、\(v_d\)は\(d\)次元ユークリッド単位球の体積である。
+-\(1+r\le1+\sqrt d\)を用いて\(S\)について上限を取ると、次の定数で主張を得る。
+-\[
+-C_d^{\mathrm{pack}}
+-\triangleq
+-\frac{2^d(1+\sqrt d)^d}{v_d}.
+-\]
++相異なる点間距離が $r$ より大きい集合 $S$ の各点に半径 $r/2$ の開球を置く。
++球は互いに交わらず $[-r/2,1+r/2]^d$ 内に入るので
++\begin{equation}
++ |S|v_d(r/2)^d\le(1+r)^d.
++\end{equation}
++$r\le\sqrt d$ なら $(1+r)^d\le(1+\sqrt d)^d$ を使い、$S$ について上限を取る。
++$r>\sqrt d=\diam(\X)$ なら二点を置けないので充填数は1である。
+ \end{proof}
+ 
++仮定~\ref{ass:multiscale_cover}と $r_m=\eps_m/(8L)$ より、任意の保持スケールで
++\begin{align}
++ |\mathcal Z_m|&\le C_{\mathcal Z}\left[1+C_d^{\mathrm{pack}}
++             \left(\frac{8L}{c\eps_m}\right)^d\right]\\
++ &\le K_{\mathrm{cov}}\left[1+\left(\frac{L}{\eps_m}\right)^d\right],
++ \label{eq:cell-bound}
++\end{align}
++ただし
++\begin{equation}
++ K_{\mathrm{cov}}=
++ \max\left\{1,C_{\mathcal Z}\max\left\{1,C_d^{\mathrm{pack}}(8/c)^d\right\}\right\}.
++ \label{eq:cov-constant}
++\end{equation}
++この $1+$ を残すことで、$L$ が小さくセル半径が領域直径を超える場合も、同じ式で扱える。
+ 
+ \subsection{遠方項の上界}
+ \label{app:proof_far_term_bound_covering}
+-
+-遠方寄与は、ユークリッド充填の議論で上から抑える。
+-スケール\(m\)において、過去のすべての点から\(r_m\)より遠いクエリ点どうしは、
+-互いに\(r_m\)-分離されている。
+-
+ \begin{lemma}[充填による遠方項の上界]
+ \label{lem:far_term_bound_covering}
+-付録~\ref{app:noisy_setup}のノイズあり設定と二進集合のもとで、
+-\(\varepsilon_m\)と\(r_m\)を仮定~\ref{ass:scale_depth}のとおりとする。
+-良事象\(\mathcal E_T\)が成り立つと仮定し、\(\epsilon\in(2^{-M},1)\)を固定する。
+-このとき、
+-\[
+-2\sum_{m=0}^{M}\varepsilon_m
+-\bigl|\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}\bigr|
+-\le
+-\begin{cases}
+-O\!\bigl(L(1+\log(1/\epsilon))\bigr), & d=1,\\[1mm]
+-O_d\!\bigl(L^d\epsilon^{-(d-1)}\bigr), & d\ge 2.
+-\end{cases}
+-\]
++$\mathcal E_T$ 上で厳密最大化を行い、$\eps\in(\eps_M,1)$ とする。このとき
++\begin{equation}
++ 2\sum_{m=0}^{M}\eps_m\left|\mathcal T^{\mathrm{far}}_{m,\ge\eps}\right|
++ \le C_d
++ \begin{cases}
++ L(1+\log(1/\eps)),&d=1,\\
++ L^d\eps^{-(d-1)},&d\ge2.
++ \end{cases}
++ \label{eq:far-bound}
++\end{equation}
+ \end{lemma}
+-
+ \begin{proof}
+-\(m\in\{0,\dots,M\}\)を固定する。
+-\(r_m>\sqrt d\)なら、すべての\(x\)と\(t\)について次が成り立つ。
+-\[
+-d_t(x)\le\operatorname{diam}(\mathcal X)=\sqrt d<r_m.
+-\]
+-したがって、\(\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}=\varnothing\)である。
+-以下、\(r_m\le\sqrt d\)とする。
+-\(\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}\)の二元\(s<t\)を取ると、点\(x_{s+1}\)は\(x_1,\dots,x_t\)の一つである。
+-ゆえに、次が成り立つ。
+-\[
+-\|x_{t+1}-x_{s+1}\|\ge d_t(x_{t+1})>r_m.
+-\]
+-よって、スケール\(m\)の遠方クエリ点は互いに\(r_m\)-分離されている。
+-補題~\ref{lem:cube_packing_bound}と\(r_m=\varepsilon_m/(8L)\)から、
+-\[
+-2\varepsilon_m
+-\bigl|\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}\bigr|
+-\le
+-2\varepsilon_m\,\mathrm{Pack}(\mathcal X,r_m)
+-\le
+-2C_d^{\mathrm{pack}}\varepsilon_m\left(\frac{8L}{\varepsilon_m}\right)^d
+-=
+-O_d\!\left(L^d\varepsilon_m^{-(d-1)}\right).
+-\]
+-この上界はすべてのスケールで成り立つ。
+-
+-残るのは、寄与し得るスケールの限定である。
+-\(t\in\mathcal T_{m,\ge\epsilon}\)なら、\(\mathcal E_T\)上で\(\mathcal E_t\)が成り立つ。
+-補題~\ref{lem:inst_regret_by_width}と\(t\in\mathcal T_m\)から、次を得る。
+-\[
+-\epsilon\le\Delta(x_{t+1})\le2w_t(x_{t+1})\le2\varepsilon_m.
+-\]
+-ゆえに、\(\mathcal T_{m,\ge\epsilon}\)が空でないのは、\(m\)が次を満たすときに限る。
+-\[
+-m\le m_\epsilon\triangleq\lfloor\log_2(2/\epsilon)\rfloor.
+-\]
+-また、\(\epsilon>2^{-M}\)から\(m_\epsilon\le M\)が従う。
+-等比級数の和から、
+-\begin{equation}
+-\label{eq:dyadic_sum_orders}
+-\sum_{m=0}^{m_\epsilon}\varepsilon_m^{-a}
+-=
+-O_a\!\left(\epsilon^{-a}\right)
+-\quad(a>0),
+-\qquad
+-\sum_{m=0}^{m_\epsilon}1
+-=
+-m_\epsilon+1
+-=
+-O\!\left(1+\log(1/\epsilon)\right).
+-\end{equation}
+-スケールごとの上界を\(m\le m_\epsilon\)について足し合わせる。
+-\(a=d-1\)として式~\eqref{eq:dyadic_sum_orders}を適用すると
+-（\(d=1\)では項数の式を用いる）、補題を得る。
++$r_m>\sqrt d$ では、全ての最近傍距離が領域直径以下なので該当ラウンドはない。
++$r_m\le\sqrt d$ とし、$s<t$ が同じ遠方集合に属するとする。
++$x_{s+1}$ は時刻 $t$ までの評価点なので
++\begin{equation}
++ \norm{x_{t+1}-x_{s+1}}\ge d_t(x_{t+1})>r_m.
++\end{equation}
++補題~\ref{lem:cube_packing_bound}より
++\begin{align}
++ 2\eps_m|\mathcal T^{\mathrm{far}}_{m,\ge\eps}|
++ &\le2\eps_m\Pack(\X,r_m)\\
++ &\le2C_d^{\mathrm{pack}}\eps_m(8L/\eps_m)^d\\
++ &=2\cdot8^d C_d^{\mathrm{pack}}L^d\eps_m^{-(d-1)}.
++ \label{eq:far-level}
++\end{align}
++一方、$t\in\mathcal T_{m,\ge\eps}$ なら補題~\ref{lem:inst_regret_by_width}から
++\begin{equation}
++ \eps\le\Delta_{t+1}\le2w_t(x_{t+1})\le2\eps_m.
++\end{equation}
++したがって、寄与するのは
++$m\le J_\eps=\lfloor\log_2(2/\eps)\rfloor\le M$ のスケールだけである。
++$a>0$ の場合、
++\begin{align}
++ \sum_{m=0}^{J_\eps}\eps_m^{-a}
++ &=\frac{2^{a(J_\eps+1)}-1}{2^a-1}\\
++ &\le\frac{2^a}{2^a-1}(2/\eps)^a.
++ \label{eq:dyadic-geometric}
++\end{align}
++$a=0$ の場合は
++\begin{equation}
++ \sum_{m=0}^{J_\eps}1=J_\eps+1
++ \le2+\frac{\log(1/\eps)}{\log2}.
++ \label{eq:dyadic-logarithmic}
++\end{equation}
++式\eqref{eq:far-level}を足し、$d\ge2$ では $a=d-1$、$d=1$ では後者を適用する。
+ \end{proof}
+ 
+-
+-\subsection{近傍観測による局所的な幅の制御}
++\subsection{近傍観測による局所的な幅と観測後誤差の制御}
+ \label{app:noisy_local_width_control}
+-
+-訪問を繰り返すと、セルの信頼半径は縮小する。
+-その結果得られた上界は、Lipschitz連続性によって近傍点へ伝播する。
+-\(\gamma_t(z,m)\)と\(\delta_{t,m,z}\)は付録~\ref{app:noisy_setup}のとおりとし、
+-\(\Lambda_T\)と\(\bar\gamma_T\)は定義~\ref{def:local_threshold_nmloc}のとおりとする。
+-\(t\le T\)なので、次が成り立つ。
+-\[
+-\log(2/\delta_{t,m,z})=\log\bigl(\pi^2t^2S_M/(3\delta)\bigr)\le\Lambda_T.
+-\]
+-したがって、すべての活性セル\((z,m)\in\mathcal A_t\)について
+-\begin{equation}
+-\label{eq:gamma_le_gamma_bar}
+-\gamma_t(z,m)
+-\le
+-\bar\gamma_T\!\bigl(N_t(z,m)\bigr)
+-\end{equation}
+-が成り立つ。また、写像\(n\mapsto\bar\gamma_T(n)\)は非増加である。
++$t\le T$ なので、全ての活性セルについて
++\begin{align}
++ \log(2/\delta_{t,m,z})
++ &=\log\frac{\pi^2t^2S_M}{3\delta}\le\Lambda_T,\\
++ \gamma_t(z,m)&\le\overline\gamma_T(N_t(z,m)).
++ \label{eq:gamma_le_gamma_bar}
++\end{align}
++$\overline\gamma_T(n)$ は $n$ について非増加である。
++ラウンド依存の $\gamma_t$ 自体は、セルを訪問しなければ増大し得るため、
++無条件に $t$ について減少するとは述べない。
+ 
+ \begin{lemma}[活性セルが導く幅の上界]
+ \label{lem:width_to_neighbor}
+-付録~\ref{app:noisy_setup}のセル統計量と再帰的に縮小した包絡線のもとで、
+-任意の\(t\in\{1,\dots,T\}\)、\(x\in\mathcal X\)、活性セル\((z,m)\in\mathcal A_t\)について、
+-\[
+-w_t(x)
+-\le
+-\gamma_t(z,m)+Lr_m+L\|x-z\|
+-\le
+-\bar\gamma_T\!\bigl(N_t(z,m)\bigr)
+-+Lr_m+L\|x-z\|.
+-\]
++任意の $t\ge1,x\in\X,(z,m)\in \mathcal A_t$ について
++\begin{equation}
++ w_t(x)\le\gamma_t(z,m)+Lr_m+L\norm{x-z}
++ \le\overline\gamma_T(N_t(z,m))+Lr_m+L\norm{x-z}.
++ \label{eq:local-width}
++\end{equation}
+ \end{lemma}
+-
+ \begin{proof}
+-再帰的縮小の構成により、次が成り立つ。
+-\[
+-\begin{aligned}
+-\overline f_t(x)&\le U_{t,z,m}(x),
+-\qquad
+-\underline f_t(x)\ge L_{t,z,m}(x),\\
+-U_{t,z,m}(x)-L_{t,z,m}(x)&=2\gamma_t(z,m)+2Lr_m+2L\|x-z\|.
+-\end{aligned}
+-\]
+-両辺を\(2\)で割ると最初の不等式を得る。
+-二番目の不等式は式~\eqref{eq:gamma_le_gamma_bar}から従う。
++更新式から $\ub_t(x)\le U_{t,z,m}(x)$、$\lb_t(x)\ge L_{t,z,m}(x)$ である。
++よって
++\begin{align}
++ 2w_t(x)&=\ub_t(x)-\lb_t(x)\\
++ &\le U_{t,z,m}(x)-L_{t,z,m}(x)\\
++ &=2\gamma_t(z,m)+2Lr_m+2L\norm{x-z}.
++\end{align}
++2で割り、式\eqref{eq:gamma_le_gamma_bar}を使う。
++この上界自体には良事象は不要である。
+ \end{proof}
+ 
+-
+-\subsection{近傍項の上界}
++\begingroup
++\renewcommand{\theaddedlemma}{22a}
++\begin{addedlemma}[観測点を含むセルによる観測後誤差の上界]
++\label{v3:lem-post-cell}
++$\mathcal E_T$ 上で、スケール $m$ と時刻 $t$ を固定する。
++$x_t\in C_m(z_t)$ となる中心 $z_t$ を一つ選ぶ。
++このとき $N_t(z_t,m)\ge1$ であり、
++\begin{equation}
++ 0\le\omega_t\le4Lr_m+2\gamma_t(z_t,m).
++ \label{eq:post-cell}
++\end{equation}
++\end{addedlemma}
++\endgroup
++\begin{proof}
++現在の観測 $x_t$ 自体が当該セルに入るので $N_t\ge1$。
++このセルの過去の任意の観測点 $x_s$ に対して
++\begin{equation}
++ \norm{x_s-x_t}\le\norm{x_s-z_t}+\norm{x_t-z_t}\le2r_m.
++\end{equation}
++したがって
++\begin{align}
++ \bar f_t(z_t,m)-f(x_t)
++ &=\frac{1}{N_t(z_t,m)}\sum_{s\le t:x_s\in C_m(z_t)}(f(x_s)-f(x_t))\\
++ &\le\frac{1}{N_t(z_t,m)}\sum_{s\le t:x_s\in C_m(z_t)}2Lr_m
++ =2Lr_m.
++\end{align}
++$\mathcal E_T$ 上で $\widehat\mu_t\le\bar f_t+\gamma_t$ であり、$\norm{x_t-z_t}\le r_m$ なので
++\begin{align}
++ \ub_t(x_t)
++ &\le\widehat\mu_t(z_t,m)+\gamma_t(z_t,m)+Lr_m+L\norm{x_t-z_t}\\
++ &\le\bar f_t(z_t,m)+2\gamma_t(z_t,m)+2Lr_m\\
++ &\le f(x_t)+4Lr_m+2\gamma_t(z_t,m).
++\end{align}
++$f(x_t)$ を引く。非負性は補題~\ref{lem:validity_interval_tightening}による。
++この議論は近傍ラウンドと遠方ラウンドの区別を必要としない。
++\end{proof}
++
++\subsection{近傍項の上界と観測後の信頼半径の総和}
+ \label{app:near_term_bound}
+-
+-\begin{lemma}[局所閾値\(n_m^{\mathrm{loc}}\)による近傍項上界]
++まず、近傍ラウンドの計数に用いる局所閾値を評価する。
++$\overline\gamma_T(n)\le\eps_m/8$ は $n\ge128\sigma^2\Lambda_T/\eps_m^2$ と同値なので
++\begin{align}
++ n_m^{\mathrm{loc}}
++ &=\max\left\{1,\left\lceil128\sigma^2\Lambda_T/\eps_m^2\right\rceil\right\}
++ \le1+128\sigma^2\Lambda_T\eps_m^{-2},\label{eq:def_n_m_loc_appendix}\\
++ \overline\gamma_T(n_m^{\mathrm{loc}})&\le\eps_m/8.
++ \label{eq:local-threshold-radius}
++\end{align}
++$\sigma=0$ では $n_m^{\mathrm{loc}}=1$ である。
++
++\begin{lemma}[局所閾値による近傍項上界]
+ \label{lem:near_term_bound_local_threshold}
+-節~\ref{sec:noisy_algorithm}のノイズあり設定のもとで、
+-良事象\(\mathcal E_T\)と仮定~\ref{asm:lipschitz}、\ref{ass:scale_depth}、
+-\ref{ass:multiscale_cover}が成り立つと仮定し、\(\epsilon\in(2^{-M},1)\)を固定する。
+-\(n_m^{\mathrm{loc}}\)は定義~\ref{def:local_threshold_nmloc}のとおりとし、
+-\(\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}\)は付録~\ref{app:noisy_setup}のとおりとする。
+-\(D_{\mathcal X}\triangleq\operatorname{diam}(\mathcal X)=\sqrt d\)とおき、
+-\[
+-\mathcal M_{\mathrm{fine}}
+-\triangleq
+-\{m\in\{0,\dots,M\}:c r_m\le D_{\mathcal X}\},
+-\qquad
+-\mathcal M_{\mathrm{coarse}}
+-\triangleq
+-\{0,\dots,M\}\setminus\mathcal M_{\mathrm{fine}}
+-\]
+-と定義する。近傍寄与を
+-\[
+-R_T^{\mathrm{near}}
+-\triangleq
+-\epsilon T
+-+
+-\sum_{m=0}^{M}
+-\sum_{t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}}
+-\Delta(x_{t+1})
+-\]
+-と定義する。このとき、
+-\[
+-R_T^{\mathrm{near}}
+-\le
+-\epsilon T
+-+
+-2C_{\mathcal Z}
+-\sum_{\substack{
+-m\in\mathcal M_{\mathrm{fine}}\\
+-\varepsilon_m\ge\epsilon/2
+-}}
+-\varepsilon_m\,n_m^{\mathrm{loc}}\,
+-\mathrm{Pack}(\mathcal X,c r_m)
+-+
+-\min\left\{
+-D_{\mathcal X}LT,\,
+-C_{\mathcal Z}D_{\mathcal X}L
+-\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+-n_m^{\mathrm{loc}}
+-\right\}.
+-\]
+-さらに、\(d\)、\(c\)、\(C_{\mathcal Z}\)のみに依存する定数\(C_{d,c,C_{\mathcal Z}}>0\)が存在し、
+-\[
+-R_T^{\mathrm{near}}
+-\le
+-\epsilon T
+-+
+-C_{d,c,C_{\mathcal Z}}
+-\begin{cases}
+-\displaystyle
+-L\!\left(1+\log(1/\epsilon)+\log_+(1/L)\right)
+-+
+-\Lambda_T\!\left(
+-L\sigma^2\epsilon^{-2}
+-+
+-\min\{LT,\sigma^2/L\}
+-\right),
+-& d=1,
+-\\[2mm]
+-\displaystyle
+-L^d\epsilon^{-(d-1)}
+-+
+-L\!\left(1+\log_+(1/L)\right)
+-+
+-\Lambda_T\!\left(
+-L^d\sigma^2\epsilon^{-(d+1)}
+-+
+-\min\{LT,\sigma^2/L\}
+-\right),
+-& d\ge2.
+-\end{cases}
+-\]
++$\mathcal E_T$、厳密最大化、仮定~\ref{ass:scale_depth}、\ref{ass:multiscale_cover}の下で $\eps\in(\eps_M,1)$ とする。
++$D=\sqrt d$ とし、
++\begin{equation}
++ \mathcal M_{\mathrm{fine}}=\{m:cr_m\le D\},\quad
++ \mathcal M_{\mathrm{coarse}}=\{0,\ldots,M\}\setminus\mathcal M_{\mathrm{fine}}
++\end{equation}
++と置く。$R_T^{\mathrm{near}}=\eps T+
++\sum_m\sum_{t\in\mathcal T^{\mathrm{near}}_{m,\ge\eps}}\Delta_{t+1}$ に対して
++\begin{align}
++ R_T^{\mathrm{near}}
++ &\le\eps T+2C_{\mathcal Z}\sum_{\substack{m\in\mathcal M_{\mathrm{fine}}\\\eps_m\ge\eps/2}}
++     \eps_m n_m^{\mathrm{loc}}\Pack(\X,cr_m)\\
++ &\quad+\min\left\{DLT,C_{\mathcal Z}DL\sum_{m\in\mathcal M_{\mathrm{coarse}}}n_m^{\mathrm{loc}}\right\}.
++ \label{eq:near-raw}
++\end{align}
++従って、$d,c,C_{\mathcal Z}$ のみの定数 $C$ を用いて
++\begin{equation}
++ R_T^{\mathrm{near}}\le\eps T+C
++ \begin{cases}
++ \begin{aligned}
++ &L[1+\log(1/\eps)+\logplus(1/L)]\\
++ &\quad+\Lambda_T[L\sigma^2\eps^{-2}+\min\{LT,\sigma^2/L\}]
++ \end{aligned},&d=1,\\[2mm]
++ \begin{aligned}
++ &L^d\eps^{-(d-1)}+L[1+\logplus(1/L)]\\
++ &\quad+\Lambda_T[L^d\sigma^2\eps^{-(d+1)}+\min\{LT,\sigma^2/L\}]
++ \end{aligned},&d\ge2.
++ \end{cases}
++ \label{eq:near-expanded}
++\end{equation}
+ \end{lemma}
+ 
+-\(\varepsilon_m\)と\(r_m\)は仮定~\ref{ass:scale_depth}のとおりであり、
+-\(\Lambda_T\)、\(\bar\gamma_T\)、\(n_m^{\mathrm{loc}}\)は定義~\ref{def:local_threshold_nmloc}のとおりである。
+-\(\bar\gamma_T(n)\le\varepsilon_m/8\)は\(n\ge128\sigma^2\Lambda_T/\varepsilon_m^2\)と同値である。
+-したがって、
+-\begin{align}
+-n_m^{\mathrm{loc}}
+-&=
+-\max\left\{1,\left\lceil\frac{128\sigma^2\Lambda_T}{\varepsilon_m^2}\right\rceil\right\}
+-\le
+-1+\frac{128\sigma^2\Lambda_T}{\varepsilon_m^2},
+-\label{eq:def_n_m_loc_appendix}
+-\\
+-\bar\gamma_T(n_m^{\mathrm{loc}})
+-&\le
+-\frac{\varepsilon_m}{8}.
+-\label{eq:gamma_nmloc_eps8}
+-\end{align}
+-各\(t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}\)について、
+-\(x_{t+1}\in C_m(z_t)\)を満たす中心\(z_t\in\mathcal Z_m\)を一つ選ぶ。
+-仮定~\ref{ass:multiscale_cover}によりスケール\(m\)のセルは\(\mathcal X\)を被覆するので、
+-このような中心は存在する。
+-近傍集合を、次のように閾値到達前のラウンドと閾値到達後のラウンドに分ける。
+-\[
+-\mathcal T_{m,\ge\epsilon,\mathrm{pre}}^{\mathrm{near}}
+-\triangleq
+-\left\{
+-t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}:\;
+-N_t(z_t,m)< n_m^{\mathrm{loc}}
+-\right\},
+-\qquad
+-\mathcal T_{m,\ge\epsilon,\mathrm{post}}^{\mathrm{near}}
+-\triangleq
+-\left\{
+-t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}:\;
+-N_t(z_t,m)\ge n_m^{\mathrm{loc}}
+-\right\}.
+-\]
+-
+-\begin{lemma}[閾値到達前の近傍ラウンド数]
++各近傍ラウンド $t$ に対して、$x_{t+1}\in C_m(z_t)$ を満たす中心を一つ割り当てる。
++$N_t(z_t,m)<n_m^{\mathrm{loc}}$ のラウンドを閾値到達前、それ以外を到達後と呼ぶ。
++
++\begin{lemma}[閾値到達前のラウンド数]
+ \label{lem:pre_near_counting}
+-\(\epsilon\in(2^{-M},1)\)を固定し、
+-\(\mathcal T_{m,\ge\epsilon,\mathrm{pre}}^{\mathrm{near}}\)と割り当てた中心\(z_t\)を
+-上のとおりとする。個数条件~\eqref{eq:center_set_size_condition}のもとで、
+-すべての\(m\in\{0,\dots,M\}\)について、
+-\[
+-\left|
+-\mathcal T_{m,\ge\epsilon,\mathrm{pre}}^{\mathrm{near}}
+-\right|
+-\le
+-C_{\mathcal Z}\,
+-n_m^{\mathrm{loc}}\,
+-\mathrm{Pack}(\mathcal X,c r_m).
+-\]
++スケール $m$ で、上記の閾値到達前の近傍ラウンドの数は
++\begin{equation}
++ |\mathcal T^{\mathrm{near,pre}}_{m,\ge\eps}|
++ \le n_m^{\mathrm{loc}}|\mathcal Z_m|
++ \le C_{\mathcal Z}n_m^{\mathrm{loc}}\Pack(\X,cr_m).
++ \label{eq:precount}
++\end{equation}
+ \end{lemma}
+-
+ \begin{proof}
+-\(z\in\mathcal Z_m\)を固定する。
+-\(z_t=z\)である閾値到達前の近傍ラウンド\(t\)は、\(N_t(z,m)<n_m^{\mathrm{loc}}\)を満たす。
+-そのクエリ\(x_{t+1}\in C_m(z)\)は、セル\(C_m(z)\)の訪問回数を一つ増やす。
+-したがって、これらのラウンドにおける\(N_t(z,m)\)は、
+-\(\{0,\dots,n_m^{\mathrm{loc}}-1\}\)の相異なる値をとる。
+-ゆえに、\(z\)に割り当てられるラウンドは高々\(n_m^{\mathrm{loc}}\)個である。
+-\(z\)について足し合わせ、式~\eqref{eq:center_set_size_condition}を用いると、
+-\[
+-\left|
+-\mathcal T_{m,\ge\epsilon,\mathrm{pre}}^{\mathrm{near}}
+-\right|
+-\le
+-n_m^{\mathrm{loc}}|\mathcal Z_m|
+-\le
+-C_{\mathcal Z}\,
+-n_m^{\mathrm{loc}}\,
+-\mathrm{Pack}(\mathcal X,c r_m).
+-\]
++一つの中心 $z$ に割り当てられたラウンドでは、選択 $x_{t+1}$ がそのセルの観測数を増やす。
++到達前の $N_t(z,m)$ は $0,1,\ldots,n_m^{\mathrm{loc}}-1$ の相異なる値を取るので、
++そのラウンド数は高々 $n_m^{\mathrm{loc}}$。
++中心について足し、仮定~\ref{ass:multiscale_cover}を使う。
+ \end{proof}
+ 
+-\paragraph{補題~\ref{lem:near_term_bound_local_threshold}の証明}
+-\label{app:proof_near_term_bound_local_threshold}
+-\(\mathcal E_T\)を仮定し、\(\epsilon\in(2^{-M},1)\)を固定する。
+-\(D_{\mathcal X}\)、\(\mathcal M_{\mathrm{fine}}\)、\(\mathcal M_{\mathrm{coarse}}\)、
+-\(R_T^{\mathrm{near}}\)は補題の主張のとおりとする。
+-
++\begin{proof}[補題~\ref{lem:near_term_bound_local_threshold}の証明]
++\step{閾値到達後のラウンドがないこと。}
++到達後なら $N_t(z_t,m)\ge n_m^{\mathrm{loc}}$ で、セルは活性である。
++補題~\ref{lem:width_to_neighbor}と $x_{t+1}\in C_m(z_t)$ を使うと
++\begin{align}
++ w_t(x_{t+1})
++ &\le\overline\gamma_T(N_t(z_t,m))+2Lr_m\\
++ &\le\eps_m/8+\eps_m/4=3\eps_m/8<\eps_m/2=\eps_{m+1}.
++\end{align}
++これは $t\in\mathcal T_m$ の定義と矛盾する。
++したがって全近傍ラウンドは到達前であり、補題~\ref{lem:pre_near_counting}が適用できる。
++この矛盾自体は $d_t(x_{t+1})\le r_m$ を用いておらず、同じ割当計数は全スライスにも適用可能である。
++
++\step{細スケールと粗スケールの和。}
++細スケールでは $\Delta_{t+1}\le2\eps_m$ で、$\eps_m\ge\eps/2$ のスケールだけが寄与する。
++粗スケールでは $\Pack(\X,cr_m)=1$ かつ $\Delta_{t+1}\le LD$。
++粗スケールの集合は時刻について重複しないので、その寄与は $LDT$ 以下でもある。
++これが式\eqref{eq:near-raw}を与える。
++
++細スケールには補題~\ref{lem:cube_packing_bound}と式\eqref{eq:def_n_m_loc_appendix}を適用して
++\begin{align}
++ \eps_m n_m^{\mathrm{loc}}\Pack(\X,cr_m)
++ &\le C_d^{\mathrm{pack}}(8/c)^d
++ \left[L^d\eps_m^{-(d-1)}
++ +128L^d\sigma^2\Lambda_T\eps_m^{-(d+1)}\right].
++\end{align}
++式\eqref{eq:dyadic-geometric}と\eqref{eq:dyadic-logarithmic}を使って足すと、細スケールの寄与は
++\begin{equation}
++ C
++ \begin{cases}
++ L(1+\log(1/\eps))+L\sigma^2\Lambda_T\eps^{-2},&d=1,\\
++ L^d\eps^{-(d-1)}+L^d\sigma^2\Lambda_T\eps^{-(d+1)},&d\ge2.
++ \end{cases}
++\end{equation}
++
++$D=\sqrt d$ と置く。粗スケールが存在するには $cr_m>D$、すなわち $\eps_m>8DL/c$ が必要である。
++$\eps_m\le1$ なので、これは $L<c/(8D)$ の場合だけである。
++$h_0=8DL/c$ と置く。$h_0<1$ の場合、
++\begin{align}
++ |\mathcal M_{\mathrm{coarse}}|
++ &\le1+\log_2(1/h_0)\le1+\log_2(1/L),\\
++ \sum_{m\in\mathcal M_{\mathrm{coarse}}}\eps_m^{-2}
++ &\le\frac{4}{3}h_0^{-2}\le C_{d,c}L^{-2}.
++\end{align}
++式\eqref{eq:def_n_m_loc_appendix}から
++\begin{equation}
++ \sum_{m\in\mathcal M_{\mathrm{coarse}}}n_m^{\mathrm{loc}}
++ \le C_{d,c}[1+\logplus(1/L)+\sigma^2\Lambda_T/L^2].
++\end{equation}
++$\min\{p,q+s\}\le q+\min\{p,s\}$ と、$\Lambda_T>1$ に対する
++$\min\{p,\Lambda_Ts\}\le\Lambda_T\min\{p,s\}$ を用いれば、粗スケール寄与は
++\begin{equation}
++ C_{d,c,C_{\mathcal Z}}\left[L(1+\logplus(1/L))+
++ \Lambda_T\min\{LT,\sigma^2/L\}\right]
++\end{equation}
++以下となる。粗スケールが空の場合もこの非負上界は成立する。
++全項を足して\eqref{eq:near-expanded}を得る。
++\end{proof}
++
++\begingroup
++\renewcommand{\theaddedlemma}{24a}
++\begin{addedlemma}[観測後のセル信頼半径の総和]
++\label{v3:lem-radius-sum}
++任意の保持スケール $m$ について、各時刻に $x_t\in C_m(z_t)$ を満たす中心を一つ割り当てる。
++選択則と良事象によらず
++\begin{equation}
++ \sum_{t=1}^{T}\gamma_t(z_t,m)
++ \le2\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}.
++ \label{eq:radius-sum}
++\end{equation}
++\end{addedlemma}
++\endgroup
+ \begin{proof}
+-二つの段階に分けて示す。
+-
+-\paragraph{段階1：閾値到達後の近傍ラウンドは存在しない}
+-\(m\in\{0,\dots,M\}\)を固定し、\(t\in\mathcal T_{m,\ge\epsilon,\mathrm{post}}^{\mathrm{near}}\)と仮定する。
+-\(N_t(z_t,m)\ge n_m^{\mathrm{loc}}\ge1\)なので、セル\((z_t,m)\)は活性である。
+-このセルに補題~\ref{lem:width_to_neighbor}を適用する。
+-さらに、\(\|x_{t+1}-z_t\|\le r_m\)、\(\bar\gamma_T\)の単調性、
+-式~\eqref{eq:gamma_nmloc_eps8}、\(2Lr_m=\varepsilon_m/4\)を用いると、
+-\[
+-w_t(x_{t+1})
+-\le
+-\bar\gamma_T\!\bigl(N_t(z_t,m)\bigr)+2Lr_m
+-\le
+-\bar\gamma_T(n_m^{\mathrm{loc}})+\frac{\varepsilon_m}{4}
+-\le
+-\frac{3\varepsilon_m}{8}
+-<
+-\frac{\varepsilon_m}{2}
+-=
+-\varepsilon_{m+1}.
+-\]
+-一方、\(t\in\mathcal T_m\)は\(w_t(x_{t+1})>\varepsilon_{m+1}\)を要請するので、これは矛盾である。
+-ゆえに、\(\mathcal T_{m,\ge\epsilon,\mathrm{post}}^{\mathrm{near}}=\varnothing\)であり、
+-\(\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}
+-=\mathcal T_{m,\ge\epsilon,\mathrm{pre}}^{\mathrm{near}}\)である。
+-補題~\ref{lem:pre_near_counting}により、
+-\[
+-\left|
+-\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}
+-\right|
+-\le
+-C_{\mathcal Z}\,
+-n_m^{\mathrm{loc}}\,
+-\mathrm{Pack}(\mathcal X,c r_m).
+-\]
+-
+-細スケール\(m\in\mathcal M_{\mathrm{fine}}\)では、
+-補題~\ref{lem:inst_regret_by_width}と\(t\in\mathcal T_m\)から、
+-各近傍ラウンドは次を満たす。
+-\[
+-\Delta(x_{t+1})\le2w_t(x_{t+1})\le2\varepsilon_m.
+-\]
+-また、補題~\ref{lem:far_term_bound_covering}の証明より、
+-寄与するのは\(\varepsilon_m\ge\epsilon/2\)を満たすスケールだけである。
+-したがって、細スケールの近傍寄与は高々
+-\[
+-2C_{\mathcal Z}
+-\sum_{\substack{
+-m\in\mathcal M_{\mathrm{fine}}\\
+-\varepsilon_m\ge\epsilon/2
+-}}
+-\varepsilon_m\,n_m^{\mathrm{loc}}\,
+-\mathrm{Pack}(\mathcal X,c r_m)
+-\]
+-である。
+-粗スケール\(m\in\mathcal M_{\mathrm{coarse}}\)では、\(c r_m>D_{\mathcal X}\)である。
+-\(\mathcal X\)の二点間距離は\(D_{\mathcal X}\)を超えないので、\(\mathrm{Pack}(\mathcal X,c r_m)=1\)である。
+-また、すべての\(x\in\mathcal X\)について次が成り立つ。
+-\[
+-\Delta(x)\le L\|x^\star-x\|\le LD_{\mathcal X}.
+-\]
+-ゆえに、粗スケールの近傍寄与は
+-\(C_{\mathcal Z}LD_{\mathcal X}\sum_{m\in\mathcal M_{\mathrm{coarse}}}n_m^{\mathrm{loc}}\)以下である。
+-スライス\(\mathcal T_m\)は\(\{1,\dots,T-1\}\)の互いに素な部分集合なので、
+-この寄与は\(LD_{\mathcal X}T\)以下でもある。
+-したがって、
+-\[
+-\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+-\sum_{t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}}
+-\Delta(x_{t+1})
+-\le
+-\min\left\{
+-L D_{\mathcal X}T,\,
+-C_{\mathcal Z}L D_{\mathcal X}
+-\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+-n_m^{\mathrm{loc}}
+-\right\}.
+-\]
+-二つの寄与を足し合わせると、補題の一つ目の上界を得る。
+-
+-\paragraph{段階2：スケールにわたる和の評価}
+-\(m\in\mathcal M_{\mathrm{fine}}\)では\(c r_m\le\sqrt d\)である。
+-補題~\ref{lem:cube_packing_bound}を半径\(c r_m\)で適用すると、下の一つ目の上界を得る。
+-これと式~\eqref{eq:def_n_m_loc_appendix}から、二つ目の上界を得る。
+-\[
+-\begin{aligned}
+-\mathrm{Pack}(\mathcal X,c r_m)
+-&\le
+-C_d^{\mathrm{pack}}\left(\frac{8L}{c\varepsilon_m}\right)^d,
+-\\
+-\varepsilon_m\,n_m^{\mathrm{loc}}\,\mathrm{Pack}(\mathcal X,c r_m)
+-&\le
+-K_{d,c}
+-\left[
+-L^d\varepsilon_m^{-(d-1)}
+-+
+-L^d\sigma^2\Lambda_T\varepsilon_m^{-(d+1)}
+-\right].
+-\end{aligned}
+-\]
+-ここで、\(K_{d,c}>0\)は\(d\)と\(c\)のみに依存する。
+-条件\(\varepsilon_m\ge\epsilon/2\)は\(m\le m_\epsilon\)と同値である。
+-ここで、\(m_\epsilon\)は補題~\ref{lem:far_term_bound_covering}の証明で定めたものである。
+-これらのスケールについて和をとり、式~\eqref{eq:dyadic_sum_orders}を\(a=d+1\)と\(a=d-1\)で適用する
+-（\(d=1\)では項数の式を用いる）。
+-その結果、細スケールの近傍寄与は高々
+-\[
+-K'_{d,c,C_{\mathcal Z}}
+-\begin{cases}
+-\displaystyle
+-L\!\left(1+\log(1/\epsilon)\right)
+-+
+-L\sigma^2\Lambda_T\epsilon^{-2},
+-& d=1,
+-\\[2mm]
+-\displaystyle
+-L^d\epsilon^{-(d-1)}
+-+
+-L^d\sigma^2\Lambda_T\epsilon^{-(d+1)},
+-& d\ge2
+-\end{cases}
+-\]
+-である。ここで、\(K'_{d,c,C_{\mathcal Z}}>0\)は\(d\)、\(c\)、\(C_{\mathcal Z}\)のみに依存する。
+-
+-残るのは粗スケールの和の評価である。
+-\(m\in\mathcal M_{\mathrm{coarse}}\)について、次の同値が成り立つ。
+-\[
+-c r_m>D_{\mathcal X}
+-\iff
+-\varepsilon_m>\frac{8D_{\mathcal X}L}{c}.
+-\]
+-\(\varepsilon_m\le1\)なので、粗スケールが存在するのは\(L<c/(8D_{\mathcal X})<1\)のときに限る。
+-このとき、二進構造から
+-\[
+-|\mathcal M_{\mathrm{coarse}}|
+-\le
+-K_{d,c}^{(1)}
+-\left(1+\log_+(1/L)\right),
+-\qquad
+-\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+-\varepsilon_m^{-2}
+-\le
+-K_{d,c}^{(2)}L^{-2}
+-\]
+-を得る。ここで、\(K_{d,c}^{(1)}\)と\(K_{d,c}^{(2)}\)は\(d\)と\(c\)のみに依存する。
+-式~\eqref{eq:def_n_m_loc_appendix}を用いると、
+-\[
+-\sum_{m\in\mathcal M_{\mathrm{coarse}}}
+-n_m^{\mathrm{loc}}
+-\le
+-K_{d,c}^{(3)}
+-\left(
+-1+\log_+(1/L)
+-+
+-\frac{\sigma^2\Lambda_T}{L^2}
+-\right)
+-\]
+-を得る。ここで、\(K_{d,c}^{(3)}\)は\(d\)と\(c\)のみに依存する。
+-\(T\ge2\)、\(S_M\ge1\)、\(\delta\in(0,1)\)なので、\(\Lambda_T>1\)である。
+-\(\min\{p,q+s\}\le q+\min\{p,s\}\)を用いると、粗スケールの近傍寄与は
+-\[
+-K_{d,c,C_{\mathcal Z}}^{(4)}
+-\left[
+-L\!\left(1+\log_+(1/L)\right)
+-+
+-\Lambda_T\min\left\{LT,\frac{\sigma^2}{L}\right\}
+-\right]
+-\]
+-以下である。ここで、\(K_{d,c,C_{\mathcal Z}}^{(4)}\)は\(d\)、\(c\)、\(C_{\mathcal Z}\)のみに依存する。
+-\(\epsilon T\)と細スケール・粗スケールの上界を足し合わせると、補題の二つ目の上界を得る。
++中心 $z$ に割り当てた回数を $a_z$ とする。各時刻はちょうど一つに割り当てるので
++$\sum_{z\in \mathcal Z_m}a_z=T$ である。
++その中心への $k$ 回目の割当時刻を $t_{z,k}$ とすると、
++全ての割当点が当該セルに含まれ、現在の点も更新済みなので
++\begin{equation}
++ N_{t_{z,k}}(z,m)\ge k.
++\end{equation}
++他の中心へ割り当てた点もこのセルに入る場合、左辺はさらに大きくなるだけである。
++従って
++\begin{align}
++ \sum_{t=1}^{T}\gamma_t(z_t,m)
++ &\le\sigma\sqrt{2\Lambda_T}
++       \sum_{z\in \mathcal Z_m}\sum_{k=1}^{a_z}k^{-1/2}\\
++ &\le2\sigma\sqrt{2\Lambda_T}\sum_{z\in \mathcal Z_m}\sqrt{a_z}\\
++ &\le2\sigma\sqrt{2\Lambda_T}\sqrt{|\mathcal Z_m|\sum_z a_z}\\
++ &=2\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}.
++\end{align}
++二番目の不等式は、$a\ge1$ について
++\begin{equation}
++ \sum_{k=1}^{a}k^{-1/2}
++ \le1+\int_1^{a}u^{-1/2}du=2\sqrt a-1\le2\sqrt a
++\end{equation}
++から従う。最後はコーシー・シュワルツの不等式。
++$a_z=0$ の中心は空和として0を寄与する。
+ \end{proof}
+-\subsection{ノイズあり設定における詳細な\texorpdfstring{\(\epsilon\)}{epsilon}形式と主定理の証明}
++
++\subsection{詳細な閾値形式と主定理の証明}
+ \label{app:proof_thm_regret_bound_local_threshold}
+-
+-まず近傍項と遠方項の上界を\(\epsilon\)形式にまとめる。
+-次に、この形式を\(\epsilon\)について最適化し、定理~\ref{thm:regret_bound_local_threshold_maintext}を証明する。
+-
+-\begin{proposition}[詳細な\(\epsilon\)形式]
++\begin{proposition}[幅に基づく詳細な閾値形式]
+ \label{prop:noisy_regret_epsilon_form}
+-\(\delta\in(0,1)\)を固定し、付録~\ref{app:noisy_setup}のノイズあり設定を考える。
+-\(\varepsilon_m\)と\(r_m\)は仮定~\ref{ass:scale_depth}のとおりとし、\(n_m^{\mathrm{loc}}\)は定義~\ref{def:local_threshold_nmloc}のとおりとする。
+-\(f:[0,1]^d\to[0,1]\)が\(L\)-Lipschitz連続であり、良事象\(\mathcal E_T\)、
+-仮定~\ref{ass:scale_depth}、仮定~\ref{ass:multiscale_cover}が成り立つと仮定する。
+-このとき、\(d\)、\(c\)、\(C_{\mathcal Z}\)のみに依存する定数
+-\(C_{d,c,C_{\mathcal Z}}>0\)が存在し、すべての
+-\(\epsilon\in(2^{-M},1)\)について、
+-\begin{equation}
+-\label{eq:noisy_regret_eps_form_appendix}
+-R_T
+-\le
+-\begin{cases}
+-\begin{aligned}
+-&\min\{1,L\}+\epsilon T\\
+-&\quad+
+-C_{d,c,C_{\mathcal Z}}
+-\left[
+-L\!\left(1+\log(1/\epsilon)+\log_+(1/L)\right)\right.\\
+-&\hspace{29mm}\left.+
+-\Lambda_T\!\left(
+-L\sigma^2\epsilon^{-2}
+-+
+-\min\{LT,\sigma^2/L\}
+-\right)
+-\right],
+-\end{aligned}
+-& d=1,
+-\\[3mm]
+-\begin{aligned}
+-&\min\{1,L\sqrt d\}+\epsilon T\\
+-&\quad+
+-C_{d,c,C_{\mathcal Z}}
+-\left[
+-L^d\epsilon^{-(d-1)}
+-+
+-L\!\left(1+\log_+(1/L)\right)\right.\\
+-&\hspace{29mm}\left.+
+-\Lambda_T\!\left(
+-L^d\sigma^2\epsilon^{-(d+1)}
+-+
+-\min\{LT,\sigma^2/L\}
+-\right)
+-\right],
+-\end{aligned}
+-& d\ge 2.
+-\end{cases}
+-\end{equation}
++仮定~\ref{asm:lipschitz}、\ref{ass:conditional_subgaussian_noise}、\ref{ass:scale_depth}、\ref{ass:multiscale_cover}、厳密最大化、良事象 $\mathcal E_T$ の下で、全ての
++$\eps\in(\eps_M,1)$ に対して
++\begin{equation}
++ R_T\le
++ \begin{cases}
++ \begin{aligned}
++ &\min\{1,L\}+\eps T\\
++ &\quad+C\bigl\{L[1+\log(1/\eps)+\logplus(1/L)]\\
++ &\qquad+\Lambda_T[L\sigma^2\eps^{-2}+\min\{LT,\sigma^2/L\}]\bigr\}
++ \end{aligned},&d=1,\\[2mm]
++ \begin{aligned}
++ &\min\{1,L\sqrt d\}+\eps T\\
++ &\quad+C\bigl\{L^d\eps^{-(d-1)}+L[1+\logplus(1/L)]\\
++ &\qquad+\Lambda_T[L^d\sigma^2\eps^{-(d+1)}+\min\{LT,\sigma^2/L\}]\bigr\}
++ \end{aligned},&d\ge2
++ \end{cases}
++ \label{eq:noisy_regret_eps_form_appendix}
++\end{equation}
++が成立する。$C$ は $d,c,C_{\mathcal Z}$ のみに依存する。
++この命題は幅に基づく補助評価であり、定理~\ref{thm:regret_bound_local_threshold_maintext}の証明には用いない。
+ \end{proposition}
+-
+ \begin{proof}
+-\(\mathcal E_T\)上で考え、\(\epsilon\in(2^{-M},1)\)を固定する。
+-まず、ギャップが\(\epsilon\)以上のラウンドがすべて二進スライスに含まれることを確かめる。
+-アルゴリズムは包絡線を\([0,1]\)へclipする。
+-\(\mathcal E_T\)上では包絡線が\(f\)を挟む（補題~\ref{lem:validity_interval_tightening}）ので、
+-\(0\le w_t(x)\le1/2<\varepsilon_0\)である。
+-\(\Delta(x_{t+1})\ge\epsilon\)ならば、補題~\ref{lem:inst_regret_by_width}より
+-\[
+-2w_t(x_{t+1})\ge\epsilon>2^{-M}=2\varepsilon_{M+1},
+-\qquad\text{したがって}\qquad
+-w_t(x_{t+1})>\varepsilon_{M+1}
+-\]
+-である。
+-二進スライス\(\mathcal T_m\)は\(\varepsilon_{m+1}<w_t(x_{t+1})\le\varepsilon_m\)で定義される。
+-したがって、初回クエリを除くこのような各ラウンドは、ある\(m\in\{0,\dots,M\}\)について
+-\(\mathcal T_m\)に属する。
+-ギャップが\(\epsilon\)未満のラウンドの寄与は高々\(\epsilon T\)である。
+-また、\(f\)は\([0,1]\)値であり、直径\(\sqrt d\)の集合上で\(L\)-Lipschitzである。
+-したがって、\(\Delta_1\le\min\{1,L\sqrt d\}\)である。
+-以上から、
+-\begin{equation}
+-\label{eq:regret_eps_split_dyadic_appendix}
+-R_T
+-\le
+-\min\{1,L\sqrt d\}
+-+
+-\epsilon T
+-+
+-\sum_{m=0}^{M}
+-\sum_{t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{near}}}
+-\Delta(x_{t+1})
+-+
+-\sum_{m=0}^{M}
+-\sum_{t\in\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}}
+-\Delta(x_{t+1})
+-\end{equation}
+-を得る。
+-右辺の第2項と第3項の和は、補題~\ref{lem:near_term_bound_local_threshold}で定義した
+-\(R_T^{\mathrm{near}}\)である。
+-\(d=1\)では、初回項は\(\min\{1,L\}\)である。
+-スケール\(m\)の遠方ラウンドでは、補題~\ref{lem:inst_regret_by_width}より
+-\(\Delta(x_{t+1})\le2\varepsilon_m\)である。
+-よって、補題~\ref{lem:far_term_bound_covering}より、遠方項は高々
+-\[
+-2\sum_{m=0}^{M}
+-\varepsilon_m
+-|\mathcal T_{m,\ge\epsilon}^{\mathrm{far}}|
+-\le
+-\begin{cases}
+-O\!\bigl(L(1+\log(1/\epsilon))\bigr),
+-& d=1,
+-\\[1mm]
+-O_d\!\bigl(L^d\epsilon^{-(d-1)}\bigr),
+-& d\ge 2
+-\end{cases}
+-\]
+-である。
+-補題~\ref{lem:near_term_bound_local_threshold}は、\(R_T^{\mathrm{near}}\)を、
+-\(\epsilon T\)と式~\eqref{eq:noisy_regret_eps_form_appendix}の
+-\(C_{d,c,C_{\mathcal Z}}[\cdots]\)の項との和で上から抑える。
+-遠方項の上界は、この項にすでに現れる幾何項と同じオーダーである。
+-よって、\(C_{d,c,C_{\mathcal Z}}\)を大きく取り直せば遠方項を吸収でき、
+-式~\eqref{eq:noisy_regret_eps_form_appendix}を得る。
++$\mathcal E_T$ 上で $0\le w_t\le1/2<\eps_0$。
++$\Delta_{t+1}\ge\eps>\eps_M$ なら
++$w_t(x_{t+1})\ge\eps/2>\eps_{M+1}$ なので、
++このラウンドは保持スケールのいずれかの $\mathcal T_m$ に属する。
++一方、ギャップが $\eps$ 未満の全ラウンドの損失は高々 $\eps T$。
++従って
++\begin{align}
++ R_T
++ &\le\min\{1,L\sqrt d\}+\eps T\\
++ &\quad+\sum_{m=0}^{M}\sum_{t\in\mathcal T^{\mathrm{near}}_{m,\ge\eps}}\Delta_{t+1}
++       +\sum_{m=0}^{M}\sum_{t\in\mathcal T^{\mathrm{far}}_{m,\ge\eps}}\Delta_{t+1}.
++ \label{eq:legacy-regret-split}
++\end{align}
++遠方ラウンドで $\Delta_{t+1}\le2\eps_m$ なので補題~\ref{lem:far_term_bound_covering}を適用する。
++$\eps T$ と近傍和には補題~\ref{lem:near_term_bound_local_threshold}を適用する。
++遠方上界は近傍上界の幾何項と同じ形なので、定数を増やして吸収する。
+ \end{proof}
+ 
++\begingroup
++\renewcommand{\theaddedproposition}{25a}
++\begin{addedproposition}[任意の保持スケールによる観測後誤差による上界]
++\label{v3:prop-single-scale}
++仮定~\ref{asm:lipschitz}、\ref{ass:conditional_subgaussian_noise}の下で、各スケールが被覆であり、$r_m=\eps_m/(8L)$ とする。
++良事象 $\mathcal E_T$ 上で厳密最大化を行えば、全ての保持スケール $m$ について
++\begin{equation}
++ \boxed{
++ R_T\le b_d LT^{(d-1)/d}+\eps_mT
++       +8\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}.}
++ \label{eq:single-scale-bound}
++\end{equation}
++ここで $b_d$ は式\eqref{eq:base-constant}である。
++これはスケールを一つだけ使う別アルゴリズムの解析ではない。
++全スケールを使う元の実行を、任意の一スケールで上から評価している。
++\end{addedproposition}
++\endgroup
++\begin{proof}
++補題~\ref{v3:lem-post-reduction}、\ref{v3:lem-post-one}、\ref{v3:lem-post-cell}、\ref{v3:lem-radius-sum}を順に使うと
++\begin{align}
++ R_T
++ &\le b_d LT^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t\\
++ &\le b_d LT^{(d-1)/d}+2\sum_{t=1}^{T}
++        [4Lr_m+2\gamma_t(z_t,m)]\\
++ &=b_d LT^{(d-1)/d}+8Lr_mT+4\sum_{t=1}^{T}\gamma_t(z_t,m)\\
++ &\le b_d LT^{(d-1)/d}+8Lr_mT
++             +8\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}\\
++ &=b_d LT^{(d-1)/d}+\eps_mT
++             +8\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}.
++\end{align}
++初回の観測後にもセルが活性であるため、$t=1$ を除く必要はない。
++\end{proof}
++
++\phantomsection\label{v3:proof-lip-main}
+ \begin{proof}[定理~\ref{thm:regret_bound_local_threshold_maintext}の証明]
+-補題~\ref{lem:clean_event_probability}より、\(\mathbb P(\mathcal E_T)\ge1-\delta\)である。
+-以下、\(\mathcal E_T\)上で考え、
+-\begin{align*}
+-\mathsf S_T
+-&\triangleq
+-\left(L^d\sigma^2\right)^{1/(d+2)}
+-T^{(d+1)/(d+2)},
+-\\
+-\epsilon_{\mathrm{geo}}&\triangleq LT^{-1/d},
+-\qquad
+-\epsilon_{\mathrm{stat}}\triangleq
+-\left(\frac{L^d\sigma^2}{T}\right)^{1/(d+2)},
+-\qquad
+-\epsilon_T^\star=\max\{\epsilon_{\mathrm{geo}},
+-\epsilon_{\mathrm{stat}}\}
+-\end{align*}
+-とおく。
+-最後の等式は、仮定~\ref{ass:scale_depth}における\(\epsilon_T^\star\)の定義である。
+-証明全体で、次の二つの事実を用いる。
+-第一に、\(\min\{LT,\sigma^2/L\}\le\mathsf S_T\)である。
+-実際、\(L\le\sigma/\sqrt T\)なら\(LT\le\mathsf S_T\)であり、
+-そうでなければ\(\sigma^2/L\le\mathsf S_T\)である。
+-どちらの不等式も、両辺を\(d+2\)乗すれば従う。
+-第二に、\(T\ge2\)、\(S_M\ge1\)、\(\delta\in(0,1)\)から\(\Lambda_T>1\)が従い、
+-したがって\(\Lambda_T\le\ell_T\)である。
+-
+-\(\epsilon_{\mathrm{geo}}\ge1\)なら\(LT^{(d-1)/d}\ge T\)であり、
+-\(\epsilon_{\mathrm{stat}}\ge1\)なら\(\mathsf S_T\ge T\)である。
+-どちらの場合も、自明な上界\(R_T\le T\)から主張が従う。
+-それ以外の場合は、\(\epsilon=\epsilon_T^\star<1\)とおく。
+-仮定~\ref{ass:scale_depth}より\(2^{-M}\le\epsilon/2\)なので、
+-この\(\epsilon\)は命題~\ref{prop:noisy_regret_epsilon_form}の範囲に入る。
+-式~\eqref{eq:noisy_regret_eps_form_appendix}の各項を評価する。
+-\(\epsilon\le\epsilon_{\mathrm{geo}}+\epsilon_{\mathrm{stat}}\)、
+-\(\epsilon\ge\epsilon_{\mathrm{geo}}\)、
+-\(\epsilon\ge\epsilon_{\mathrm{stat}}\)から、
+-\begin{align*}
+-\epsilon T&\le LT^{(d-1)/d}+\mathsf S_T,
+-\\
+-L^d\epsilon^{-(d-1)}&\le LT^{(d-1)/d},
+-\\
+-\Lambda_TL^d\sigma^2\epsilon^{-(d+1)}
+-&\le
+-\ell_T\mathsf S_T
+-\end{align*}
+-が成り立つ。
+-\(\sigma>0\)の場合、最後の不等式は
+-\(L^d\sigma^2\epsilon_{\mathrm{stat}}^{-(d+1)}=\mathsf S_T\)と
+-\(\Lambda_T\le\ell_T\)から従う。
+-\(\sigma=0\)の場合は、両辺がともにゼロである。
+-対数項については、
+-\begin{align*}
+-\log_+(1/L)&\le\log_+(T/L)\le\ell_T,
+-\\
+-\log(1/\epsilon)&\le\log(T/L)=\log_+(T/L)
+-\qquad(d=1)
+-\end{align*}
+-が成り立つ。
+-\(d=1\)の場合、この不等式は\(\epsilon\ge L/T\)から従い、等式は\(L/T\le\epsilon<1\)から従う。
+-よって、すべての\(d\ge1\)について、式~\eqref{eq:noisy_regret_eps_form_appendix}の
+-角括弧内の項のうち\(\Lambda_T\)を含まない項の和は、高々\(2\ell_TLT^{(d-1)/d}\)である。
+-最後に、
+-\begin{align*}
+-\min\{1,L\sqrt d\}&\le\sqrt d\,LT^{(d-1)/d},
+-\\
+-\Lambda_T\min\{LT,\sigma^2/L\}&\le\ell_T\mathsf S_T
+-\end{align*}
+-が成り立つ。第1の不等式は、\(d=1\)では\(\min\{1,L\}\le L\)にほかならない。
+-以上をまとめ、\(C_{d,c,C_{\mathcal Z}}\)を大きく取り直すと、
+-\[
+-R_T
+-\le
+-C_{d,c,C_{\mathcal Z}}\,\ell_T
+-\left[
+-L\,T^{(d-1)/d}
+-+
+-\left(
+-L^d\sigma^2
+-\right)^{1/(d+2)}
+-T^{(d+1)/(d+2)}
+-\right]
+-\]
+-を得る。
+-\(\mathcal E_T\)は少なくとも\(1-\delta\)の確率で成り立つので、
+-定理~\ref{thm:regret_bound_local_threshold_maintext}が示された。
++補題~\ref{lem:clean_event_probability}より $\Prob(\mathcal E_T)\ge1-\delta$。以下では $\mathcal E_T$ 上で決定的に評価する。
++記号を
++\begin{align}
++ \mathsf G_T&=LT^{(d-1)/d},\\
++ \mathsf S_T&=(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)},\\
++ \mathsf A_T&=\sigma\sqrt{\Lambda_TT},\\
++ \vartheta_T&=\max\left\{LT^{-1/d},
++        \left(\frac{L^d\sigma^2\Lambda_T}{T}\right)^{1/(d+2)}\right\}
++ \label{eq:balanced-scale}
++\end{align}
++と定める。$\mathsf G_T$ は幾何項、$\mathsf S_T$ は統計項で、セル総数 $S_M$ とは別の量である。
++
++\step{1．セル数を代入する。}
++式\eqref{eq:cell-bound}と $\sqrt{a+b}\le\sqrt a+\sqrt b$ より、命題~\ref{v3:prop-single-scale}は
++\begin{align}
++ R_T
++ &\le b_d\mathsf G_T+\eps_mT
++  +8\sigma\sqrt{2\Lambda_TK_{\mathrm{cov}}T
++                      [1+(L/\eps_m)^d]}\\
++ &\le b_d\mathsf G_T+\eps_mT
++  +D_{\mathrm{cov}}\left[
++      \mathsf A_T+\sqrt{L^d\sigma^2\Lambda_TT\eps_m^{-d}}\right],
++ \label{eq:single-scale-expanded}
++\end{align}
++ただし $D_{\mathrm{cov}}=8\sqrt{2K_{\mathrm{cov}}}$ である。
++この定数は $d,c,C_{\mathcal Z}$ のみに依存する。
++
++\step{2．粗い場合を自明な上界で処理する。}
++$\Lambda_T>1$ は $T\ge2,S_M\ge1,\delta<1$ から従う。
++$\vartheta_T\ge1$ なら $\mathsf G_T\ge T$ または $\mathsf S_T\ge T$ なので
++$R_T\le T\le\mathsf G_T+\mathsf S_T$ である。
++以下は $\vartheta_T<1$ とする。
++
++\step{3．アルゴリズムの深さを変えずにスケールを選ぶ。}
++$\Lambda_T>1$ より $\vartheta_T\ge\epsilon_T^\star$。
++$\vartheta_T<1$ なので $a_T=\epsilon_T^\star$ で、\eqref{eq:depth-interval}から
++\begin{equation}
++ \eps_M\le\epsilon_T^\star/2\le\vartheta_T/2.
++\end{equation}
++$m=\lfloor\log_2(1/\vartheta_T)\rfloor$ と置けば、$0\le m\le M$ かつ
++\begin{equation}
++ \vartheta_T\le\eps_m<2\vartheta_T.
++ \label{eq:scale-selection}
++\end{equation}
++すなわち、必要なスケールは既に保持されている。
++$\Lambda_T$ を使って $M$ を再定義してはいない。
++
++\step{4．近似誤差と統計誤差を評価する。}
++$\vartheta_TT=\max\{\mathsf G_T,\mathsf S_T\}$ より
++\begin{equation}
++ \eps_mT\le2\vartheta_TT\le2(\mathsf G_T+\mathsf S_T).
++ \label{eq:bias-balanced}
++\end{equation}
++$\sigma>0$ とし、$Q=L^d\sigma^2\Lambda_T>0$ と書く。
++$\eps_m\ge(Q/T)^{1/(d+2)}$ なので
++\begin{align}
++ \sqrt{QT\eps_m^{-d}}
++ &\le Q^{1/2}T^{1/2}(Q/T)^{-d/(2(d+2))}\\
++ &=Q^{\frac12-\frac{d}{2(d+2)}}
++   T^{\frac12+\frac{d}{2(d+2)}}\\
++ &=Q^{1/(d+2)}T^{(d+1)/(d+2)}=\mathsf S_T.
++ \label{eq:variance-balanced}
++\end{align}
++$\sigma=0$ ではこの平方根項も $\mathsf S_T$ も0であり、除算をせずに同じ結論を用いる。
++
++\step{5．セル数上界の定数1に由来する項を吸収する。}
++$\sigma>0$ の場合、
++\begin{equation}
++ \mathsf S_T^{d+2}=(LT)^d \mathsf A_T^2.
++ \label{eq:stat-identity}
++\end{equation}
++$\mathsf A_T\le LT$ なら
++\begin{equation}
++ (\mathsf S_T/\mathsf A_T)^{d+2}=(LT/\mathsf A_T)^d\ge1,
++ \qquad \mathsf A_T\le\mathsf S_T.
++\end{equation}
++この場合、\eqref{eq:single-scale-expanded}--\eqref{eq:variance-balanced}から
++\begin{equation}
++ R_T\le(b_d+2)\mathsf G_T+(2+2D_{\mathrm{cov}})\mathsf S_T.
++\end{equation}
++$\mathsf A_T>LT$ なら\eqref{eq:stat-identity}から $\mathsf S_T>LT$ であり、
++自明な $R_T\le L\sqrt d\,T$ によって
++$R_T<\sqrt d\,\mathsf S_T$ を得る。
++$\sigma=0$ の場合は $\mathsf A_T=\mathsf S_T=0$ なので前の場合と同様である。
++
++以上から、例えば
++\begin{equation}
++ C_{d,c,C_{\mathcal Z}}=\max\{1,\sqrt d,b_d+2,2+2D_{\mathrm{cov}}\}
++ \label{eq:explicit-main-constant}
++\end{equation}
++と選べば、全ての場合で式\eqref{eq:lip-main}が成立する。
++良事象の確率を戻して主張を得る。
+ \end{proof}
+ 
++\phantomsection\label{v3:proof-positive-noise}
+ \begin{proof}[系~\ref{cor:fixed_positive_noise_rate}の証明]
+-\(d\)、\(L\)、\(\sigma>0\)を\(T\)と独立に固定する。
+-このとき、
+-\[
+-\frac{d+1}{d+2}-\frac{d-1}{d}=\frac{2}{d(d+2)}>0
+-\]
+-なので、定理~\ref{thm:regret_bound_local_threshold_maintext}における統計項に対する幾何項の比は
+-\[
+-\left(\frac{L}{\sigma}\right)^{2/(d+2)}T^{-2/(d(d+2))}
+-\]
+-であり、\(T\to\infty\)で\(0\)に収束する。
+-よって、十分大きいすべての\(T\)について、幾何項は統計項以下となる。
+-このとき定理から、少なくとも\(1-\delta\)の確率で
+-\[
+-R_T
+-\le
+-2C_{d,c,C_{\mathcal Z}}\,\ell_T
+-\left(
+-L^d\sigma^2
+-\right)^{1/(d+2)}
+-T^{(d+1)/(d+2)}
+-\]
+-を得る。
++$\sigma>0$ の場合、二つの主要項の比は
++\begin{align}
++ \frac{\mathsf G_T}{\mathsf S_T}
++ &=L^{1-d/(d+2)}\sigma^{-2/(d+2)}\Lambda_T^{-1/(d+2)}
++      T^{(d-1)/d-(d+1)/(d+2)}\\
++ &=\left(\frac L\sigma\right)^{2/(d+2)}
++      \Lambda_T^{-1/(d+2)}T^{-2/(d(d+2))}.
++\end{align}
++固定した $L,\sigma,d$ に対し、$\Lambda_T>1$ と $2/(d(d+2))>0$ から比は0に収束する。
++十分大きい $T$ で $\mathsf G_T\le\mathsf S_T$ となり、主定理の右辺は
++$2C_{d,c,C_{\mathcal Z}}\mathsf S_T$ 以下。
++$\log S_M=O(\log T)$ は\eqref{eq:total-cells}で確認した。
++この主張は各予算で較正した方策についてのものであり、
++異なる $T$ に対する全実行で同時に成立する一つの確率事象を主張していない。
+ \end{proof}
+ 
+-
++\phantomsection\label{v3:proof-zero-noise}
++\begin{proof}[系~\ref{v3:cor-zero-noise}の証明]
++$\sigma=0$ ならノイズはほとんど確実に全て0であり、全ての $\gamma_t$ も0である。
++命題~\ref{v3:prop-single-scale}を $m=M$ で用いて
++\begin{equation}
++ R_T\le b_dLT^{(d-1)/d}+\eps_MT.
++\end{equation}
++仮定~\ref{ass:scale_depth}と\eqref{eq:depth-interval}より
++\begin{equation}
++ \eps_M\le\frac12\min\{1,LT^{-1/d}\}\le\frac L2T^{-1/d}.
++\end{equation}
++従って $\eps_MT\le\frac12LT^{(d-1)/d}$ であり、結論を得る。
++この評価は $L,T$ の大小関係による追加条件を必要としない。
++\end{proof}
+ 
+ \subsection{有限格子上での包絡線最大化}
+ \label{app:finite_grid_maximization}
+-
+-実験で用いる選択規則を扱う系~\ref{cor:finite_grid_maximization}を証明する。
+-以下、\(\rho\triangleq\rho(\mathcal G)\)を候補集合のユークリッド被覆半径とし、\eqref{eq:grid_compatibility}のとおり\(\rho\le\varepsilon_M/(4L)\)を仮定する。
+-
++\begingroup
++\renewcommand{\theaddedlemma}{13a}
++\begin{addedlemma}[一様な最大化誤差を許す観測後誤差上界]
++\label{v3:lem-approx}
++補題~\ref{v3:lem-post-reduction}の包絡線の条件を仮定する。
++$t\ge2$ に対して式\eqref{eq:approx-rule}の最初の不等式が、ある固定した $\zeta\ge0$ で成立するとする。
++この段階では $\zeta\le\eps_M/4$ は不要である。
++良事象上で
++\begin{equation}
++ R_T\le b_dLT^{(d-1)/d}+2\sum_{t=1}^{T}\omega_t+T\zeta.
++ \label{eq:approx-post}
++\end{equation}
++従って、LiP-UCBの更新則を用いる場合は、任意の保持スケール $m$ について
++\begin{equation}
++ R_T\le b_dLT^{(d-1)/d}+\eps_mT
++ +8\sigma\sqrt{2\Lambda_T|\mathcal Z_m|T}+T\zeta.
++ \label{eq:approx-scale}
++\end{equation}
++\end{addedlemma}
++\endgroup
++\begin{proof}
++$i<j$ に対し、補題~\ref{v3:lem-post-reduction}の証明の最初の部分が
++\begin{align}
++ f^\star
++ &\le\ub_{j-1}(x_j)+\zeta\\
++ &\le\ub_i(x_j)+\zeta\\
++ &\le f(x_i)+\omega_i+L\norm{x_j-x_i}+\zeta
++\end{align}
++へ変わる。従って
++$\Delta_i-\zeta\le\omega_i+L\norm{x_j-x_i}$。
++補正したギャップ関数を
++\begin{equation}
++ q(x)=(\Delta(x)-\zeta)_+,\qquad q_t=q(x_t)
++\end{equation}
++とする。正部分を取る写像は1-Lipschitzなので
++\begin{equation}
++ |q(x)-q(y)|\le L\norm{x-y},\qquad
++ 0\le q(x)\le\Delta(x)\le L\sqrt d.
++\end{equation}
++また右辺が非負であることから、$i<j$ に対して
++\begin{equation}
++ q_i\le\omega_i+L\norm{x_j-x_i}.
++ \label{eq:approx-corrected}
++\end{equation}
++
++$d\ge2$ のとき、$\{t:q_t>2\omega_t\}$ とその補集合に分ける。
++式\eqref{eq:approx-corrected}と $q_j\le q_i+L\norm{x_j-x_i}$ より、
++前者に属する二点では $q_i+q_j\le5L\norm{x_i-x_j}$。
++補題~\ref{v3:lem-gap-packing}からその和は $5L\sqrt d\,T^{(d-1)/d}$ 以下。
++補集合の和は $2\sum_t\omega_t$ 以下である。
++
++$d=1$ のときは $q_i+q_j\le2\omega_i+3L|x_i-x_j|$ を使う。
++$q(x^\star)=0$ であり、$q(z)\le\Delta(z)\le L|z-x^\star|$ なので、
++解析用の最適点を加えて座標順に足す補題~\ref{v3:lem-post-one}の証明がそのまま成立し、
++$\sum_tq_t\le2L+2\sum_t\omega_t$ を得る。
++最後に、全ての $t$ で $\Delta_t\le q_t+\zeta$ なので
++$R_T\le\sum_tq_t+T\zeta$。
++セルによる $\omega_t$ の評価と補題~\ref{v3:lem-radius-sum}は選択則に依存しないので、
++命題~\ref{v3:prop-single-scale}と同じ総和により\eqref{eq:approx-scale}を得る。
++\end{proof}
++
++\phantomsection\label{v3:proof-grid}
+ \begin{proof}[系~\ref{cor:finite_grid_maximization}の証明]
+-\emph{手順1：再帰的に縮小した上側包絡線は\(L\)-Lipschitzである。}
+-各活性セル\((z,m)\in\mathcal A_t\)について、伝播された上界
+-\[
+-U_{t,z,m}(x)
+-=
+-\hat\mu_t(z,m)+\gamma_t(z,m)+Lr_m+L\|x-z\|
+-\]
+-は\(x\)について\(L\)-Lipschitzである。最初の3項は\(x\)に依存せず、\(x\mapsto L\|x-z\|\)が\(L\)-Lipschitzだからである。
+-伝播包絡線\(\overline g_t=\min_{(z,m)\in\mathcal A_t}U_{t,z,m}\)は有限個の\(L\)-Lipschitz関数の各点最小値なので\(L\)-Lipschitzである。
+-\(\overline f_0\equiv1\)は定数であり\(\overline f_t=\min\{1,\overline f_{t-1},\overline g_t\}\)であるから、\(t\)に関する帰納法により、すべての\(t\)で\(\overline f_t\)は\(L\)-Lipschitzである。
+-
+-\emph{手順2：近似最大化の下での瞬時リグレット。}
+-\(t\in\{1,\dots,T-1\}\)を固定し、良事象\(\mathcal E_t\)が成り立つとする。
+-\(x^\star\in\arg\max_{x\in\mathcal X}f(x)\)とする。被覆半径の定義より\(\|x^\star-g^\star\|\le\rho\)を満たす\(g^\star\in\mathcal G\)が存在するので、手順1から
+-\[
+-\overline f_t(g^\star)
+-\ge
+-\overline f_t(x^\star)-L\rho .
+-\]
+-\(x_{t+1}\)は\(\mathcal G\)上で\(\overline f_t\)を最大化し、\(g^\star\in\mathcal G\)であるから、
+-\[
+-\overline f_t(x_{t+1})
+-\ge
+-\overline f_t(g^\star)
+-\ge
+-\overline f_t(x^\star)-L\rho .
+-\]
+-補題~\ref{lem:validity_interval_tightening}より\(\mathcal E_t\)上で包絡線は妥当なので、\(f(x^\star)\le\overline f_t(x^\star)\)かつ\(\underline f_t(x_{t+1})\le f(x_{t+1})\)である。したがって、
+-\[
+-f(x^\star)-f(x_{t+1})
+-\le
+-\overline f_t(x_{t+1})+L\rho-\underline f_t(x_{t+1})
+-=
+-2\,w_t(x_{t+1})+L\rho
+-\]
+-となり、これが\eqref{eq:inst_regret_grid}である。
+-補題~\ref{lem:inst_regret_by_width}の厳密最大化の仮定を用いるのは、この箇所だけである。
+-付録~\ref{app:noisy_setup}以降の妥当性・単調性・充填数・局所訪問回数に関する主張は、任意のクエリ列に対して成立するので影響を受けない。
+-
+-\emph{手順3：ギャップ閾値を\(\epsilon\ge2^{-M+1}\)に限ってよいこと。}
+-定理~\ref{thm:regret_bound_local_threshold_maintext}の証明において、\(\epsilon_{\mathrm{geo}}\ge1\)または\(\epsilon_{\mathrm{stat}}\ge1\)の自明な場合は選択規則に依存しない。
+-それ以外の場合、その証明は\(\epsilon=\epsilon_T^\star\)を用いる。このとき仮定~\ref{ass:scale_depth}から\(2^{-M}\le\epsilon/2\)、すなわち\(\epsilon\ge2^{-M+1}\)が従う。
+-よって、命題~\ref{prop:noisy_regret_epsilon_form}の\(\epsilon\)形式を\(\epsilon\in[2^{-M+1},1)\)について導き直せば十分である。
+-
+-\emph{手順4：二進分類が保たれること。}
+-\(\epsilon\in[2^{-M+1},1)\)を固定する。仮定\(\rho\le\varepsilon_M/(4L)\)と\(\varepsilon_M=2^{-M}\le\epsilon/2\)から、1ラウンドあたりの超過について
+-\begin{equation}
+-\label{eq:grid_surplus}
+-L\rho
+-\le
+-\frac{\varepsilon_M}{4}
+-\le
+-\frac{\epsilon}{8}
+-\end{equation}
+-が成り立つ。\(f(x^\star)-f(x_{t+1})\ge\epsilon\)なるラウンドを考えると、手順2と\eqref{eq:grid_surplus}より
+-\[
+-2\,w_t(x_{t+1})
+-\ge
+-\epsilon-L\rho
+-\ge
+-\frac{7\epsilon}{8},
+-\qquad\text{したがって}\qquad
+-w_t(x_{t+1})
+-\ge
+-\frac{7\epsilon}{16}
+-\ge
+-\frac{7}{8}\,\varepsilon_M
+->
+-\varepsilon_{M+1}.
+-\]
+-ゆえに、初回クエリ以外のギャップの大きいラウンドはすべて、厳密最大化の場合と同様に、二進スライス\(\mathcal T_m\)（\(m\in\{0,\dots,M\}\)）のいずれかに属する。
+-したがって、\eqref{eq:regret_eps_split_dyadic_appendix}のラウンド分解は依然として全ラウンドを扱う。
+-
+-\emph{手順5：スケールの限定と超過項。}
+-遠方項および近傍項の解析では、寄与しうるスケールの限定を
+-\(\epsilon\le\Delta(x_{t+1})\le2w_t(x_{t+1})\le2\varepsilon_m\)から導き、\(\varepsilon_m\ge\epsilon/2\)を得ていた。
+-近似最大化の下では、手順2と\eqref{eq:grid_surplus}から代わりに
+-\[
+-\epsilon
+-\le
+-2\varepsilon_m+\frac{\epsilon}{8},
+-\qquad\text{すなわち}\qquad
+-\varepsilon_m\ge\frac{7\epsilon}{16}
+-\]
+-となる。したがって、打ち切りスケール指標は
+-\[
+-\left\lfloor\log_2\frac{16}{7\epsilon}\right\rfloor
+-\le\left\lfloor\log_2\frac{2}{\epsilon}\right\rfloor+1
+-\]
+-を満たす。よって、許容スケールの範囲の増加は高々1つの二進レベルである。
+-補題~\ref{lem:far_term_bound_covering}と補題~\ref{lem:near_term_bound_local_threshold}はいずれも\(\varepsilon_m\)に関する等比和を評価しており、その主要項は最細の許容スケールである。よって、1レベル増やしても、これらの上界は高々\(2^{d+1}\)倍になるだけである。この倍率は\(d\)のみに依存する。
+-
+-最後に、ギャップの大きいラウンドについて\eqref{eq:inst_regret_grid}を総和すると、累積超過は高々\((T-1)L\rho\le\epsilon T/8\)である。この超過は、命題~\ref{prop:noisy_regret_epsilon_form}の\(\epsilon T\)項の係数を\(9/8\)倍すれば吸収できる。初回クエリの項\(\min\{1,L\sqrt d\}\)は変わらない。
+-以上の倍率をまとめると、\(\epsilon\)形式はすべての\(\epsilon\in[2^{-M+1},1)\)について、\(C_{d,c,C_{\mathcal Z}}\)を\(\kappa_dC_{d,c,C_{\mathcal Z}}\)（\(\kappa_d\ge1\)は\(d\)のみに依存）へ置き換えた形で成立する。
+-手順3より、定理~\ref{thm:regret_bound_local_threshold_maintext}の証明における最適化はこの範囲にとどまり、主張の上界が従う。
++\step{有限格子は一様な最大化誤差を与える。}
++任意の $t\ge2$ について
++$\widetilde x_t\in\argmax_{x\in\X}\ub_{t-1}(x)$ を解析上選ぶ。
++被覆半径により $\norm{g_t-\widetilde x_t}\le\rho(\mathcal G)$ を満たす $g_t\in\mathcal G$ が存在する。
++補題~\ref{lem:validity_interval_tightening}と格子上の選択則から
++\begin{align}
++ \ub_{t-1}(x_t)
++ &\ge\ub_{t-1}(g_t)\\
++ &\ge\ub_{t-1}(\widetilde x_t)-L\rho(\mathcal G)\\
++ &=\sup_{x\in\X}\ub_{t-1}(x)-L\rho(\mathcal G).
++\end{align}
++よって $\zeta=L\rho(\mathcal G)$ とすれば補題~\ref{v3:lem-approx}を適用できる。
++初回点は任意でよい。$\ub_0\equiv1$ なので初回の最大化誤差は0である。
++
++\step{格子条件の下で主次数に吸収する。}
++$\zeta\le\eps_M/4$ と\eqref{eq:depth-interval}より
++\begin{align}
++ T\zeta
++ &\le T\eps_M/4\le Ta_T/8\le T\epsilon_T^\star/8\\
++ &=\frac18\max\left\{\mathsf G_T,
++        (L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\right\}\\
++ &\le\frac18(\mathsf G_T+\mathsf S_T).
++ \label{eq:grid-absorption}
++\end{align}
++最後は $\Lambda_T>1$ を使った。
++式\eqref{eq:approx-scale}の最初の3項には定理~\ref{thm:regret_bound_local_threshold_maintext}のスケール選択と場合分けを使える。
++自明な上界を用いる場合も選択則に依存しない。
++従って、定理~\ref{thm:regret_bound_local_threshold_maintext}で選んだ $C\ge1$ に対して
++\begin{equation}
++ R_T\le(C+1/8)(\mathsf G_T+\mathsf S_T)
++ \le2C(\mathsf G_T+\mathsf S_T).
++\end{equation}
++この導出は一つの近似最大化の実行全体に対するものである。
++厳密最大化の別実行の損失に $T\zeta$ を加える議論ではない。
++
++端点を含み各軸間隔が $h$ の正則テンソル格子では、各座標の最近格子点までの距離が $h/2$ 以下。
++セル中心で等号となるので、$\rho(\mathcal G)=h\sqrt d/2$。
++従って格子条件は $Lh\sqrt d\le\eps_M/2$ と同値である。
+ \end{proof}
+ 
+-\begin{remark}[実験における具体化]
++\noindent\textbf{幅に基づく幅の式との対応。}
++同じ条件では、補題~\ref{lem:inst_regret_by_width}の証明から
++\begin{equation}
++ \Delta_{t+1}\le2w_t(x_{t+1})+\zeta
++ \label{eq:approx-width}
++\end{equation}
++も成立する。式~\eqref{eq:inst_regret_grid}と付録~\ref{app:grid}の最大化誤差は、この評価に対応する。
++格子条件は同じ次数を保証する十分条件であり、全ての関数・全ての選択則に対する必要条件とは主張しない。
++
++\begin{remark}[実装の格子と増分更新の対応]
+ \label{rem:grid_instantiation}
+-付録~\ref{app:experimental_implementation_details}に記す実装は、\(Lh\sqrt d\le\varepsilon_M/4\)となるように各軸間隔\(h=1/(q-1)\)を選んだ一様テンソル格子を用いる。
+-その被覆半径は\(\rho(\mathcal G)=h\sqrt d/2\le\varepsilon_M/(8L)\)であり、表~\ref{tab:lipucb_implementation_parameters}に示すすべての設定において、系~\ref{cor:finite_grid_maximization}の仮定を2倍の余裕をもって満たす。
+-付録~\ref{app:grid}では、この既定の格子を、より粗い格子とともに調べる。
+-既定の格子では、\texttt{triangle\_peak08}において\(4L\rho(\mathcal G)/\varepsilon_M=1/2\)である。
+-付録~\ref{app:grid}の実験では、実際に生じた包絡線最大化の誤差は、検査したすべてのラウンドで\(L\rho(\mathcal G)\)以下であった。
+-また、実装が用いる逐次的な包絡線更新は、アルゴリズム~\ref{alg:noisy_ps_ucb_interval_tightening}の再帰的な区間縮小そのものである。
+-ラウンド\(t\)で訪問されないセルでは統計量が変わらない一方で、\(\delta_{t,m,z}\)は\(t\)について減少する。したがって、各点で\(U_{t,z,m}\ge U_{t-1,z,m}\ge\overline f_{t-1}\)となり、これらの項がrunning minimumを下げることはない。
+-ゆえに、保存された値は\(\mathcal G\)上で\(\overline f_t\)と厳密に一致する。
++本論文の実装は、$Lh\sqrt d\le\eps_M/4$ を満たす格子を用いるので
++$\rho(\mathcal G)\le\eps_M/(8L)$ であり、系~\ref{cor:finite_grid_maximization}の条件を2倍の余裕で満たす。
++
++また、観測を含むセルだけを更新して保存上界の最小値を取る処理は、
++丸め誤差を除いた数学的意味で、全活性セルを毎回再計算する更新式と同じである。
+ \end{remark}
+-
+-\subsection{Near-optimality dimensionによる精緻化}
++\begin{proof}[増分更新の同値性]
++$t$ で訪問されない既活性セルは $N_t=N_{t-1}$、$\widehat\mu_t=\widehat\mu_{t-1}$。
++一方、$\delta_{t,m,z}$ は減少するので $\gamma_t\ge\gamma_{t-1}$ である。
++従って
++\begin{equation}
++ U_{t,z,m}(x)\ge U_{t-1,z,m}(x)\ge\ub_{t-1}(x).
++\end{equation}
++このセルの錐は保存上界をさらに下げない。
++未訪問で非活性のままのセルは、もともと最小値に入らない。
++したがって、現在訪問されたセルの新上界と保存上界の最小値だけで同じ更新が得られる。
++下側についても不等号を逆にして同様である。
++\end{proof}
++
++\subsection{近最適次元による条件付きの精緻化}
+ \label{app:near_optimality_dimension}
+-
+-定理~\ref{thm:regret_bound_local_threshold_maintext}の一様上界は、入力次元に依存する。
+-本小節では、この上界を目的関数のnear-optimality dimensionで精緻化する。
+-この精緻化は主定理を置き換えるものではなく、追加の局所被覆条件を満たす問題インスタンスに対する補足である。
+-
+-\(\Delta\)を節~\ref{sec:problem_setting}のとおりとし、
+-\(\epsilon\)-near-optimal集合を
+-\[
+-\mathcal X_\epsilon\triangleq\{x\in\mathcal X:\Delta(x)\le\epsilon\}
+-\]
+-とする。
+-定数\(\kappa\ge17/8\)を固定し、Euclidean距離に関するnear-optimality dimensionを
+-\[
+-d_{\mathrm{near}}
+-\triangleq
+-\inf\!\left\{
+-q\ge0:
+-\begin{array}{l}
+-\text{ある\(C_q,\epsilon_0>0\)が存在し、すべての\(\epsilon\in(0,\epsilon_0]\)について}\\[1mm]
+-\displaystyle
+-\operatorname{Pack}\!\left(\mathcal X_{\kappa\epsilon},\epsilon/(8L)\right)
+-\le C_q(L/\epsilon)^q
+-\end{array}
+-\right\}
+-\]
+-とする。
+-この量は、空間解像度\(\epsilon/L\)においてnear-optimal集合内で区別できる点の個数が、
+-どのように増えるかを表す。
+-この解像度は、関数値の精度\(\epsilon\)に対応する
+-\citep{bubeck2011xarmed,kleinberg2019metric}。
+-以下では任意の\(d'>d_{\mathrm{near}}\)を固定する。
+-\(d'\)はアルゴリズムへの入力ではなく、有限スケールの個数評価に余裕を持たせる解析上の指数である。
+-
+-証明には、大域的な仮定~\ref{ass:multiscale_cover}に加えて、
+-near-optimal集合と交わるセルの個数の局所的な上界が必要である。
+-そこで、
+-\[
+-\mathcal Z_m^{\mathrm{near}}
+-\triangleq
+-\left\{
+-z\in\mathcal Z_m:
+-C_m(z)\cap\mathcal X_{2\varepsilon_m}\ne\varnothing
+-\right\}
+-\]
+-とおき、ある定数\(C_{\mathrm{loc}}>0\)について
+-\begin{equation}
+-\label{eq:localized_center_count_near_dimension}
+-\left|\mathcal Z_m^{\mathrm{near}}\right|
+-\le
+-C_{\mathrm{loc}}
+-\left(\frac{L}{\varepsilon_m}\right)^{d'}
+-\end{equation}
+-が、すべての十分細かい保持スケールで成り立つと仮定する。
+-実際、\(x\in C_m(z)\cap\mathcal X_{2\varepsilon_m}\)ならば、Lipschitz連続性と
+-\(Lr_m=\varepsilon_m/8\)から\(z\in\mathcal X_{(17/8)\varepsilon_m}\)である。
+-したがって、中心が\(r_m\)に比例する間隔で分離された正則なネットをなすとき、
+-式~\eqref{eq:localized_center_count_near_dimension}は上の局所的な充填数の上界から従う。
+-仮定~\ref{ass:multiscale_cover}は中心の大域的な個数だけを制御し、この局所条件を導かない。
+-
+-証明で変更するのは個数評価だけである。
+-良事象上では、\(t\in\mathcal T_m\)について補題~\ref{lem:inst_regret_by_width}より
+-\(\Delta(x_{t+1})\le2w_t(x_{t+1})\le2\varepsilon_m\)が成り立つ。
+-よって、遠方ラウンドの選択点は\(\mathcal X_{2\varepsilon_m}\)に属する。
+-これらの点は依然として\(r_m\)-分離されており、
+-大域的な評価\(\operatorname{Pack}(\mathcal X,r_m)\)だけを
+-\[
+-\operatorname{Pack}(\mathcal X_{2\varepsilon_m},r_m)
+-\le
+-\operatorname{Pack}(\mathcal X_{\kappa\varepsilon_m},\varepsilon_m/(8L))
+-\le
+-C_{d'}\left(\frac{L}{\varepsilon_m}\right)^{d'}
+-\]
+-に置き換えればよい。
+-近傍ラウンドについても、割り当てられる中心を\(\mathcal Z_m^{\mathrm{near}}\)に限定できる。
+-よって、補題~\ref{lem:pre_near_counting}の評価は
+-\[
+-\left|
+-\mathcal T_{m,\ge\epsilon,\mathrm{pre}}^{\mathrm{near}}
+-\right|
+-\le
+-C_{\mathrm{loc}}n_m^{\mathrm{loc}}
+-\left(\frac{L}{\varepsilon_m}\right)^{d'}
+-\]
+-となる。
+-また、式~\eqref{eq:def_n_m_loc_appendix}から
+-\[
+-n_m^{\mathrm{loc}}
+-=
+-O\!\left(1+\Lambda_T\sigma^2\varepsilon_m^{-2}\right)
+-\]
+-である。
+-したがって、スケール\(m\)の幾何的寄与は
+-\(O(L^{d'}\varepsilon_m^{1-d'})\)、統計的寄与は
+-\(O(\Lambda_TL^{d'}\sigma^2\varepsilon_m^{-(d'+1)})\)となる。
+-
+-これらの上界を近傍項と遠方項に代入すると、粗スケール項を除いて
+-\begin{equation}
+-\label{eq:near_dimension_refined_epsilon_form}
+-R_T
+-\le
+-O_{d',C_{\mathrm{loc}}}\!\left(
+-\epsilon T
+-+
+-\mathcal G_{d'}(\epsilon)
+-+
+-\Lambda_TL^{d'}\sigma^2\epsilon^{-(d'+1)}
+-\right)
+-\end{equation}
+-を得る。ここで
+-\[
+-\mathcal G_{d'}(\epsilon)
+-\triangleq
+-L^{d'}
+-\sum_{\substack{m:\,\varepsilon_m\gtrsim\epsilon\\
+-r_m\le\operatorname{diam}(\mathcal X)}}
+-\varepsilon_m^{1-d'}
+-\]
+-は、初回訪問と遠方ラウンドによる幾何的寄与を表す。
+-\(d'\)に応じて、
+-\[
+-\mathcal G_{d'}(\epsilon)
+-\ \text{は}\
+-\begin{cases}
+-O\!\bigl(L^{d'}\epsilon^{-(d'-1)}\bigr),
+-& d'>1,
+-\\[1mm]
+-O\!\bigl(L(1+\log(1/\epsilon))\bigr),
+-& d'=1,
+-\\[1mm]
+-\text{\(\epsilon\)に依存しない量で有界},
+-& 0<d'<1
+-\end{cases}
+-\]
+-である。\(d'>1\)の場合、この和は最も細かい寄与スケールに支配される。
+-
+-式~\eqref{eq:near_dimension_refined_epsilon_form}の線形項と統計項を均衡させると、
+-\[
+-\epsilon_{\mathrm{stat}}^{(d')}
+-\triangleq
+-\left(\frac{L^{d'}\sigma^2}{T}\right)^{1/(d'+2)}
+-\]
+-を得る。
+-したがって、\(L\)と\(\sigma>0\)を固定すると、同じ良事象上で、対数因子と固定された局所被覆定数を除いて
+-\begin{equation}
+-\label{eq:near_dimension_refined_rate}
+-R_T
+-=
+-\widetilde O_{d'}\!\left(
+-\left(L^{d'}\sigma^2\right)^{1/(d'+2)}
+-T^{(d'+1)/(d'+2)}
+-\right)
+-\end{equation}
+-となる。
+-この良事象は少なくとも\(1-\delta\)の確率で成立する。
+-この精緻化は、主定理の入力次元\(d\)を、near-optimal集合の局所的な複雑さ\(d'\)で置き換える。
+-ノイズなし幾何項も、同じ個数評価で精緻化できる。
+-特に、\(d'>1\)では\(\epsilon T\)と\(L^{d'}\epsilon^{-(d'-1)}\)を均衡させることで
+-\(\widetilde O_{d'}(L T^{(d'-1)/d'})\)を得る。
+-\(d'=1\)では対数的な幾何項が残り、\(0<d'<1\)では細スケール和は有界である。
+-
+-アルゴリズムは、near-optimality dimensionの値を知る必要がない。
+-ただし、現在の深さは、入力次元\(d\)から定まる\(\epsilon_T^\star\)に合わせて較正されている。
+-このため、\(d'<d\)に対応する、より細かい統計スケールまで到達するとは限らない。
+-そこまで到達する方法として、例えば次の二つが考えられる。
+-一つ目は、\(2^{-M}\le1/(2T)\)を満たすより深いスケール族を用いる方法である。
+-この方法では、統計的な追加費用は\(S_M\)を通じて対数の中にだけ現れる。
+-ただし、メモリと大域最大化のコストは増える。
+-二つ目は、適応的な被覆を用いる方法である。
+-この方法には、別途計算量の解析が必要である。
+-\FloatBarrier
++この小節は厳密最大化を行う方策の補足である。
++定理~\ref{thm:regret_bound_local_threshold_maintext}の $d$ を、無条件に近最適次元に置換するものではない。
++中心集合の大域個数を抑える仮定~\ref{ass:multiscale_cover}だけでは、以下の局所条件は従わない。
++
++$\X_\eps=\{x\in\X:\Delta(x)\le\eps\}$ とし、$\kappa\ge17/8$ を固定する。
++本論文の近最適次元は
++\begin{equation}
++ d_{\mathrm{near}}=\inf\left\{q\ge0:
++ \begin{array}{l}
++ \exists C_q,\eps_0>0,\quad\forall\eps\in(0,\eps_0],\\
++ \Pack(\X_{\kappa\eps},\eps/(8L))\le C_q(L/\eps)^q
++ \end{array}\right\}.
++ \label{eq:near-dimension}
++\end{equation}
++$q>d_{\mathrm{near}}$ を取る場合でも、点集合の充填数とセル中心の個数を区別する。
++以下では必要な二つの評価を明示的な仮定として置く。
++
++\begin{proposition}[有限深さを含む局所的な閾値上界]
++\label{v3:prop-local}
++仮定~\ref{asm:lipschitz}、\ref{ass:conditional_subgaussian_noise}、\ref{ass:multiscale_cover}と $r_m=\eps_m/(8L)$ の下で厳密最大化を行う。
++深さ $M$ は有限とし、この命題では仮定~\ref{ass:scale_depth}の特定の値でなくてもよい。
++$q>0$、整数 $m_0\ge1$ と定数 $C_p,C_{\mathrm{loc}}>0$ を取り、
++$\eps_{m_0}\le\min\{1/2,L\}$ とする。
++全ての保持されたスケール $m\ge m_0$ で
++\begin{align}
++ \Pack(\X_{\kappa\eps_m},r_m)&\le C_p(L/\eps_m)^q,\\
++ |\mathcal Z_m^{\mathrm{near}}|&\le C_{\mathrm{loc}}(L/\eps_m)^q,
++ \quad \mathcal Z_m^{\mathrm{near}}=\{z\in\mathcal Z_m:C_m(z)\cap\X_{2\eps_m}\ne\varnothing\}
++ \label{eq:local-cover-assumptions}
++\end{align}
++を仮定する。任意の $\eps\in(\eps_M,1)$ を取り、$\overline\Delta=\min\{1,L\sqrt d\}$、
++$J=\min\{M,\lfloor\log_2(2/\eps)\rfloor\}$、
++\begin{equation}
++ B_0(T)=\min\left\{\overline\Delta T,
++ \sum_{m=0}^{\min\{M,m_0-1\}}
++  \min\{\overline\Delta,2\eps_m\}|\mathcal Z_m|n_m^{\mathrm{loc}}\right\}
++ \label{eq:local-coarse}
++\end{equation}
++と置く。このとき $\mathcal E_T$ 上で、全ての $\eps\in(\eps_M,1)$ について
++\begin{align}
++ R_T&\le\overline\Delta+B_0(T)+\eps T\\
++ &\quad+2(C_p+C_{\mathrm{loc}})L^q
++                \sum_{m=m_0}^{J}\eps_m^{1-q}\\
++ &\quad+256C_{\mathrm{loc}}L^q\sigma^2\Lambda_T
++                \sum_{m=m_0}^{J}\eps_m^{-(q+1)}.
++ \label{eq:local-finite-bound}
++\end{align}
++$J<m_0$ の和は0とする。
++\end{proposition}
++\begin{proof}
++命題~\ref{prop:noisy_regret_epsilon_form}と同じ分解により、初回は $\overline\Delta$ 以下、小ギャップは $\eps T$ 以下。
++それ以外は $m\le J$ のスライスに入る。
++$t\in\mathcal T_m$ なら $\Delta_{t+1}\le2\eps_m$ なので、遠方ラウンドの点は
++$\X_{2\eps_m}\subseteq\X_{\kappa\eps_m}$ に属する。
++同じスケールの遠方点は $r_m$-分離されているから、$m\ge m_0$ では
++\begin{equation}
++ |\mathcal T^{\mathrm{far}}_{m,\ge\eps}|\le C_p(L/\eps_m)^q.
++\end{equation}
++近傍ラウンドに割り当てるセルは $\mathcal Z_m^{\mathrm{near}}$ に属する。
++補題~\ref{lem:near_term_bound_local_threshold}の閾値到達後の矛盾と補題~\ref{lem:pre_near_counting}の計数をその中心だけに適用して
++\begin{equation}
++ |\mathcal T^{\mathrm{near}}_{m,\ge\eps}|
++ \le C_{\mathrm{loc}}n_m^{\mathrm{loc}}(L/\eps_m)^q.
++\end{equation}
++各ラウンドのギャップは $2\eps_m$ 以下なので、細スケール $m$ の寄与は
++\begin{align}
++ &2\eps_m[C_p+C_{\mathrm{loc}}n_m^{\mathrm{loc}}](L/\eps_m)^q\\
++ &\quad\le2(C_p+C_{\mathrm{loc}})L^q\eps_m^{1-q}
++       +256C_{\mathrm{loc}}L^q\sigma^2\Lambda_T\eps_m^{-(q+1)}.
++\end{align}
++
++$m<m_0$ の粗スケールには局所条件を用いない。
++補題~\ref{lem:near_term_bound_local_threshold}で示した閾値到達後の矛盾は、近傍という条件を使わない。
++従って全スライスについて $|\mathcal T_m|\le n_m^{\mathrm{loc}}|\mathcal Z_m|$。
++$\Delta_{t+1}\le\min\{\overline\Delta,2\eps_m\}$ と合わせて、粗スケール和は
++式\eqref{eq:local-coarse}の有限和以下である。
++スライスが互いに素なので $\overline\Delta T$ 以下でもある。
++以上を足して結論を得る。
++\end{proof}
++
++\step{粗スケール項の明示的な大きさ。}
++式\eqref{eq:def_n_m_loc_appendix}を使うと
++\begin{equation}
++ B_0(T)\le K_0+K_1\sigma^2\Lambda_T,
++ \label{eq:local-coarse-size}
++\end{equation}
++ここで、有限和の上限を $\min\{M,m_0-1\}$ として
++\begin{align}
++ K_0&=\sum_m\min\{\overline\Delta,2\eps_m\}|\mathcal Z_m|,\\
++ K_1&=128\sum_m\min\{\overline\Delta,2\eps_m\}|\mathcal Z_m|\eps_m^{-2}.
++\end{align}
++固定した $m_0,d,L,c,C_{\mathcal Z}$ では、仮定~\ref{ass:multiscale_cover}の大域上界を各 $|\mathcal Z_m|$ に用いることにより、
++これらを $T$ に依存しない定数で上から抑えられる。
++この形で粗スケール項を残すため、「粗スケールを除けば」という省略は不要になる。
++
++\step{細スケールの和。}
++$J\ge m_0$ のとき、等比級数を直接評価すると
++\begin{equation}
++ L^q\sum_{m=m_0}^{J}\eps_m^{1-q}\le
++ \begin{cases}
++ C_qL^q\eps^{-(q-1)},&q>1,\\
++ L\,[2+\log_2^+(\eps_{m_0}/\eps)],&q=1,\\
++ \displaystyle\frac{L^q\eps_{m_0}^{1-q}}{1-2^{-(1-q)}},&0<q<1.
++ \end{cases}
++ \label{eq:local-geometric-sum}
++\end{equation}
++ここで $\log_2^+(u)=\max\{0,\log_2u\}$。
++$q>1$ の場合は比 $2^{q-1}>1$ の有限和、$q<1$ の場合は比 $2^{-(1-q)}<1$ の和である。
++$q=1$ では項数が $J-m_0+1$ となる。
++また、全 $q>0$ で
++\begin{equation}
++ L^q\sum_{m=m_0}^{J}\eps_m^{-(q+1)}\le C_qL^q\eps^{-(q+1)}.
++ \label{eq:local-statistical-sum}
++\end{equation}
++空和の場合もこれらの非負上界は使える。
++
++\begin{corollary}[局所的な統計次数に必要な深さ条件]
++\label{v3:cor-local-rate}
++命題~\ref{v3:prop-local}の条件で $\sigma>0$ とし、
++\begin{equation}
++ \vartheta_{q,T}=\left(\frac{L^q\sigma^2\Lambda_T}{T}\right)^{1/(q+2)}
++\end{equation}
++を定める。さらに
++\begin{equation}
++ 2\eps_M\le\vartheta_{q,T}<\eps_{m_0}
++ \label{eq:local-depth-condition}
++\end{equation}
++を仮定する。
++固定した $q,d,L,\sigma,m_0$ と被覆定数の下で、
++$\Lambda_T=O(\log T)$ でありこの条件が十分大きい $T$ で成立するなら、
++少なくとも $1-\delta$ の確率で
++\begin{equation}
++ R_T=O\!\left(
++ (L^q\sigma^2\Lambda_T)^{1/(q+2)}T^{(q+1)/(q+2)}\right).
++ \label{eq:local-rate}
++\end{equation}
++定数は固定した局所被覆条件にも依存する。
++\end{corollary}
++\begin{proof}
++$\eps=\vartheta_{q,T}$ を命題~\ref{v3:prop-local}へ代入できるのは、
++式\eqref{eq:local-depth-condition}により $\eps>\eps_M$ であるためである。
++定義から
++\begin{align}
++ \eps T&=(L^q\sigma^2\Lambda_T)^{1/(q+2)}T^{(q+1)/(q+2)},\\
++ L^q\sigma^2\Lambda_T\eps^{-(q+1)}&=\eps T.
++\end{align}
++$q>1$ では幾何項 $L^q\eps^{-(q-1)}$ と $\eps T$ の比は
++\begin{equation}
++ \frac{L^q\eps^{-(q-1)}}{\eps T}
++ =\frac{L^q}{T\eps^q}
++ =\frac{\eps^2}{\sigma^2\Lambda_T}\longrightarrow0.
++\end{equation}
++$q=1$ の幾何項は対数、$q<1$ は定数であり、どちらも $\eps T$ に漸近的に吸収される。
++式\eqref{eq:local-coarse-size}の粗スケール項も $O(1+\Lambda_T)=O(\log T)$ なので同様である。
++命題~\ref{v3:prop-local}と補題~\ref{lem:clean_event_probability}から結論を得る。
++\end{proof}
++
++\noindent\textbf{既定の深さについての制限。}
++仮定~\ref{ass:scale_depth}は入力次元 $d$ から深さを決める。
++$q<d$ では、必要な $\vartheta_{q,T}$ が保持最細スケールより小さいことがあり、
++式\eqref{eq:local-depth-condition}は自動的には成立しない。
++その場合に無条件で使えるのは命題~\ref{v3:prop-local}の有限スケール上界であり、系~\ref{v3:cor-local-rate}の次数ではない。
++例えば $\eps=\max\{2\eps_M,\vartheta_{q,T}\}<1$ を使うと、
++打ち切りによる $2T\eps_M$ の寄与が残る。
++
++$\eps_M\le1/(2T)$ を満たす、より深い別のスケール族を用いれば、
++固定した正のノイズに対しては十分大きい $T$ で必要なスケールに達する。
++ただしそれは実装の変更であり、本論文は本論文の実験にその変更を遡及適用しない。
++
++\noindent\textbf{ノイズなしの局所的補足。}
++$\sigma=0$ の命題~\ref{v3:prop-local}では統計項が消える。
++$q>1$ で $2\eps_M\le LT^{-1/q}<\eps_{m_0}$ なら $\eps=LT^{-1/q}$ により
++$R_T\le\overline\Delta+B_0(T)+O_q(LT^{(q-1)/q})$。
++$q=1$ で必要な深さがあれば $\eps=L/T$ から対数上界を得る。
++$0<q<1$ で $2\eps_M\le1/T<\eps_{m_0}$ なら $\eps=1/T$ とし、
++全項が $T$ に依存しない定数で抑えられる。
++これらは局所計数の補足であり、$d=1$ における定理~\ref{thm:regret_bound_d_geometric}・系~\ref{v3:cor-zero-noise}の定数上界を弱めるものではない。
++
++\noindent\textbf{有限格子への自動適用はしない。}
++この小節は厳密最大化による $\Delta_{t+1}\le2\eps_m$ を使用する。
++近似最大化では $2\eps_m+\zeta$ へ変わるので、近最適集合と交わるセルの条件も確認し直す必要がある。
++大域的な有限格子保証は系~\ref{cor:finite_grid_maximization}で既に与えており、
++本論文の有限格子実験に対する局所指数の説明を、新たな無条件の定理に読み替えない。
++
++
++
+ \section{実験の実装と詳細な結果}
+ \label{app:experimental_implementation_details}
+ 
+@@ -3237,7 +3305,7 @@
+ 
+ 命題~\ref{prop:noisy_regret_epsilon_form}の\(\epsilon\)形式では、統計項は\(\Lambda_T L^d\sigma^2\epsilon^{-(d+1)}\)に比例する。
+ ここで、\(\Lambda_T\)は定義~\ref{def:local_threshold_nmloc}のとおりである。
+-定理~\ref{thm:regret_bound_local_threshold_maintext}の証明のように\(\epsilon=\epsilon_T^\star\)とする代わりに、この項と\(\epsilon T\)を釣り合わせるように\(\epsilon\)を選ぶ。
++この補助評価で統計項と\(\epsilon T\)を釣り合わせるように\(\epsilon\)を選ぶと、主定理の統計項と同じ次数が得られる。
+ すると、主要な統計項は\((\Lambda_T L^d\sigma^2)^{1/(d+2)}T^{(d+1)/(d+2)}\)に比例する。
+ この依存性のもとでは、LiP-UCBとHOOの和集合上界の違いだけで、HOOに対して\(d=1\)で約\(1.5\)倍、\(d=2\)で約\(1.4\)倍の係数が生じる。
+ \(f^\star<1\)の四つの問題では、HOOに対する11の負けのうち9で、中央値の比は\(1.54\)以下だった。

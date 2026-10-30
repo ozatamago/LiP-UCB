@@ -1,0 +1,245 @@
+\appendix
+
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+
+\section{Details of Existing Methods}
+\label{app:existing_methods}
+
+\subsection{Assumptions behind the Comparison in Table~\ref{tab:regret_comparison_combined}}
+\label{app:table_assumptions}
+
+Table~\ref{tab:regret_comparison_combined} lists the regret upper and lower bounds of related work and of this paper for each problem setting. The following assumptions govern how to read each entry.
+
+In the upper bound of \citet{gokcesu2024ps_aaai}, $\alpha$ denotes the H\"older exponent, with $0<\alpha\le1$.
+We attribute to that paper a noisy rate for $d>1$.
+This rate follows from applying Theorem~7 to the noiseless exponent $\alpha/d$ of Theorem~6 of that paper; the paper does not state it as a separate multidimensional noisy theorem.
+Its noisy upper bound is an expected-regret bound that assumes repeated averaging under i.i.d.\ Gaussian noise.
+Our comments on its proof appear in Appendix~\ref{app:comparison_repeated_sampling_ps}.
+
+The upper bounds for metric bandits in the $d'$ column \citep{bubeck2011xarmed,kleinberg2019metric} and the lower bound of \citet{pmlr-v130-singh21a} concern expected regret.
+Our noisy upper bound holds with probability at least $1-\delta$, and the expected-regret version obtained with $\delta=T^{-2}$ (Corollary~\ref{cor:fixed_positive_noise_rate}) has the same order.
+The noisy entry for this paper shows the leading dependence on $T$ when the noise is fixed and positive.
+The general high-probability bound contains, in addition, a geometric term $O_d(LT^{(d-1)/d})$.
+
+We compare our noiseless upper and lower bounds in the range $0<L\le T^{1/d}/\sqrt d$.
+The lower bound is Proposition~\ref{v3:cor-minimax}.
+It uses the same kind of local peak as the proof of \citet[ICML version, Proposition~6]{malherbe2017}, with the peak center chosen uniformly, and we derive it for cumulative regret under the range $[0,1]$.
+For fixed $d$ and $L$, this condition holds for sufficiently large $T$.
+The noiseless upper and lower bounds that we attribute to \citet{gokcesu2022minimax} for $d>1$ are the cumulative forms obtained by multiplying by $T$ the bounds $O(L\sqrt d\,T^{-1/d})$ and $\Omega(L\sqrt d\,T^{-1/d})$ that the paper states for the average regret $r_T=R_T/T$.
+The upper bound concerns a non-adaptive method that generates query points by a prescribed rule and does not build a PS-type envelope; Theorem~\ref{thm:regret_bound_d_geometric} shows that an adaptive PS policy attains the same order.
+For the lower bound, that paper minimizes a real-valued Lipschitz function and gives the asymptotic order for fixed $L$ by a covering-radius argument: for any $T$ query points, the optimum is placed farthest from them.
+That paper does not treat the expectation over randomized policies, the saturation $\min\{T,\cdot\}$ caused by the range constraint, or the constants.
+We therefore list Proposition~\ref{v3:cor-minimax}, which makes these explicit, alongside it.
+The two lower bounds agree in their dependence $\sqrt d$ on $d$, and in Proposition~\ref{v3:cor-minimax} the ratio to the upper bound is bounded by a constant independent of $d$.
+The noisy lower bound rests on \citet[Theorem~9]{pmlr-v130-singh21a} and gives the asymptotic form at a fixed positive noise level.
+
+\subsection{The Noiseless Piyavskii--Shubert Method}
+\label{app:noiseless_ps_method}
+
+The multivariate formulation \eqref{eq:ps_proxy_noiseless}--\eqref{eq:ps_proxy_argmax_noiseless} in Section~\ref{sec:noiseless_ps_definition} extends the classical one-dimensional PS method \citep{piyavskii1972absolute_extremum,shubert1972sequential}, and recent multivariate analyses also use it \citep{bouttier2020ps}.
+In each round, the PS rule builds the upper envelope $\hat f_t$ from the $t$ points already evaluated, evaluates its maximizer next, and adds the result to the data set $\mathcal D_t$.
+Figure~\ref{fig:ps_1d} gives a one-dimensional example.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[
+        width=0.4\linewidth
+    ]{figures/PS_figure_python_corrected.pdf}
+    \caption{
+    Four evaluations and the next query of the Piyavskii--Shubert (PS) algorithm in the noiseless one-dimensional setting.
+    The blue line is the true objective \(f\), and the black line is the Lipschitz upper envelope \(\hat f_4(x)=\min_{1\le i\le4}\{f_i+L|x-x_i|\}\) built from the four points \(\{(x_i,f_i)\}_{i=1}^4\).
+    Black dots are the evaluated values \(f_i=f(x_i)\), gray dotted lines are earlier upper envelopes, and white dots are the maximizers of the envelopes.
+    The last white dot is the next query \(x_5\in\operatorname*{arg\,max}_{x\in\mathcal X}\hat f_4(x)\), and \(0\) and \(1\) on the horizontal axis are the endpoints of the search domain \(\mathcal X=[0,1]\).
+    }
+    \label{fig:ps_1d}
+\end{figure}
+
+\subsection{The Repeated-Averaging Piyavskii--Shubert Method under Noise}
+\label{app:comparison_repeated_sampling_ps}
+
+\subsubsection{Scope of the Comparison}
+\label{app:repeated_sampling_scope}
+
+\citet[Theorem~7]{gokcesu2024ps_aaai} give an expected cumulative regret bound for a construction that observes each candidate point repeatedly and passes its empirical mean to the Piyavskii--Shubert method as a noiseless function value.
+This appendix contrasts the expected-regret guarantee of that theorem with our high-probability guarantee.
+It also examines how estimation errors can propagate irreversibly through the candidate set when empirical means are substituted directly into candidate scores.
+
+Their analysis controls the range of the noise that remains in each empirical mean and adds its effect to the noiseless regret.
+The noiseless regret bound, however, is a result for the query sequence generated from the true function values.
+In the noisy procedure, the candidate points, candidate scores, and rejection decisions depend on the empirical means.
+Controlling the range of the residual noise therefore does not by itself show that the noisy query sequence is stable relative to the noiseless one.
+We do not claim that the theorem is false.
+We point out that its proof needs either an additional argument that establishes this stability or a regret analysis that does not require it.
+
+Below, we reverse the signs of the original method and write it for the maximization problem studied in this paper.
+The minimization and maximization formulations are equivalent.
+
+\subsubsection{Expected-Regret and High-Probability Guarantees}
+\label{app:expected_vs_high_probability}
+
+\citet[Theorem~7]{gokcesu2024ps_aaai} treat the case in which the noiseless regret is \(\widetilde O(T^{1-\alpha})\) with \(0\le\alpha\le1\) and the observation noise is i.i.d.\ Gaussian with unknown mean and variance.
+In this case, observing each candidate point \(K\) times gives
+\[
+\mathbb E[R_T]\le\widetilde O\bigl(T^{(1+\alpha)/(1+2\alpha)}\bigr)
+\qquad
+\text{for }K=\bigl\lceil T^{2\alpha/(1+2\alpha)}\bigr\rceil.
+\]
+For a one-dimensional Lipschitz problem, \(\alpha=1\), so \(K=\lceil T^{2/3}\rceil\) and \(\mathbb E[R_T]=\widetilde O(T^{2/3})\).
+
+By Corollary~\ref{cor:fixed_positive_noise_rate}, for fixed $L,\sigma>0$ and $\delta=T^{-2}$, the expected cumulative regret of LiP-UCB is $\widetilde O(T^{2/3})$.
+
+The two results have the same horizon exponent in one dimension.
+The forms of the guarantees and the assumptions differ.
+Their result bounds the expected regret under i.i.d.\ Gaussian noise.
+Ours bounds the regret with high probability under conditionally sub-Gaussian noise, using a known upper bound \(\sigma\) on the sub-Gaussian parameter.
+In this setting, our theorem gives stronger tail control.
+We do not claim unconditional superiority across settings with different assumptions.
+
+\subsubsection{Irreversibility of Direct Empirical-Mean Substitution}
+\label{app:irreversibility_empirical_mean_ps}
+
+The repeated-averaging method computes the empirical mean
+\[
+\widehat\mu_i\coloneqq\frac1K\sum_{j=1}^K Y_{i,j}
+\]
+of the \(K\) observations at an evaluated point \(x_i\).
+For diagnosis, define the global envelope
+\[
+U_{\mathrm{all}}(x)
+\coloneqq
+\min_i\{\widehat\mu_i+L|x-x_i|\}
+\]
+from all empirical means.
+With the true values \(f(x_i)\) in place of \(\widehat\mu_i\), this envelope satisfies \(U_{\mathrm{all}}\ge f\).
+With empirical means, this coverage can be lost, because the cone of an underestimated \(\widehat\mu_i\) can push \(U_{\mathrm{all}}\) below \(f\).
+
+Algorithm~1 of \citet{gokcesu2024ps_aaai} does not maintain this global envelope explicitly.
+Instead, from adjacent evaluated points \(x_l<x_r\) it forms the interval-local candidate and score
+\[
+x_c
+=
+\frac12\left(
+x_l+x_r+\frac{\widehat\mu_r-\widehat\mu_l}{L}
+\right),
+\qquad
+s_c
+=
+\frac12\left(
+\widehat\mu_l+\widehat\mu_r+L(x_r-x_l)
+\right).
+\]
+For noiseless, Lipschitz-consistent function values, this candidate coincides with the corresponding peak of the global envelope.
+Empirical means, however, need not satisfy \(|\widehat\mu_i-\widehat\mu_j|\le L|x_i-x_j|\).
+A stored candidate \((x_c,s_c)\) therefore need not lie on the envelope \(U_{\mathrm{all}}\) rebuilt later from all empirical means.
+
+Under the update rule of Algorithm~1, this loss of coverage can lead to the following sequence of events.
+\begin{enumerate}
+    \item Errors in the empirical means make the evaluated values Lipschitz-inconsistent.
+    \item The diagnostic global envelope \(U_{\mathrm{all}}\) may stop covering \(f\).
+    \item New candidates (at most two) are created only in the interval split by the new evaluation, and unevaluated candidates remain unchanged.
+    \item A candidate whose score cannot improve on an overestimated best empirical mean is not added to the candidate set.
+    \item Once the candidate set is empty, Algorithm~1 terminates without rebuilding candidates for rejected intervals.
+\end{enumerate}
+
+LiP-UCB propagates the upper confidence bound
+\[
+\hat\mu_t(z,m)
++\gamma_t(z,m)
++Lr_m
++L\|x-z\|,
+\]
+not the empirical mean alone.
+On the good event \(\mathcal E_T\), every propagated upper bound covers \(f\), so the running minimum of the upper bounds preserves coverage.
+Observations from nearby cells also enter the envelope, so LiP-UCB can correct an old overestimate without observing the same point again.
+
+\subsubsection{Visualizing Irreversible Candidate Rejection}
+\label{app:visualizing_irreversible_pruning}
+
+Figure~\ref{fig:gg_plugin_fixation_four_frames} shows this sequence in a single run.
+The objective is
+\[
+f(x)
+=
+\max\{1-|x-0.3|,\ 0.85-|x-0.7|\},
+\qquad x\in[0,1],
+\]
+with \(L=1\), \(x^\star=0.3\), and \(f^\star=1\).
+The observation noise is i.i.d.\ \(\mathcal N(0,1)\), and \(T=10{,}000\) gives \(K=\lceil T^{2/3}\rceil=465\).
+
+\begin{figure*}[p]
+    \centering
+    \includegraphics[width=\textwidth]{figures/gg_faithful_mechanism_aligned_grid.pdf}
+    \caption{
+    One run (seed~0) of \citet[Algorithm~1, Remarks~2 and~4, and Theorem~7]{gokcesu2024ps_aaai}, rewritten for reward maximization.
+    The setting is that of Appendix~\ref{app:visualizing_irreversible_pruning}.
+    After \(q\) query locations have been evaluated, \(n=qK\) noisy observations have been used.
+    Blue points are the empirical means; the individual observations are omitted.
+    Algorithm~1 maintains a candidate set \(X\) of pairs \((x,s)\) and an evaluated set \(Y\).
+    For each \((x,s)\in X\) built from the evaluations at the endpoints of an interval \(I=[x_\ell,x_r]\), the orange curve shows \(U_I(u)=\min\{\widehat\mu_\ell+L(u-x_\ell),\widehat\mu_r+L(x_r-u)\}\) for \(u\in I\).
+    The symbol \(U_I\) is used only in this figure.
+    The orange curves are therefore not a global envelope.
+    A pair selected in Step~6 is removed from \(X\), and its orange curve disappears.
+    Steps~7--8 create candidates for the two child intervals.
+    A pair is added to \(X\), together with its orange curve, only if its score exceeds the largest value in \(Y\).
+    Gray crosses mark candidates that were not added to \(X\).
+    Unevaluated candidates and their orange curves remain unchanged (Remark~2).
+    We do not use the optional acceleration of Remark~4 and add no resampling after termination.
+    \textbf{(a) \(q=2\), \(n=930\):}
+    The evaluations at both endpoints add the first pair to \(X\).
+    \textbf{(b) \(q=4\), \(n=1{,}860\):}
+    The empirical mean \(0.99995\) at \(x=0.23550\) exceeds the true value \(0.93550\).
+    Three candidates remain in \(X\).
+    \textbf{(c) \(q=6\), \(n=2{,}790\):}
+    Only one candidate remains in \(X\), at \(x=0.24510\), and its orange curve covers only \(I=[0.23550,0.36596]\).
+    \textbf{(d) \(q=7\), \(n=3{,}255\):}
+    Step~6 removes this last pair from \(X\).
+    Neither child interval yields a candidate that is added to \(X\), and \(X\) becomes empty.
+    Algorithm~1 terminates here and returns \(x=0.23550\), the point with the largest value in \(Y\).
+    }
+    \label{fig:gg_plugin_fixation_four_frames}
+\end{figure*}
+
+\subsubsection{Contrast with Self-Correction in LiP-UCB}
+\label{app:lipucb_self_correction}
+
+In the repeated-averaging method, an overestimated empirical mean stays uncorrected unless the method observes the same point again.
+In LiP-UCB, later observations near an overestimated point propagate as Lipschitz cones and lower the upper bound at that point without re-observation.
+Figure~\ref{fig:lip_ucb_mechanism_four_frames} shows this self-correction in one run on a two-peak function under Gaussian noise.
+
+\begin{figure*}[p]
+    \centering
+    \includegraphics[width=\textwidth]{figures/lip_ucb_mechanism_aligned_grid.pdf}
+    \caption{
+    Self-correction of a noise-induced overestimate by LiP-UCB.
+    The two-peak function \(f(x)=0.25+0.5\max\{1-2|x-0.28|,\;0.82-2|x-0.72|\}\) has optimal point \(x^\star=0.28\), optimal value \(f^\star=0.75\), and suboptimal peak \(f(0.72)=0.66\).
+    We use \(L=1\), Gaussian noise with \(\sigma=0.1\), and horizon \(T=400\), and give the algorithm the true \(L\) and \(\sigma\).
+    The black line is the true function, the orange line is the propagated confidence upper bound, and gray points are noisy observations.
+    The red point is the observation at \(x=0.701\) at \(t=12\); it overestimates the true value \(0.641\) as \(0.976\).
+    \textbf{(a) \(t=12\):} Two observations already lie near the red point, but the confidence interval is still wide. Indeed, even the smallest upper candidate among all active cells at \(x=0.701\) satisfies \(U_{12,z,m}(x)=\hat\mu+\gamma+Lr_m+L|x-z|\approx0.593+0.401+0.0156+0.0293=1.039>1\). The clipped upper bound is therefore still 1, and the surrounding observations have not yet corrected the overestimate.
+    \textbf{(b) \(t=44\):} Five nearby observations, excluding the red point, propagate through Lipschitz continuity and lower the upper bound at the same location to \(0.964\). This value is below the overestimated observation \(0.976\). The point \(x=0.701\) itself has not been queried again, so the surrounding observations alone correct the overestimate.
+    \textbf{(c) \(t=150\):} The observations begin to cluster around the two peaks.
+    \textbf{(d) \(t=400\):} The red point is left \(0.165\) above the upper bound. After \(t=150\), only one point is added within \(\pm0.03\) of the red point, whereas the number of observations within \(x^\star\pm0.03\) grows from 22 to 92. The region around the overestimated point is therefore not explored excessively, and the observations concentrate around the true peak.
+    All queries are generated by the argmax rule of Algorithm~\ref{alg:noisy_ps_ucb_interval_tightening}, and no forced query schedule is used. To make the self-correction mechanism clear, this figure uses a random seed under which a large overestimate arises naturally.
+    }
+    \label{fig:lip_ucb_mechanism_four_frames}
+\end{figure*}
+
+\subsubsection{Theoretical Interpretation and Scope of the Claims}
+\label{app:interpretation_repeated_sampling_ps}
+
+Figure~\ref{fig:gg_plugin_fixation_four_frames} shows that, even with the calibration \(K=465\) of Theorem~7, the candidate set can become empty after seven evaluated locations in a single finite-sample realization.
+A single run cannot refute an expected cumulative regret upper bound.
+A formal refutation would have to quantify three quantities and combine them into an expected-regret lower bound: the probability of this early termination, the gap of the returned point, and how the rounds after termination are counted in the cumulative regret.
+We neither refute Theorem~7 nor claim such a lower bound.
+A numerical comparison of cumulative regret is given in Appendix~\ref{par:gg-comparison}, but it is limited to one value of \(K\) and two one-dimensional problems.
+
+Both methods attain the \(T^{2/3}\) exponent in one dimension.
+We therefore do not claim a better horizon exponent than \citet{gokcesu2024ps_aaai}.
+The difference lies in tail control and in how estimation errors are corrected.
+LiP-UCB guarantees the coverage of the envelope and the regret bound with probability at least \(1-\delta\).
+The repeated-averaging method guarantees the expected regret.
+The repeated-averaging method substitutes empirical means directly into candidate scores and terminates when the candidate set is empty.
+LiP-UCB propagates valid upper confidence bounds through Lipschitz continuity.
+Nearby observations can therefore correct an isolated misestimate.
+

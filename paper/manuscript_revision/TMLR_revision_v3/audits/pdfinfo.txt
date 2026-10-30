@@ -1,0 +1,22 @@
+Title:           Lipschitz伝播を用いたLipschitzバンディットの累積リグレット解析
+Subject:         Japanese reference manuscript, TMLR revision v3
+Keywords:        
+Author:          Yusuke Ozaki and Chong Liu
+Creator:         LaTeX with hyperref
+Producer:        LuaTeX-1.18.0
+CreationDate:    Tue Sep 29 18:04:55 2026 JST
+ModDate:         Tue Sep 29 18:04:55 2026 JST
+Custom Metadata: yes
+Metadata Stream: no
+Tagged:          no
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           55
+Encrypted:       no
+Page size:       612 x 792 pts (letter)
+Page rot:        0
+File size:       13793113 bytes
+Optimized:       no
+PDF version:     1.5

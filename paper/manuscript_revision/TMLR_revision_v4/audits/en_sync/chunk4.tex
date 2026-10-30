@@ -1,0 +1,156 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this paper, we analyzed the cumulative regret of the Piyavskii--Shubert (PS) algorithm and its extension to noisy observations in the original $d$-dimensional input space.
+In the noiseless setting, we showed that, for any initial point and any tie-breaking rule, the PS algorithm satisfies an upper bound that is a $T$-independent constant for $d=1$ and of order $T^{(d-1)/d}$ for $d\ge2$ (Theorem~\ref{thm:regret_bound_d_geometric}). By the lower bound of the same order (Proposition~\ref{v3:cor-minimax}), this upper bound cannot be improved, for the Lipschitz class with range $[0,1]$, except by a constant factor independent of $d$.
+In the noisy setting, we showed that LiP-UCB, which propagates upper confidence bounds obtained from nearby observations to the whole input space through Lipschitz continuity, satisfies a high-probability upper bound on the cumulative regret without requiring a fixed number of repetitions at the same point (Theorem~\ref{thm:regret_bound_local_threshold_maintext}). Its expected cumulative regret matches the order of the lower bound that we proved under Gaussian noise (Proposition~\ref{prop:gaussian_lower_bound}) up to the factor $(\log T)^{1/(d+2)}$ (Corollary~\ref{cor:fixed_positive_noise_rate}). The same order is retained even when the envelope is maximized over a finite grid (Corollary~\ref{cor:finite_grid_maximization}).
+Both upper bounds follow from packing arguments in the original input space, without a reduction to a one-dimensional path.
+
+The remaining problems are to determine whether the factor $(\log T)^{1/(d+2)}$ that remains between the noisy upper and lower bounds is necessary (Section~\ref{sec:discussion}), to improve the computational efficiency, including the approximate computation of the maximizer of the envelope, to handle the case in which $L$ and $\sigma$ are unknown, and to extend the results to high-dimensional problems.
+
+\section{Discussion}
+\label{sec:discussion}
+
+This section raises a question about the proof of \citet[Theorem~9]{pmlr-v130-singh21a}, one of the noisy lower bounds listed in Table~\ref{tab:regret_comparison_combined}.
+That theorem gives the lower bound $\Omega\bigl(T^{(d+1)/(d+2)}(\sigma^2\log(T/\sigma^2))^{1/(d+2)}\bigr)$ on the expected cumulative regret under sub-Gaussian noise with variance proxy $\sigma^2$.
+
+However, the Fano-type lemma~\citep[Lemma~8]{pmlr-v130-singh21a} used in the proof of that theorem reverses the direction of the KL divergence $\kl(P\|Q)=\int\log(dP/dQ)\,dP$ relative to the cited source, \citet[Theorem~2.5]{tsybakov2009}.
+Let $P_0$ be the reference distribution (in the proof of Theorem~9, the distribution of the history under the zero function), and let $P_1,\ldots,P_J$ be the distributions under the $J$ hypotheses.
+The cited theorem assumes a bound on the sum $\frac1J\sum_{j=1}^J\kl(P_j\|P_0)$, which places the hypothesis distributions in the first argument, whereas Lemma~8 assumes a bound on the reverse sum $\frac1J\sum_{j=1}^J\kl(P_0\|P_j)$.
+The reverse condition alone does not in general yield the lower bound on the identification error that Lemma~8 concludes. We give the reason and an example in Appendix~\ref{app:singh_lower_bound_proof}.
+Under adaptive observations, the two directions of the KL divergence generally differ, and the bound that the proof of Theorem~9 obtains from the visit counts under the zero function controls only the reverse sum.
+Therefore, the application of the Fano-type lower bound in that proof is not justified by the cited theorem.
+
+For our noisy comparison, we use Proposition~\ref{prop:gaussian_lower_bound}.
+The proof of that proposition also bounds $\kl(P_0\|P_j)$ through the visit counts under the zero function, but it uses Pinsker's inequality, which bounds the total variation distance, rather than a Fano-type lemma. Since the total variation distance is symmetric in the two distributions, either direction of the KL divergence can be used, and the above problem does not arise.
+The lower bound of that proposition contains no logarithmic factor.
+If a lower bound containing the logarithmic factor is established by a valid proof, the expected-regret upper bound of Corollary~\ref{cor:fixed_positive_noise_rate} matches the lower bound in its dependence on both $T$ and $\log T$.
+Conversely, if the order of the minimax value $V_T(L,\sigma)$ contains no logarithmic factor, removing the logarithmic factor from the upper bound requires another analysis or a different method.
+The results of this paper do not determine which of the two holds.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% References
+% \newpage
+\bibliography{bib}
+
+\newpage
+
+% \onecolumn
+
+% This Supplementary Material should be submitted together with the main paper.
+
+\appendix
+
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+
+\section{Details of Existing Methods}
+\label{app:existing_methods}
+
+\subsection{Assumptions behind the Comparison in Table~\ref{tab:regret_comparison_combined}}
+\label{app:table_assumptions}
+
+In the noiseless row of the upper bounds, the upper bound of \citet{gokcesu2024ps_aaai} for $d>1$ comes from the noiseless exponent $\alpha/d$ of Theorem~6 of that paper. Here, as stated in the caption of Table~\ref{tab:regret_comparison_combined}, $\alpha$ is the H\"older regularity exponent of that paper ($0<\alpha\le1$).
+The upper bound for $d>1$ that we attribute to \citet{gokcesu2022minimax} is the cumulative form obtained by multiplying by $T$ the bound $O(L\sqrt d\,T^{-1/d})$ that the paper shows for the average regret $r_T=R_T/T$.
+This upper bound concerns an adaptive method that generates candidate points by a fixed geometric rule and selects the next evaluation point by scores that depend on the observed values, and it does not maximize the PS envelope exactly.
+
+In the noisy row of the upper bounds, the rate for $d>1$ that we attribute to \citet{gokcesu2024ps_aaai} is obtained by applying Theorem~7 to the noiseless exponent $\alpha/d$ of Theorem~6 of that paper, and it is not stated as a separate multidimensional noisy theorem.
+The noisy upper bound of that paper is an expected-regret upper bound that assumes repeated averaging under i.i.d.\ Gaussian noise, and its comparison with our guarantee is given in Appendix~\ref{app:comparison_repeated_sampling_ps}.
+The entry for this paper shows the statistical term of the expected-regret version with $\delta=T^{-2}$ (Corollary~\ref{cor:fixed_positive_noise_rate}). In the general high-probability upper bound, $\Lambda_T$ takes the place of $\log T$, and the bound additionally contains a constant multiple of the geometric term $LT^{(d-1)/d}$.
+The results for metric bandits in the $d'$ column~\citep{bubeck2011xarmed,kleinberg2019metric} concern expected regret for both the upper and the lower bounds.
+
+In the noiseless row of the lower bounds, we compare our upper and lower bounds in the range $0<L\le T^{1/d}/\sqrt d$ of Proposition~\ref{v3:cor-minimax}.
+The lower bound for $d>1$ that we attribute to \citet{gokcesu2022minimax} is the cumulative form obtained by multiplying by $T$ the bound $\Omega(L\sqrt d\,T^{-1/d})$ that the paper shows for the average regret. This lower bound gives, by a covering-radius argument for real-valued Lipschitz functions, the asymptotic order for fixed $L$, and it does not treat the expectation over randomized policies, the saturation $\min\{T,\cdot\}$ caused by the range constraint, or the constants.
+
+Since the cumulative regret satisfies $R_T\ge T\min_{t\le T}\Delta_t$, multiplying by $T$ a minimax lower bound on the simple regret $s_T^{\mathrm{best}}=\min_{t\le T}\Delta_t$ of the best observed point gives a lower bound on the cumulative regret.
+\citet[Proposition~5]{malherbe2017} showed $\inf_{\mathcal A}\sup_f\E[s_T^{\mathrm{best}}]\ge kT^{-1/d}/(16\sqrt d)$ for real-valued functions with Lipschitz constant at most $k$ and adaptive randomized policies (in the case $\X=[0,1]^d$).
+The range of the peak functions used in that proof is contained in $[0,k/2]$, so with $k=\min\{L,1\}$ they belong to our function class $\F$, and we obtain $V_T(L)\ge\min\{L,1\}T^{(d-1)/d}/(16\sqrt d)$.
+The dependence of this lower bound on $d$ is $1/\sqrt d$, and for $L>1$ it is not proportional to $L$.
+Proposition~\ref{v3:cor-minimax} improves these two points by a construction that hides the center of the peak by choosing it uniformly at random (the proof is in Appendix~\ref{app:proof_noiseless_lower}).
+
+In the noisy row of the lower bounds, \citet[Theorem~9]{pmlr-v130-singh21a} gives the order $T^{(d+1)/(d+2)}(\sigma^2\log(T/\sigma^2))^{1/(d+2)}$ of the expected cumulative regret under sub-Gaussian noise with variance proxy $\sigma^2$. That theorem concerns a class with a fixed radius of the Lipschitz seminorm and does not make the dependence on $L$ explicit, so the table also omits $L$. Our examination of the proof of that theorem is given in Appendix~\ref{app:singh_lower_bound_proof}.
+
+\subsection{Comparison of Guarantees with the Repeated-Averaging PS Algorithm}
+\label{app:comparison_repeated_sampling_ps}
+
+\citet[Theorem~7]{gokcesu2024ps_aaai} give an expected cumulative regret upper bound for a construction that observes each candidate point $K$ times and passes the empirical mean to the PS algorithm as a noiseless function value (see Remark~\ref{rem:repeated_sampling} for the difference between the constructions).
+When the noiseless regret is $\widetilde O(T^{1-\alpha'})$ ($0\le\alpha'\le1$) and the observation noise is i.i.d.\ Gaussian with unknown mean and variance, that theorem gives $\mathbb E[R_T]\le\widetilde O(T^{(1+\alpha')/(1+2\alpha')})$ for $K=\lceil T^{2\alpha'/(1+2\alpha')}\rceil$. The entry in Table~\ref{tab:regret_comparison_combined} is the value with $\alpha'=\alpha/d$ ($\alpha'=\alpha$ for $d=1$).
+For one-dimensional Lipschitz problems, $\alpha'=1$, so $K=\lceil T^{2/3}\rceil$ and $\mathbb E[R_T]=\widetilde O(T^{2/3})$, which has the same horizon exponent as the expected cumulative regret of LiP-UCB given by Corollary~\ref{cor:fixed_positive_noise_rate} with $\delta=T^{-2}$.
+Therefore, the difference between the two lies not in the horizon exponent but in the form of the guarantee. That paper bounds the expected regret under i.i.d.\ Gaussian noise, whereas this paper guarantees, under conditionally sub-Gaussian noise and with probability at least $1-\delta$, both that the envelope bounds $f$ from above (Lemma~\ref{lem:validity_interval_tightening}) and that the regret upper bound holds.
+
+\subsection{On the Existing Proof of the Noisy Lower Bound}
+\label{app:singh_lower_bound_proof}
+
+This subsection gives the details of the point raised in Section~\ref{sec:discussion} and examines the direction of the KL divergence in the Fano-type lemma used in the proof of \citet[Theorem~9]{pmlr-v130-singh21a}. The notation follows Section~\ref{sec:discussion}.
+
+\citet[Lemma~8]{pmlr-v130-singh21a} is stated as a simplified form of \citet[Theorem~2.5]{tsybakov2009}.
+For an element $P_0$ of a family $\mathcal P$ of distributions and a subset $\mathcal H\subseteq\mathcal P$, that lemma assumes
+\begin{equation*}
+ \frac1{|\mathcal H|}\sum_{P\in\mathcal H}\kl(P_0\|P)\le\frac{\log|\mathcal H|}{16}
+\end{equation*}
+and concludes that, for every estimator $\widehat P$,
+$\sup_{P\in\mathcal P}\Pr\bigl[\varrho(P,\widehat P)\ge\frac12\inf_{Q,R\in\mathcal H}\varrho(Q,R)\bigr]\ge1/8$
+holds. Here, $\varrho$ is a pseudometric on $\mathcal P$.
+The assumption of the cited \citet[Theorem~2.5]{tsybakov2009} is, for the hypothesis distributions $P_1,\ldots,P_J$ and the reference distribution $P_0$,
+\begin{equation*}
+ \frac1J\sum_{j=1}^J\kl(P_j\|P_0)\le c_0\log J,\qquad 0<c_0<\frac18
+\end{equation*}
+with each hypothesis distribution as the first argument and the reference distribution as the second.
+In Lemma~8, this direction is reversed.
+The proof of Theorem~9 bounds $\kl(P_0\|P_f)$ using expectations under the zero function and applies Lemma~8.
+
+The direction matters because a Fano-type argument requires an upper bound on the mutual information. Draw a hypothesis label $\theta$ from the uniform distribution on $[J]$, and let the observation $Y$ follow $P_j$ when $\theta=j$.
+Setting $\bar P=\frac1J\sum_{j=1}^JP_j$, we see that
+\begin{equation*}
+ \frac1J\sum_{j=1}^J\kl(P_j\|P_0)
+ =\frac1J\sum_{j=1}^J\kl(P_j\|\bar P)+\kl(\bar P\|P_0)
+ =I(\theta;Y)+\kl(\bar P\|P_0)
+ \ge I(\theta;Y)
+\end{equation*}
+holds. Here, $I(\theta;Y)$ is the mutual information between $\theta$ and $Y$.
+An identity of the same form appears in \citet[Eq.~(2.69)]{tsybakov2009}, and an upper bound on the mutual information through an arbitrary reference distribution appears in \citet[Lemma~4]{scarlett2019fano}.
+A Fano-type argument requires an upper bound on the mutual information, and by the above relation this upper bound is given by KL divergences with each hypothesis distribution as the first argument.
+The reverse sum $\frac1J\sum_{j=1}^J\kl(P_0\|P_j)$ has no such relation to the mutual information.
+
+We give an example in which the reverse condition alone does not yield the conclusion of Lemma~8. Let $J=16^{16}$ and $\beta=1/16$, and let the sample space be $\{0,1,\ldots,J\}$. Define the probability mass functions by
+\begin{equation*}
+ P_0(y)=(1-\beta)\ind\{y=0\}+\frac{\beta}{J}\ind\{y\ne0\},
+ \qquad
+ P_j(y)=\beta P_0(y)+(1-\beta)\ind\{y=j\}\quad(j\in[J])
+\end{equation*}
+and let $\mathcal P=\{P_0,\ldots,P_J\}$ and $\mathcal H=\{P_1,\ldots,P_J\}$. Every distribution assigns positive probability to every point.
+Since $P_j(y)\ge\beta P_0(y)$, we have $\kl(P_0\|P_j)\le\log(1/\beta)=\log16=(\log J)/16$, so the assumption of Lemma~8 is satisfied.
+On the other hand, for the estimator that returns $\widehat P=P_y$ for the observation $y$, the relations
+\begin{equation*}
+ P_0(\widehat P\ne P_0)=\beta=\frac1{16},\qquad
+ P_j(\widehat P\ne P_j)=\beta\Bigl(1-\frac{\beta}{J}\Bigr)<\frac1{16}
+\end{equation*}
+hold.
+With the pseudometric $\varrho(P,Q)=\ind\{P\ne Q\}$ and the separation taken between distinct hypotheses, we have $\frac12\inf_{Q\ne R}\varrho(Q,R)=\frac12$, so the event in Lemma~8 coincides with $\widehat P\ne P$.
+The maximum error probability of this estimator is $1/16<1/8$, and the conclusion of Lemma~8 does not hold.
+Note that the separation $\inf_{Q,R\in\mathcal H}\varrho(Q,R)$ in Lemma~8 carries no condition $Q\ne R$; read literally, the separation is zero and the conclusion becomes trivial.
+The above example addresses the reading in which the separation is taken between distinct hypotheses, in line with how the lemma is used in Theorem~9.
+
+Under adaptive observations, the two directions of the KL divergence generally differ. When a policy is run with Gaussian observations of mean function $f_j$ and variance $\sigma^2$, and $P_0$ and $P_j$ denote the history distributions under the zero function and under $f_j$, with respective expectations $\E_0,\E_j$, we have
+\begin{equation*}
+ \kl(P_0\|P_j)=\frac1{2\sigma^2}\E_0\Bigl[\sum_{t=1}^Tf_j(x_t)^2\Bigr],
+ \qquad
+ \kl(P_j\|P_0)=\frac1{2\sigma^2}\E_j\Bigl[\sum_{t=1}^Tf_j(x_t)^2\Bigr]
+\end{equation*}
+by \citet[Lemma~15.1]{lattimore2020bandit}.
+Although the KL divergence of a single observation is symmetric in the difference of the means, the KL divergence of the whole history is in general not symmetric, because the environments that generate the query points differ.
+The bound through the visit counts under the zero function controls the former, but the cited theorem requires the latter.
+

@@ -1,0 +1,87 @@
+% Build with XeLaTeX. All source identifiers and comments are in English.
+\documentclass[a4paper,10pt]{article}
+\usepackage[margin=23mm,top=24mm,bottom=24mm,headheight=16pt]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{indentfirst}
+\setCJKmainfont[ItalicFont={Noto Serif CJK JP}]{Noto Serif CJK JP}
+\setCJKsansfont{Noto Sans CJK JP}
+\setmainfont{Linux Libertine O}
+\setsansfont{Liberation Sans}
+\setCJKmonofont{Noto Sans Mono CJK JP}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,longtable,array,enumitem,needspace,etoolbox}
+\usepackage{xcolor,fancyhdr,lastpage}
+\usepackage[unicode,pdfencoding=auto,psdextra,hidelinks]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={LiP-UCB 理論差し替え用：命題・証明集},pdfauthor={理論差し替え用資料},pdfsubject={PS 方策と LiP-UCB の累積リグレット：日本語の完全な証明資料}}
+\definecolor{accent}{HTML}{243A4C}
+\definecolor{muted}{HTML}{53616B}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily LiP-UCB\quad 理論差し替え用資料}
+\fancyhead[R]{\small\sffamily 2026年9月29日}
+\fancyfoot[C]{\small\thepage\ /\ \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{3em}
+\linespread{1.15}
+\allowdisplaybreaks[2]
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+\numberwithin{equation}{section}
+\renewcommand{\proofname}{証明}
+\renewcommand{\contentsname}{目次}
+\renewcommand{\refname}{参考文献}
+\setlist[enumerate]{itemsep=2pt,topsep=3pt,leftmargin=2em}
+\setlist[itemize]{itemsep=2pt,topsep=3pt,leftmargin=2em}
+\newcommand{\X}{\mathcal X}
+\newcommand{\F}{\mathcal F_L}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert_2}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\ub}{\overline f}
+\newcommand{\lb}{\underline f}
+\newcommand{\gu}{\overline g}
+\newcommand{\gl}{\underline g}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Pack}{\operatorname{Pack}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\Vol}{\operatorname{vol}_d}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\logplus}{\log_{+}}
+\newcommand{\pos}[1]{\left(#1\right)_{+}}
+\newcommand{\target}[1]{\phantomsection\hypertarget{#1}{}}
+\newcommand{\link}[2]{\hyperlink{#1}{#2}}
+\newcommand{\place}[1]{\par\noindent{\small\sffamily\color{muted}#1}\par\nobreak}
+\newenvironment{statement}[3]{\par\addvspace{8pt}\needspace{5\baselineskip}\target{#1}\noindent\textbf{#2（#3）}\par\nobreak\smallskip}{\par\addvspace{5pt}}
+\newcommand{\step}[1]{\par\smallskip\noindent\textbf{#1}\quad}
+\newcommand{\proofloc}[2]{\par\noindent 証明：\hyperlink{#1}{#2}。\par}
+\newcommand{\resultbox}[1]{\begin{equation}\boxed{#1}\end{equation}}
+\pretocmd{\subsection}{\Needspace{8\baselineskip}}{}{}
+\begin{document}
+\input{sections/00_front}
+\setcounter{section}{2}
+\input{sections/03_setup}
+\clearpage
+\input{sections/04_noiseless}
+\clearpage
+\input{sections/05_noisy}
+\clearpage
+\appendix
+\input{sections/A_expectation}
+\input{sections/B_proofs}
+\input{sections/C_proofs}
+\clearpage
+\setcounter{section}{7}
+\input{sections/H_holder}
+\input{sections/I_integration}
+\input{sections/references}
+\end{document}

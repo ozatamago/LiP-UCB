@@ -1,0 +1,140 @@
+{
+  "tmlr_anonymous/main.tex": [
+    {
+      "block": "\\section{Experiments}",
+      "lines": 55,
+      "labels": [
+        "sec:experiments",
+        "fig:gaussian-comparison",
+        "sec:exp-noiseless",
+        "sec:exp-noisy"
+      ]
+    },
+    {
+      "block": "\\subsubsection{Visualizing Irreversible Candidate Rejection}",
+      "lines": 72,
+      "labels": [
+        "app:visualizing_irreversible_pruning",
+        "fig:gg_plugin_fixation_four_frames",
+        "app:lipucb_self_correction",
+        "fig:lip_ucb_mechanism_four_frames"
+      ]
+    },
+    {
+      "block": "\\section{Experimental Implementation and Detailed Results}",
+      "lines": 1002,
+      "labels": [
+        "app:experimental_implementation_details",
+        "app:benchmarks_observation_models",
+        "tab:prod-setup",
+        "tab:observation_models",
+        "app:implementation_methods",
+        "tab:lipucb_implementation_parameters",
+        "par:gpo-implementation",
+        "par:zooming-implementation",
+        "tab:baseline_implementation_parameters",
+        "app:statistics",
+        "app:detailed_results",
+        "tab:prod-suite",
+        "tab:prod-gaussian-absolute",
+        "fig:gaussian-main-four",
+        "fig:gaussian-remaining",
+        "par:bernoulli-nine",
+        "tab:bernoulli-nine",
+        "par:noiseless-ps-2L",
+        "par:noiseless-ps-2d",
+        "fig:noiseless-ps-2d",
+        "par:gg-comparison",
+        "tab:gg-comparison",
+        "app:matched",
+        "tab:matched",
+        "tab:tuned",
+        "app:components",
+        "fig:ablation42-propagation",
+        "app:components_multiscale",
+        "fig:ablation42-multiscale",
+        "tab:ablation42-multiscale",
+        "tab:ablation42-recursion",
+        "app:grid",
+        "fig:oracle",
+        "tab:oracle-merged"
+      ]
+    },
+    {
+      "block": "remaining figure environments",
+      "count": 1,
+      "labels": [
+        "fig:ps_1d"
+      ]
+    }
+  ],
+  "japanese_reference/main.tex": [
+    {
+      "block": "\\section{実験}",
+      "lines": 55,
+      "labels": [
+        "sec:experiments",
+        "fig:gaussian-comparison",
+        "sec:exp-noiseless",
+        "sec:exp-noisy"
+      ]
+    },
+    {
+      "block": "\\subsubsection{不可逆な候補棄却の可視化}",
+      "lines": 72,
+      "labels": [
+        "app:visualizing_irreversible_pruning",
+        "fig:gg_plugin_fixation_four_frames",
+        "app:lipucb_self_correction",
+        "fig:lip_ucb_mechanism_four_frames"
+      ]
+    },
+    {
+      "block": "\\section{実験の実装と詳細な結果}",
+      "lines": 934,
+      "labels": [
+        "app:experimental_implementation_details",
+        "app:benchmarks_observation_models",
+        "tab:prod-setup",
+        "tab:observation_models",
+        "app:implementation_methods",
+        "tab:lipucb_implementation_parameters",
+        "par:gpo-implementation",
+        "par:zooming-implementation",
+        "tab:baseline_implementation_parameters",
+        "app:statistics",
+        "app:detailed_results",
+        "tab:prod-suite",
+        "tab:prod-gaussian-absolute",
+        "fig:gaussian-main-four",
+        "fig:gaussian-remaining",
+        "par:bernoulli-nine",
+        "tab:bernoulli-nine",
+        "par:noiseless-ps-2L",
+        "par:noiseless-ps-2d",
+        "fig:noiseless-ps-2d",
+        "par:gg-comparison",
+        "tab:gg-comparison",
+        "app:matched",
+        "tab:matched",
+        "tab:tuned",
+        "app:components",
+        "fig:ablation42-propagation",
+        "app:components_multiscale",
+        "fig:ablation42-multiscale",
+        "tab:ablation42-multiscale",
+        "tab:ablation42-recursion",
+        "app:grid",
+        "fig:oracle",
+        "tab:oracle-merged"
+      ]
+    },
+    {
+      "block": "remaining figure environments",
+      "count": 1,
+      "labels": [
+        "fig:ps_1d"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+\section{Proofs for the Noiseless Analysis}\label{app:noiseless_proofs}
+\subsection{\texorpdfstring{Proof of Theorem~\ref{thm:regret_bound_d_geometric}}{Proof of Theorem 3.1}}\label{app:proof_ps_theorem}
+\begin{lemma}
+\label{lem:inst_regret_2L_d}
+Under the conditions of Theorem~\ref{thm:regret_bound_d_geometric}, for any $1\le i<j\le T$,
+\begin{equation*}
+ \Delta_i\le L\norm{x_j-x_i},\qquad
+ \Delta_j\le2L\norm{x_j-x_i},\qquad
+ \Delta_i+\Delta_j\le3L\norm{x_j-x_i}.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+Fix $1\le i<j\le T$. The envelope immediately before $x_j$ is selected contains the $i$th evaluation, so the optimism of \eqref{eq:ps_proxy_noiseless} and the selection rule give
+\begin{equation*}
+ f^\star\le\hat f_{j-1}(x^\star)\le\hat f_{j-1}(x_j)\le f(x_i)+L\norm{x_j-x_i}
+\end{equation*}
+and we obtain $\Delta_i\le L\norm{x_j-x_i}$.
+By the Lipschitz property, $\Delta_j\le\Delta_i+|f(x_i)-f(x_j)|\le\Delta_i+L\norm{x_j-x_i}\le2L\norm{x_j-x_i}$,
+and furthermore $\Delta_i+\Delta_j\le2\Delta_i+L\norm{x_j-x_i}\le3L\norm{x_j-x_i}$.
+The last inequality is symmetric in the two points, so it can be used regardless of the order of the times.
+\end{proof}
+
+\begin{lemma}
+\label{v3:lem-gap-packing}
+Consider $x_1,\ldots,x_n\in[0,1]^d$ and nonnegative numbers $a_1,\ldots,a_n$.
+For $K\ge1$ and $L>0$, suppose that
+\begin{equation*}
+ a_i\le L\sqrt d,\qquad
+ a_i+a_j\le KL\norm{x_i-x_j}\quad(i\ne j)
+\end{equation*}
+holds. Then
+\begin{align}
+ \sum_{i=1}^{n}a_i^d&\le(KL\sqrt d)^d,\label{eq:packing-moment}\\
+ \sum_{i=1}^{n}a_i&\le KL\sqrt d\,n^{(d-1)/d}.
+ \notag
+\end{align}
+\end{lemma}
+\begin{proof}
+It suffices to consider only the indices with $a_i>0$. Let $\rho_i=a_i/(KL\sqrt d)\in(0,1]$, and let $Q_i$ be the open cube of side length $2\rho_i$ centered at $x_i$.
+For the maximum norm $\|\cdot\|_\infty$ we have $\norm{v}\le\sqrt d\|v\|_\infty$, so the hypothesis gives $\rho_i+\rho_j\le\norm{x_i-x_j}/\sqrt d\le\|x_i-x_j\|_\infty$, and the $Q_i$ are pairwise disjoint.
+Moreover, since $\rho_i\le1$, the length of $(x_{i,k}-\rho_i,x_{i,k}+\rho_i)\cap[0,1]$ in each coordinate is at least $\rho_i$, so for the $d$-dimensional Lebesgue measure (volume) $\Vol$ we have $\Vol(Q_i\cap\X)\ge\rho_i^d$.
+Summing the volumes gives $\sum_i\rho_i^d\le\Vol(\X)=1$, and we obtain \eqref{eq:packing-moment}.
+For $d>1$, the second inequality follows from H\"older's inequality with exponents $d$ and $d/(d-1)$, and for $d=1$ it follows from the first inequality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:regret_bound_d_geometric}]
+By \eqref{eq:gap-cap} and Lemma~\ref{lem:inst_regret_2L_d}, the choice $a_t=\Delta_t,K=3$ satisfies the hypothesis of Lemma~\ref{v3:lem-gap-packing}.
+Hence
+\begin{equation*}
+ \sum_{t=1}^{T}\Delta_t^d\le(3L\sqrt d)^d,
+ \qquad R_T\le3L\sqrt d\,T^{(d-1)/d}.
+\end{equation*}
+This bound is the conclusion for $d\ge2$. To improve the constant for $d=1$, we separately use the coordinate order below.
+Arrange the $T$ evaluation points and $x^\star$, added for the analysis, in coordinate order as $z_1\le\cdots\le z_{T+1}$ (repeated points are kept), and set $a_k=\Delta(z_k)$.
+The point $x^\star$ is not evaluated, and the policy need not know its location. Since $\Delta(x^\star)=0$, we have $\sum_ka_k=R_T$.
+If one point of an adjacent pair is $x^\star$, then by \eqref{eq:gap-cap} the gap of the other is at most $L$ times their distance, so for every adjacent pair Lemma~\ref{lem:inst_regret_2L_d} gives $a_k+a_{k+1}\le3L(z_{k+1}-z_k)$.
+Summing these and adding $a_1+a_{T+1}\le L(z_{T+1}-z_1)$, which follows from $z_1\le x^\star\le z_{T+1}$, gives
+\begin{equation*}
+ 2R_T=\sum_{k=1}^{T}(a_k+a_{k+1})+a_1+a_{T+1}\le4L(z_{T+1}-z_1)\le4L.
+\end{equation*}
+\end{proof}
+
+\subsection{\texorpdfstring{Proof of Proposition~\ref{v3:cor-minimax}}{Proof of Proposition 3.2}}\label{app:proof_noiseless_lower}
+\begin{proof}[Proof of Proposition~\ref{v3:cor-minimax}]
+Let $V_d=\pi^{d/2}/\Gamma(d/2+1)$ be the volume of the unit ball in $\mathbb R^d$, and set $\rho=(2TV_d)^{-1/d}$ and $a=\min\{1,L\rho\}$.
+For each $z\in\X$, let $f_z(x)=\pos{a-L\norm{x-z}}$; then $f_z$ is $L$-Lipschitz because it is the composition of a distance function and the positive part, and $0\le f_z\le f_z(z)=a\le1$ gives $f_z\in\F$. Also, since $a/L\le\rho$, $f_z$ is zero outside the open ball $B(z,\rho)$.
+
+Take any adaptive randomized policy and fix its internal randomness to $u$. Let $x_1^0(u),\ldots,x_T^0(u)$ be the sequence of evaluation points when all observations are zero, and set $E(u)=\bigcup_{t\le T}B(x_t^0(u),\rho)$.
+If $z\notin E(u)$, then $f_z$ is zero at these points, so the policy selects the same sequence of points under $f_z$ as well, and $R_T(\mathcal A,f_z;u)=Ta$.
+
+If the center $z$ is drawn from the uniform distribution on $\X$ independently of the randomness of the policy, then $\Vol(E(u))\le TV_d\rho^d=1/2$ gives $\Pr(z\notin E(u))\ge1/2$. Taking the expectation over $u$ as well gives
+\begin{equation}
+ \sup_{f\in\F}\E[R_T(\mathcal A,f)]
+ \ge\E_z\E[R_T(\mathcal A,f_z)]
+ \ge\frac{Ta}{2}
+ =\frac12\min\bigl\{T,(2V_d)^{-1/d}LT^{(d-1)/d}\bigr\}
+ \label{eq:direct-lower}
+\end{equation}
+and since the right-hand side does not depend on the policy, $V_T(L)$ satisfies the same lower bound.
+
+Since $\Gamma(x+1)\ge(x/e)^x$, we have $(2V_d)^{-1/d}=2^{-1/d}\Gamma(d/2+1)^{1/d}/\sqrt\pi\ge c\sqrt d$ ($c=1/(2\sqrt{2\pi e})\le1$). Substituting this into \eqref{eq:direct-lower} and using $\min\{T,cv\}\ge c\min\{T,v\}$ gives the lower bound in \eqref{eq:literature-lower}.
+The upper bound is obtained from Theorem~\ref{thm:regret_bound_d_geometric} and $R_T\le T$ as $R_T\le\min\{T,3\sqrt d\,LT^{(d-1)/d}\}\le3\min\{T,\sqrt d\,LT^{(d-1)/d}\}$.
+\end{proof}
+

@@ -1,0 +1,118 @@
+\subsection{Gaussianノイズ下の累積リグレット下界}
+\label{app:gaussian_lower_bound}
+
+本節では、ノイズありの期待累積リグレットの下界を、既存の下界定理を用いずに示す。
+観測を $Y_t=f(x_t)+\eta_t$ とし、$\eta_1,\ldots,\eta_T$ は独立に $N(0,\sigma^2)$ に従い、方策の内部乱数とも独立であるとする。
+このノイズは仮定~\ref{ass:conditional_subgaussian_noise}を満たすので、以下の下界は同仮定の下でのミニマックス値の下界でもある。
+方策 $\mathcal A$ は適応的な乱択方策でよく、$d,L,\sigma,T$ を知ってよい。
+ミニマックス値を
+\begin{equation*}
+ V_T^{\mathrm G}(L,\sigma)=\inf_{\mathcal A}\sup_{f\in\F}\E_f[R_T(\mathcal A,f)]
+\end{equation*}
+とする。ここで $\F$ は節~\ref{sec:problem_setting}の値域 $[0,1]$ のLipschitzクラス、$\E_f$ は関数 $f$ の下での観測ノイズと内部乱数についての期待値である。
+
+\begin{proposition}[Gaussianノイズ下の累積リグレット下界]
+\label{prop:gaussian_lower_bound}
+$d\ge1$、$L>0$、$\sigma>0$、整数 $T\ge1$ とする。このとき
+\begin{equation}
+ V_T^{\mathrm G}(L,\sigma)\ge\frac1{16}\min\Bigl\{T,\;LT,\;L^{d/(d+2)}\sigma^{2/(d+2)}T^{(d+1)/(d+2)}\Bigr\}
+ \label{eq:gaussian-lower}
+\end{equation}
+が成り立つ。特に $T\ge\sigma^2\max\{L^{-2},L^d\}$ ならば
+\begin{equation}
+ V_T^{\mathrm G}(L,\sigma)\ge\frac1{16}L^{d/(d+2)}\sigma^{2/(d+2)}T^{(d+1)/(d+2)}.
+ \label{eq:gaussian-lower-large-T}
+\end{equation}
+\end{proposition}
+系~\ref{cor:fixed_positive_noise_rate}の期待値上界\eqref{eq:expected-bound}と比べると、$L,\sigma,T$ の指数は一致し、差は因子 $(\log T)^{1/(d+2)}$ と定数に限られる。
+証明は、訪問回数、KLダイバージェンスの連鎖律、Pinskerの不等式を用いる標準的な議論\citep{lattimore2020bandit}を、連続領域上のGaussianモデルに適用したものである。
+
+\begin{proof}
+山の位置だけが異なる多数の候補関数を作る。
+零関数の下では、方策はすべての候補位置を頻繁には訪問できない。
+観測の分布が零関数の下の分布に十分近ければ、真の山の位置への訪問回数も増えず、累積リグレットが残る。
+以下、任意の方策 $\mathcal A$ を固定する。
+
+\step{候補関数。}
+整数 $k\ge2$ を選び、$\X=[0,1]^d$ を辺長 $1/k$ の $J=k^d$ 個の立方体に分割する。
+その中心を $\xi_1,\ldots,\xi_J$ とし、開立方体 $\mathcal Q_j=\{x:\|x-\xi_j\|_\infty<1/(2k)\}$ をおく。$\mathcal Q_1,\ldots,\mathcal Q_J$ は互いに素である。
+高さ $0<\kappa\le\min\{1,L/(2k)\}$ に対して
+\begin{equation*}
+ f_0(x)=0,\qquad
+ f_j(x)=\kappa\pos{1-2k\|x-\xi_j\|_\infty}\quad(j\in[J])
+\end{equation*}
+とする。$f_j$ の値域は $[0,\kappa]\subseteq[0,1]$ であり、
+\begin{equation*}
+ |f_j(x)-f_j(y)|\le2k\kappa\|x-y\|_\infty\le L\norm{x-y}
+\end{equation*}
+なので $f_j\in\F$ である。また、$\max_{x\in\X}f_j(x)=\kappa$ であり、$x\notin\mathcal Q_j$ では $f_j(x)=0$ である。
+
+\step{訪問回数とリグレット。}
+環境 $f_j$（$j=0,1,\ldots,J$）の下で方策を実行したときの、内部乱数・クエリ点・観測からなる履歴の分布を $P_j$、その期待値を $\E_j$ とする。
+$\mathcal Q_j$ への訪問回数を $\nu_j=\sum_{t=1}^T\ind\{x_t\in\mathcal Q_j\}$ とする。
+$x_t\notin\mathcal Q_j$ のラウンドでは $f_j$ の下で損失 $\kappa$ が生じ、$\mathcal Q_1,\ldots,\mathcal Q_J$ は互いに素なので、各実現について
+\begin{equation}
+ R_T(\mathcal A,f_j)\ge\kappa(T-\nu_j),\qquad
+ \sum_{j=1}^J\nu_j\le T.
+ \label{eq:gaussian-visit}
+\end{equation}
+
+\step{KLダイバージェンスの分解。}
+$\kl(P\|Q)=\int\log(dP/dQ)\,dP$ とする。
+二つの環境で同じ方策を用いるので、内部乱数の分布と、履歴が与えられたときの次のクエリ点の条件付き分布は環境によらない。
+KLダイバージェンスの連鎖律\citep[補題~15.1、演習~15.8]{lattimore2020bandit}により、クエリ点の選択に由来する項は消え、
+\begin{equation*}
+ \kl(P_0\|P_j)
+ =\sum_{t=1}^T\E_0\Bigl[\kl\bigl(N(0,\sigma^2)\,\big\|\,N(f_j(x_t),\sigma^2)\bigr)\Bigr]
+ =\frac1{2\sigma^2}\E_0\Bigl[\sum_{t=1}^Tf_j(x_t)^2\Bigr]
+ \le\frac{\kappa^2}{2\sigma^2}\E_0[\nu_j].
+\end{equation*}
+第1引数が $P_0$ なので、期待値も零関数の下の $\E_0$ で取る。
+
+\step{訪問回数の比較。}
+全変動距離を $\mathrm{TV}(P,Q)=\sup_A|P(A)-Q(A)|$ とする。
+$0\le\nu_j\le T$ なので $\E_j[\nu_j]\le\E_0[\nu_j]+T\,\mathrm{TV}(P_j,P_0)$ である。
+Pinskerの不等式 $\mathrm{TV}(P_j,P_0)\le\sqrt{\kl(P_0\|P_j)/2}$ \citep[式~(14.12)]{lattimore2020bandit}と前段の評価から
+\begin{equation*}
+ \E_j[\nu_j]\le\E_0[\nu_j]+\frac{T\kappa}{2\sigma}\sqrt{\E_0[\nu_j]}.
+\end{equation*}
+$j$ について平均し、式\eqref{eq:gaussian-visit}の第2式と平方根の凹性を用いると
+\begin{equation*}
+ \frac1J\sum_{j=1}^J\E_j[\nu_j]\le\frac TJ+\frac{T\kappa}{2\sigma}\sqrt{\frac TJ}.
+\end{equation*}
+これを式\eqref{eq:gaussian-visit}の第1式と合わせると
+\begin{equation}
+ \sup_{f\in\F}\E_f[R_T(\mathcal A,f)]
+ \ge\frac1J\sum_{j=1}^J\E_j[R_T(\mathcal A,f_j)]
+ \ge T\kappa\left(1-\frac1J-\frac{\kappa}{2\sigma}\sqrt{\frac TJ}\right).
+ \label{eq:gaussian-average}
+\end{equation}
+
+\step{$k$ と $\kappa$ の選択。}
+\begin{equation*}
+ \vartheta=\left(\frac{L^2T}{\sigma^2}\right)^{1/(d+2)},\qquad
+ k=\max\{2,\lceil\vartheta\rceil\},\qquad
+ \kappa=\min\{1,L/(2k)\}
+\end{equation*}
+とおく。$k\ge\vartheta$ と $\vartheta^{(d+2)/2}=L\sqrt T/\sigma$ から
+\begin{equation*}
+ \frac{\kappa}{2\sigma}\sqrt{\frac{T}{k^d}}
+ \le\frac{L\sqrt T}{4\sigma k^{(d+2)/2}}
+ =\frac14\left(\frac{\vartheta}{k}\right)^{(d+2)/2}
+ \le\frac14.
+\end{equation*}
+$J=k^d\ge2$ なので、式\eqref{eq:gaussian-average}の括弧内は $1/4$ 以上であり、$\sup_{f\in\F}\E_f[R_T(\mathcal A,f)]\ge T\kappa/4$ となる。
+$k\le2\max\{1,\vartheta\}$ より
+\begin{equation*}
+ \kappa\ge\min\left\{1,\frac{L}{4\max\{1,\vartheta\}}\right\}
+ =\min\left\{1,\frac L4,\frac{L}{4\vartheta}\right\}
+ \ge\frac14\min\left\{1,L,\frac L\vartheta\right\}.
+\end{equation*}
+したがって $\sup_{f\in\F}\E_f[R_T(\mathcal A,f)]\ge\frac1{16}\min\{T,LT,LT/\vartheta\}$ であり、
+$LT/\vartheta=L^{d/(d+2)}\sigma^{2/(d+2)}T^{(d+1)/(d+2)}$ である。
+任意の方策について成立するので、方策について下限を取れば式\eqref{eq:gaussian-lower}を得る。
+$T\ge\sigma^2\max\{L^{-2},L^d\}$ は $\vartheta\ge1$ と $\vartheta\ge L$、すなわち $L/\vartheta\le\min\{1,L\}$ を意味するので、式\eqref{eq:gaussian-lower-large-T}が従う。
+\end{proof}
+この証明は、各方策について候補関数 $f_1,\ldots,f_J$ の期待リグレットを平均する。
+したがって各方策に対して、下界を満たす $f_j$ が少なくとも一つ存在する。
+この関数は試行開始前に固定され、実現した内部乱数を見て選ばれるものではない。

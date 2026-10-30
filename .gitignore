@@ -23,3 +23,53 @@ results/tables/
 
 # OS
 .DS_Store
+
+# Experiment outputs: raw runs stay local; the aggregated inputs of the
+# paper's figures and tables are added explicitly (see docs/reproduction.md)
+/results/
+
+# LaTeX intermediates
+*.aux
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.log
+
+# Local working material that is not part of the research record
+/*.pptx
+/*.pdf
+/*.ndjson
+/~$*
+/中間発表_*/
+/中間発表スライド_統合チェックリスト.md
+/chapter6_pages76-89_figure_rules_generalized.md
+/diamond_structure_generalized.md
+/general_document_writing_rules.md
+/build_full.txt
+/.chart-data-*/
+/backups/
+/output/
+/tmp/
+/docs/presentation-guide/
+/docs/slide-design-guide/
+/tools/japanese_structure/
+/paper/manuscript_revision/tmp/
+/paper/manuscript_revision/output/
+/paper/manuscript_revision/TMLR_revision_v4/audits/japanese_structure_20261010/
+# Manuscript builds: the PDFs are kept under each version's compiled_pdfs/
+/paper/manuscript_revision/TMLR_revision_v[34]/*/main.pdf
+/paper/manuscript_revision/TMLR_revision_v3/provenance/before_lower_bound_*/main.pdf
+# v3: rendered audit images and superseded copies of the curve statistics;
+# figures are tracked individually (only those the manuscript uses)
+/paper/manuscript_revision/TMLR_revision_v3/audits/**/*.png
+/paper/manuscript_revision/TMLR_revision_v3/audits/**/*.pdf
+/paper/manuscript_revision/TMLR_revision_v3/audits/**/curve_statistics.csv
+/paper/manuscript_revision/TMLR_revision_v3/*/figures/experiments/
+/paper/manuscript_revision/TMLR_revision_v3/*/figures/experiments_v16/
+.tex-cache/
+/reproduction/v3/out/

@@ -1,0 +1,77 @@
+\subsection{ノイズあり下界の既存の証明について}
+\label{app:singh_lower_bound_proof}
+
+表~\ref{tab:regret_comparison_combined}のノイズあり下界は\citet[定理~9]{pmlr-v130-singh21a}に基づく。
+本節では、同定理の証明で用いられるFano型の補題について、KLダイバージェンス $\kl(P\|Q)=\int\log(dP/dQ)\,dP$ の向きを検討する。
+検討の対象は同論文の補題~8とノイズありの定理~9の証明であり、ノイズなしの定理~4の証明や同論文の他の結果が誤りであるとは結論しない。
+本稿は同証明を修復しない。
+Gaussianノイズの場合の下界は、同論文の定理を用いずに付録~\ref{app:gaussian_lower_bound}の命題~\ref{prop:gaussian_lower_bound}で示す。
+ただし、同命題の下界は、\citet[定理~9]{pmlr-v130-singh21a}の下界にある因子 $(\log(T/\sigma^2))^{1/(d+2)}$ を含まない。
+
+\paragraph{KLダイバージェンスの向き。}
+\citet[補題~8]{pmlr-v130-singh21a}は、\citet[定理~2.5]{tsybakov2009}の簡略形として述べられている。
+同補題は、分布の族 $\mathcal P$ の要素 $P_0$ と部分集合 $\Theta\subseteq\mathcal P$ について
+\begin{equation*}
+ \frac1{|\Theta|}\sum_{P\in\Theta}\kl(P_0\|P)\le\frac{\log|\Theta|}{16}
+\end{equation*}
+を仮定し、任意の推定量 $\widehat P$ に対して
+$\sup_{P\in\mathcal P}\Pr\bigl[\rho(P,\widehat P)\ge\frac12\inf_{Q,R\in\Theta}\rho(Q,R)\bigr]\ge1/8$
+を結論する。ここで $\rho$ は $\mathcal P$ 上の擬距離である。
+引用元の\citet[定理~2.5]{tsybakov2009}の仮定は、仮説の分布 $P_1,\ldots,P_M$ と基準分布 $P_0$ について
+\begin{equation*}
+ \frac1M\sum_{j=1}^M\kl(P_j\|P_0)\le\alpha\log M,\qquad 0<\alpha<\frac18
+\end{equation*}
+であり、各仮説の分布が第1引数、基準分布が第2引数である。
+補題~8では、この向きが逆になっている。
+定理~9の証明は、零関数の下での期待値を用いて $\kl(P_0\|P_f)$ を評価し、補題~8を適用する。
+
+\paragraph{向きが必要な理由。}
+仮説のラベル $\theta$ を $[M]$ 上の一様分布から選び、$\theta=j$ のとき観測 $H$ が $P_j$ に従うとする。
+$\bar P=\frac1M\sum_{j=1}^MP_j$ とおくと
+\begin{equation*}
+ \frac1M\sum_{j=1}^M\kl(P_j\|P_0)
+ =\frac1M\sum_{j=1}^M\kl(P_j\|\bar P)+\kl(\bar P\|P_0)
+ =I(\theta;H)+\kl(\bar P\|P_0)
+ \ge I(\theta;H)
+\end{equation*}
+が成り立つ。ここで $I(\theta;H)$ は $\theta$ と $H$ の相互情報量である。
+同じ形の恒等式は\citet[式~(2.69)]{tsybakov2009}に、任意の基準分布による相互情報量の上界は\citet[補題~4]{scarlett2019fano}にある。
+Fano型の議論は相互情報量の上界を必要とし、上の関係により、その上界は各仮説の分布を第1引数に置いたKLダイバージェンスで与えられる。
+逆向きの和 $\frac1M\sum_{j=1}^M\kl(P_0\|P_j)$ と相互情報量の間には、このような関係はない。
+
+\paragraph{逆向きの条件だけでは結論が成り立たない例。}
+$M=16^{16}$、$\beta=1/16$ とし、標本空間を $\{0,1,\ldots,M\}$ とする。確率関数を
+\begin{equation*}
+ P_0(y)=(1-\beta)\ind\{y=0\}+\frac{\beta}{M}\ind\{y\ne0\},
+ \qquad
+ P_j(y)=\beta P_0(y)+(1-\beta)\ind\{y=j\}\quad(j\in[M])
+\end{equation*}
+で定め、$\mathcal P=\{P_0,\ldots,P_M\}$、$\Theta=\{P_1,\ldots,P_M\}$ とする。すべての分布は全点に正の確率を与える。
+$P_j(y)\ge\beta P_0(y)$ なので $\kl(P_0\|P_j)\le\log(1/\beta)=\log16=(\log M)/16$ であり、補題~8の仮定は満たされる。
+一方、観測 $y$ に対して $\widehat P=P_y$ を返す推定量は
+\begin{equation*}
+ P_0(\widehat P\ne P_0)=\beta=\frac1{16},\qquad
+ P_j(\widehat P\ne P_j)=\beta\Bigl(1-\frac{\beta}{M}\Bigr)<\frac1{16}
+\end{equation*}
+を満たす。
+擬距離を $\rho(P,Q)=\ind\{P\ne Q\}$ とし、分離距離を異なる仮説の間で取ると $\frac12\inf_{Q\ne R}\rho(Q,R)=\frac12$ なので、補題~8の事象は $\widehat P\ne P$ と一致する。
+この推定量の最大誤り確率は $1/16<1/8$ であり、補題~8の結論は成り立たない。
+なお、補題~8の分離距離 $\inf_{Q,R\in\Theta}\rho(Q,R)$ には $Q\ne R$ の条件がなく、文字どおりに読めば分離距離は0となり、結論は自明になる。
+上の例は、定理~9での使い方に合わせて、異なる仮説の間の分離と読む解釈を対象とする。
+
+\paragraph{適応的な観測での非対称性。}
+平均関数 $f_j$ と分散 $\sigma^2$ のGaussian観測の下で方策を実行するとき、零関数の下の履歴分布を $P_0$、$f_j$ の下の履歴分布を $P_j$、それぞれの期待値を $\E_0,\E_j$ とすると
+\begin{equation*}
+ \kl(P_0\|P_j)=\frac1{2\sigma^2}\E_0\Bigl[\sum_{t=1}^Tf_j(x_t)^2\Bigr],
+ \qquad
+ \kl(P_j\|P_0)=\frac1{2\sigma^2}\E_j\Bigl[\sum_{t=1}^Tf_j(x_t)^2\Bigr]
+\end{equation*}
+となる\citep[補題~15.1]{lattimore2020bandit}。
+一回の観測のKLダイバージェンスは平均の差について対称でも、クエリ点を生成する環境が異なるので、履歴全体のKLダイバージェンスは一般に対称ではない。
+零関数の下の訪問回数による評価は前者を抑えるが、引用元の定理が必要とするのは後者である。
+
+\paragraph{まとめ。}
+\citet[補題~8]{pmlr-v130-singh21a}は、引用元の\citet[定理~2.5]{tsybakov2009}とKLダイバージェンスの向きを逆にしており、逆向きの条件だけでは、意図された識別誤りの下界は一般に成り立たない。
+また、定理~9の証明で得られた零関数の下の訪問回数に基づく評価は、引用元の定理が要求する向きの評価ではない。
+したがって、同証明におけるFano型下界の適用は、引用元の定理によっては正当化されない。
+本稿は、同定理の結論が誤りであるとは主張しない。

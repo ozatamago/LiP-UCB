@@ -1,0 +1,149 @@
+\section{問題設定}
+\label{sec:preliminaries}
+\label{sec:problem_setting}
+
+整数\(n\ge1\)に対して\([n]\coloneqq\{1,\dots,n\}\)と書く。
+意思決定領域を超立方体\(\mathcal X \coloneqq [0,1]^d \subset \mathbb R^d\)とし、次元\(d\ge 1\)は整数とする。
+\(x\in\mathbb R^d\)に対し、\(\|x\|\equiv\|x\|_2\coloneqq\bigl(\sum_{j=1}^d x_j^2\bigr)^{1/2}\)とする。
+\(\log\)は自然対数、\(\log_2\)は底を2とする対数を表す。
+ブラックボックス目的関数\(f:\mathcal X\to[0,1]\)の大域最大値\(f^\star\coloneqq\max_{x\in\mathcal X} f(x)\)を求める問題を考える。
+\(f\)は非線形かつ非凸でもよく、勾配が利用できなくてもよい。
+最大化点の一つを\(x^\star\in\arg\max_{x\in\mathcal X}f(x)\)と書き、\(f(x^\star)=f^\star\)とする。下の仮定~\ref{asm:lipschitz}の下で\(f\)はコンパクト集合\(\mathcal X\)上で連続なので、最大化点は存在する。
+\(\mathcal X=[0,1]^d\)と\(f(\mathcal X)\subseteq[0,1]\)は、辺長と報酬範囲を正規化した選択である。他の有界な直方体と報酬区間は、再スケーリングで扱える。
+再スケーリングの後では、Lipschitz定数\(L\)が1より小さくなりうる。ノイズあり設定の複数スケール解析は、このとき生じる粗いスケールも扱う（仮定~\ref{ass:scale_depth}、付録~\ref{v3:proof-lip-main}の証明）。
+
+\begin{assumption}[Lipschitz連続性]
+\label{asm:lipschitz}
+既知の定数\(L>0\)が存在し、\(f\)は\(\|\cdot\|\)に関して\(\mathcal X\)上で\(L\)-Lipschitz連続である。すなわち、
+\[
+|f(x)-f(y)| \le L\|x-y\|, \qquad \forall x,y\in\mathcal X.
+\]
+\end{assumption}
+
+\(T\)ラウンドの適応的な逐次クエリを考える。
+各ラウンド\(t\in[T]\)で、アルゴリズムはクエリ点\(x_t\in\mathcal X\)を選び、観測\(Y_t\)を受け取る。
+\(x_t\)は、それ以前のすべてのクエリと観測に可測な形で依存してよい。
+データ集合を\(\mathcal D_t\coloneqq\{(x_i,Y_i)\}_{i=1}^t\)と書く。
+\(x\in\mathcal X\)の最適性ギャップを\(\Delta(x)\coloneqq f^\star-f(x)\)と定義する。
+性能は累積リグレット
+\[
+R_T\coloneqq\sum_{t=1}^T\{f(x^\star)-f(x_t)\}
+\]
+で測る。\(\Delta_t\coloneqq\Delta(x_t)\)と書くと\(R_T=\sum_{t=1}^T\Delta_t\)である。
+
+\noindent\textbf{観測モデル.}
+$\{\mathcal F_t\}_{t\geq 0}$を、学習者と環境の逐次相互作用が生成するfiltrationとする。
+$\mathcal F_{t-1}$は、ラウンド$t$の観測を得る直前に学習者が利用できるすべての情報を表し、アルゴリズムの内部乱択も含む。
+各ラウンド$t\in[T]$で、学習者は$\mathcal F_{t-1}$可測なクエリ点$x_t\in\mathcal X$を選び、$Y_t=f(x_t)+\eta_t$を観測する。ここで、観測ノイズ$\eta_t$と$Y_t$はいずれも$\mathcal F_t$可測である。
+適応的に選んだクエリ点に対して、条件付きsub-Gaussianノイズを仮定する。
+この仮定は、確率的線形バンディットの高確率解析\citep{abbasi2011improved}と、ノイズ観測下の連続腕バンディットの解析\citep{pmlr-v130-singh21a}で標準的である。
+
+\begin{assumption}[条件付きsub-Gaussianノイズ]
+\label{ass:conditional_subgaussian_noise}
+既知の定数$\sigma\geq 0$が存在し、すべての$t\in[T]$および$\lambda\in\mathbb R$に対して、$\mathbb E[\eta_t\mid\mathcal F_{t-1}]=0$かつ$\mathbb E[\exp(\lambda\eta_t)\mid\mathcal F_{t-1}]\le\exp(\lambda^2\sigma^2/2)$がほとんど確実に成立する。
+\end{assumption}
+
+ノイズなし設定は$\eta_t=0$の特殊な場合であり、このとき$Y_t=f(x_t)$である。
+
+
+関数 $f$ は試行開始前に固定され、アルゴリズムの実現した乱数を見て変更されない。
+$L$ はLipschitz定数の上限であり、最小のLipschitz定数と一致する必要はない。
+初回を含むすべての評価を累積リグレットに含める。
+値域の制約から $0\le\Delta(x)\le1$ であり、方策によらず $R_T\le T\min\{1,L\sqrt d\}$ が成り立つ（付録~\ref{app:noiseless_proofs}の補題~\ref{lem:gap-basic}）。
+
+ノイズなしのミニマックス値は
+\begin{equation*}
+ V_T(L)=\inf_{\mathcal A}\sup_{f\in\F}
+ \E_{\mathcal A}[R_T(\mathcal A,f)],\qquad
+ \F=\{f:\X\to[0,1]: f\text{ は }L\text{-Lipschitz}\}
+\end{equation*}
+とする。期待値は内部乱数について取る。方策は $L,d,T$ を知ってよく、
+計算量は制限しない。ノイズなしの上界は各乱数実現に対して成立する。
+ノイズありの上界の確率は、観測ノイズと内部乱数の両方を含む。
+
+\section{ノイズなしPS型楽観的方策}\label{sec:noiseless_ps_policy}
+\subsection{方策の定義}\label{sec:noiseless_ps_definition}
+ノイズなし設定では、\(x_t\in\mathcal X\)をクエリすると厳密な関数値\(f_t\coloneqq f(x_t)\)が得られる。
+データ集合\(\mathcal D_t=\{(x_i,f_i)\}_{i=1}^{t}\)が与えられたとき、Piyavskii--Shubert（PS）代理関数最大化則は、Lipschitz上側包絡線
+\begin{equation}
+\label{eq:ps_proxy_noiseless}
+\hat f_t(x)
+\coloneqq
+\min_{1\leq i\leq t}
+\left\{
+f_i+L\|x-x_i\|
+\right\},
+\qquad
+x\in\mathcal X
+\end{equation}
+を構成する。仮定~\ref{asm:lipschitz}より、すべての\(x\in\mathcal X\)で\(f(x)\leq\hat f_t(x)\)が成り立つので、\(\hat f_t\)は楽観的な上側包絡線である。
+この規則は、包絡線の最大点を次にクエリする：
+\begin{equation}
+\label{eq:ps_proxy_argmax_noiseless}
+x_{t+1}
+\in
+\operatorname*{arg\,max}_{x\in\mathcal X}
+\hat f_t(x).
+\end{equation}
+1次元の例と古典的な手法との関係は、付録~\ref{app:noiseless_ps_method}に示す。
+
+\subsection{リグレット解析}\label{sec:noiseless_regret_analysis}
+
+\begin{theorem}[ノイズなし PS 方策の累積リグレット上界]
+\label{thm:regret_bound_d_geometric}
+仮定~\ref{asm:lipschitz}の下で、観測はノイズなしとし、任意の $T\ge1$ に対して式\eqref{eq:ps_proxy_noiseless}--\eqref{eq:ps_proxy_argmax_noiseless}を実行する。
+任意の初期点と任意の同点処理について、
+\begin{equation}
+ R_T\le
+ \begin{cases}
+  2L, & d=1,\\
+  3\sqrt d\,L T^{(d-1)/d}, & d\ge2.
+ \end{cases}
+ \label{eq:ps-final}
+\end{equation}
+初回の評価も $R_T$ に含む。
+\end{theorem}
+証明は付録~\ref{v3:proof-ps-main}に示す。
+$d=1$ の上界 $2L$ が $T$ に依存しないことは、連続領域上でPSを厳密に最大化した実行によって付録~\ref{par:noiseless-ps-2L}でも数値的に確かめる。
+
+\noindent\textbf{証明の概略.}
+核となるのは、PSの選択則から得られる二点間の評価である。任意の $1\le i<j\le T$ について、$x_j$ を選ぶ時点の包絡線は $f^\star\le\hat f_{j-1}(x_j)\le f(x_i)+L\norm{x_j-x_i}$ を満たすので $\Delta_i\le L\norm{x_j-x_i}$ であり、Lipschitz性から $\Delta_j\le\Delta_i+L\norm{x_j-x_i}$ である。よって
+\begin{equation}
+ \Delta_i+\Delta_j\le3L\norm{x_j-x_i}\qquad(i\ne j)
+ \label{eq:ps-pair}
+\end{equation}
+が成り立つ（付録~\ref{app:proof_inst_regret_2L_d}の補題~\ref{lem:inst_regret_2L_d}）。
+各評価点 $x_t$ の周りに一辺 $2\Delta_t/(3L\sqrt d)$ の開立方体を置くと、式\eqref{eq:ps-pair}からこれらは互いに交わらず、$[0,1]^d$ との共通部分の体積は $(\Delta_t/(3L\sqrt d))^d$ 以上なので、体積の和から $\sum_{t=1}^{T}\Delta_t^d\le(3L\sqrt d)^d$ を得る（付録~\ref{app:proof_geom_sum_dt_layercake_short}の補題~\ref{v3:lem-gap-packing}）。$d\ge2$ の式\eqref{eq:ps-final}はH\"olderの不等式による。
+$d=1$ では、評価点に最適点 $x^\star$ を解析上加えて座標順に並べ、隣接する対ごとに式\eqref{eq:ps-pair}を足し合わせることで定数 $2$ を得る。この議論は、任意の点列の最近傍距離和を定数で抑えるものではない。
+
+\begin{proposition}[ノイズなしLipschitz最適化のミニマックス率]
+\label{v3:cor-minimax}
+$d\ge1$、$T\ge1$、$L>0$ とし、$V_d=\pi^{d/2}/\Gamma(d/2+1)$ を $\mathbb R^d$ の単位球の体積とする。節~\ref{sec:problem_setting}で定義した、値域 $[0,1]$ の関数クラス $\mathcal F_L$ と適応的乱択方策に対する $V_T(L)$ は、
+\begin{equation}
+ \frac12\min\bigl\{T,\,(2V_d)^{-1/d}LT^{(d-1)/d}\bigr\}
+ \le V_T(L)\le\min\{T,\,u_dLT^{(d-1)/d}\},
+ \qquad
+ u_d=\begin{cases}2,&d=1,\\3\sqrt d,&d\ge2\end{cases}
+ \label{eq:direct-lower}
+\end{equation}
+を満たす。$(2V_d)^{-1/d}\ge\sqrt d/(2\sqrt{2\pi e})$ なので、
+\begin{equation}
+ \frac{1}{4\sqrt{2\pi e}}\min\{T,\sqrt d\,LT^{(d-1)/d}\}
+ \le V_T(L)\le3\min\{T,\sqrt d\,LT^{(d-1)/d}\}
+ \label{eq:literature-lower}
+\end{equation}
+であり、$V_T(L)=\Theta(\min\{T,\sqrt d\,LT^{(d-1)/d}\})$ の隠れた定数は $d,L,T$ のいずれにも依存しない（$4\sqrt{2\pi e}<17$）。
+特に $0<L\le T^{1/d}/\sqrt d$ では $(\sqrt d/17)\,LT^{(d-1)/d}\le V_T(L)\le3\sqrt d\,LT^{(d-1)/d}$ であり、$d=1$、$0<L\le T$ では
+\begin{equation}
+ \frac{L}{8}\le V_T(L)\le2L,
+ \qquad V_T(L)=\Theta(L).
+ \label{eq:minimax-order}
+\end{equation}
+定数の最適性は主張しない。
+\end{proposition}
+固定した $d,L$ に対して、条件 $L\le T^{1/d}/\sqrt d$ は十分長いホライズンで成立する。
+下界の証明では、\citet[ICML版命題~6]{malherbe2017}と同種の局所的なピークを、中心を一様に選んで隠し、ピークが評価点に当たる確率を体積で抑える。
+固定した $L$ に対する $T$ の指数と $\sqrt d$ は、\citet[定理~2]{gokcesu2022minimax}が平均リグレットについて被覆半径の議論で示した下界と一致する。命題~\ref{v3:cor-minimax}は、この下界を乱択方策の期待値と値域制約を含む形で、有限の $T$ について定数を明示して述べたものである。
+証明は付録~\ref{v3:proof-literature-lower}に示す。
+
+

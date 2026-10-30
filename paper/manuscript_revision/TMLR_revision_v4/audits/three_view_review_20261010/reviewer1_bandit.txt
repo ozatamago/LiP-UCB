@@ -1,0 +1,171 @@
+Reviewer 1 — bandit theory 独立査読
+対象: v4 日本語参考稿、2026-10-10
+
+0. 対象同定・範囲・方法
+PDF: /Users/yusuke/Desktop/Program/LiP-UCB/paper/manuscript_revision/TMLR_revision_v4/compiled_pdfs/LiP-UCB_japanese_reference.pdf
+TeX: /Users/yusuke/Desktop/Program/LiP-UCB/paper/manuscript_revision/TMLR_revision_v4/japanese_reference/main.tex
+Bib: 同ディレクトリ bib.bib
+PDF 27頁、表題「Piyavskii–Shubert法のLipschitzバンディットにおける累積リグレット解析」。開始時 SHA-256:
+PDF 79bc420bcfff2760d4d2ebef63945a3e31c58597ded3bf97cdff76b4671ac064
+TeX 9c1c37730461f766193caf236cbfbf6d92740bf86c8a5bce3e6a95a0ec964dca
+Bib 8f101c8daaf3cb68ab24563f71f087955659401b0e956b93d40974bb74cdaef5
+頁はPDFの物理頁（本稿の印刷頁と同じ）。査読対象はPDFで、TeXは式・行の照合に使用。本文・全付録・全42個の番号付き式、および証明の番号なし式を読んだ。決定的な数学的推論は下記の台帳に記録した。機械的な形式証明はしていない。主稿は変更していない。
+実験に関する評価・不足・追加要求を一切含めず、言語・匿名性も減点しない。
+判定基準は TMLR Reviewer Guide / Acceptance Criteria、および NeurIPS 2026 Theory の正確性・仮定と主張の整合性・学習研究としての関心。新奇性の大きさだけで否定しない。
+https://www.jmlr.org/tmlr/reviewer-guide.html
+https://www.jmlr.org/tmlr/acceptance-criteria.html
+https://neurips.cc/Conferences/2026/ReviewerGuidelines
+執筆・査読の参考として指定Private GitHubのREFERENCE_INDEX.mdから Higham, Handbook of Writing for the Mathematical Sciences, Ch.11 §11.1, PDF page 241–244 を参照した。正確で具体的な指摘と引用の確認に関する著者の助言を参考にしたもので、規範は上記の投稿先基準である。
+
+1. Summary
+本稿は、ノイズなしのPS包絡線最大化方策の累積リグレットに対し、一次元 R_T≤2L、多次元 R_T≤3√d L T^((d−1)/d) を証明し、値域制約と任意の適応的乱択方策を扱う下界を与える。ノイズ下では固定した複数スケールの被覆セルに観測を共有し、信頼区間をLipschitz錐として伝播するLiP-UCBを構成する。観測後誤差と幾何的充填を結ぶ補題から、条件付きsub-Gaussianノイズに対する高確率上界、固定ホライズンの期待値版、有限格子版を導く。Gaussian下界はKLとPinskerを使って独立に証明する。Singh (2021) の逆向きKLを用いたFano適用について、明示的な反例を示す。
+主定理の証明には、今回の逐行監査で結論を崩す数学的誤りを見つけなかった。一方、比較するミニマックス問題の対数因子を未解決とする記述、および先行手法の非適応性の記述には確認済みの修正点がある。
+
+2. Strengths
+S1. 一次元のノイズなしPSに対する定数累積リグレットは、Tに依存する既存の対数上界より明確に強い。任意の初期点・同点処理を含み、反復点や最大化点を挿入した整列列も証明で扱っている（定理3、PDF p.4、証明 p.13–15）。
+S2. 関数値だけでなく観測後の包絡線誤差を使う幾何補題19・20は、ノイズなしとノイズありを一貫した形で結ぶ。予測可能なセル訪問を使う補題17の停止時刻の処理、全セル・全訪問数への確率配分は適応的な行動にも有効である（PDF p.18–22）。
+S3. 主定理10の粗いスケール、小さいL、σ=0、セル半径が領域の直径を超える場合を残していない。被覆数に1を残すことと、粗い領域を自明なリグレット上界で処理することが重要で、両方が明記されている。
+S4. 下界は単純リグレットを累積リグレットと混同しない。ノイズなしの結合は内部乱択と適応性を保持し、Gaussianの連鎖律では期待値の環境を正しく E_0 に置く。Gaussian部分級から一般のノイズ級のミニマックス下界を得るという量化の範囲も適切である。
+S5. Singhへの指摘は、原典の不正な証明ステップと定理の結論を区別しており、反例の全分布が互いに絶対連続になるように構成されている。KLの向きを単純な対称性で置き換えないことは良い。
+
+3. Major concerns — 確認済みの指摘
+M1 [Major; 科学的位置づけ・比較範囲。主定理の誤りではない]
+箇所: PDF p.9 §6 最終段落、TeX 862–866（とくに864–866）。関連: p.2 表1、p.9 結論、TeX846。
+本稿が命題13・系12で比較している、固定した d,L,σ>0、[0,1]^d、値域[0,1]、i.i.d. Gaussianノイズの期待累積ミニマックス問題では、対数因子のない上界は既知の有限腕MOSSと離散化から得られる。したがって「対数因子を含む下界が正しい証明で確立されれば…」「ミニマックスのオーダーが対数因子を含まないなら…」「どちらが成り立つかは判断できない」という記述は、同じ比較設定の文脈としては誤解を生む。LiP-UCB自身の対数因子を除去できるかは別問題であり、本稿の定理だけでそれは解決されない。
+原典: Lattimore & Szepesvári, Bandit Algorithms, Theorem 9.1, printed p.124 / PDF p.133、Algorithm 7。任意の1-sub-Gaussian有限腕バンディットの期待リグレットを39√(KT)+ΣΔ_iで抑える。
+https://tor-lattimore.com/downloads/book/book.pdf
+次の連続腕への適用は本査読者の導出であり、原典がそのまま連続腕の定理を述べているとの主張ではない。
+θ=(L²T/σ²)^(1/(d+2))、q=ceil(θ)、各軸をq等分したセル中心格子Gを使用すると、K=q^d、被覆半径ρ=√d/(2q)。観測Y/σにMOSSを適用し、元の報酬単位へ戻すと、任意のfに対し
+ E_f R_T ≤ LρT +39σ√(KT)+Σ_{x∈G}(max_G f−f(x))
+          ≤ (L√d/(2q))T +39σ√(q^d T)+q^d.
+固定d,L,σ>0かつ十分大きいTではq≤2θ、K≤T。最初の2項は O_d(B)、第三項は o(B)、B=(L^dσ²)^(1/(d+2))T^((d+1)/(d+2))。本稿の命題13とあわせて V_T^G(L,σ)=Θ_d(B) であり、ここにlog Tはない。i.i.d. σ-sub-Gaussianノイズでも同じ上界を適用できる。ただしこの説明だけから任意の条件付きsub-Gaussian環境全体に保証を広げてはいない。
+求める修正: 比較設定を明示し、このlog-freeミニマックス上界を関連研究へ追加する。残る課題を「LiP-UCB自身の保証のlog因子」または「より広い条件付きノイズ級での精密な比較」に限定する。Singhの証明に対する独立の指摘は維持できるが、本稿が比較するGaussian/Lipschitz設定に同じlog下界が成立し得るかのような書き方を修正する。Singhの全Besov設定や単純リグレットの他の主張まで本導出で否定するものではない。
+
+M2 [Major/Medium; 先行手法の帰属と貢献範囲]
+箇所: PDF p.12 A.1、TeX 913–915、とくに914。関連: p.2 序論、TeX363。
+Gökcesu & Gökcesu (2022) の上界を「非適応的な手法」と呼ぶのは原典のアルゴリズムと一致しない。Section III の Step 3–4 は候補を幾何的に生成し、観測した関数値に依存するスコアが最も小さい候補を次に選ぶ。Lemma 1 / Eq.(14) の子候補スコア s_b=s_c=f_a−L||v_a|| に f_a が入るため、候補の評価順序は観測値に適応する。PS包絡線を大域的に最大化する手法と異なることは、非適応的であることを意味しない。
+原典: Section III, Lemma 1, Eq.(14), Theorems 1–2。
+https://arxiv.org/pdf/2206.02383
+求める修正: 「所定の幾何的分割規則で候補を生成し、関数値依存のスコアで候補を選択する適応的手法」とする。本稿の追加的貢献は、PS選択則そのものの直接解析、乱択方策の期待値を含む下界、値域による飽和と具体的定数に置く。先行Theorem 2の下界に乱択方策の期待値が明記されていない点と、先行上界の適応性は区別する。主定理の変更は不要である。
+
+4. Minor concerns
+N1 [Minor; 確認済み記号欠落] PDF p.22 補題23、TeX1614,1629: v_dが未定義。一方p.5 TeX508では単位球体積をV_dと定義している。v_d=V_dと定義するか統一する。幾何的証明はこの同定の下で正しい。
+N2 [Minor; 確認済み主張過大] PDF p.1 概要、TeX205、および序論TeX372: 「同一点を反復観測することなく」はアルゴリズムの保証ではない。Algorithm1は既観測点を禁止しないし、有限格子版でTが格子点数を超えれば必ず反復する。p.9結論の「反復観測を要求せず」は正しい。概要も「反復観測を必須とせず、近傍観測を共有して」とする。
+N3 [Minor; 引用範囲の精密化] PDF p.3–4 観測モデル、TeX427–428: 条件付きsub-Gaussian仮定の一般形はAbbasi-Yadkori et al.(2011)で裏づけられるが、Singh(2021) §2.2はi.i.d.ノイズ分布Pとsub-Gaussian分布級を採用する。Singhを同じ一般的条件付きモデルの原典として併記するより、i.i.d.特殊例として説明する。
+https://proceedings.neurips.cc/paper/2011/file/e1d5be1c7f2f456670de3d53c7b54f4a-Paper.pdf (Theorem1)
+https://proceedings.mlr.press/v130/singh21a/singh21a.pdf (§2.2)
+N4 [Minor; 読者向けの範囲明確化] PDF p.2 表1・p.12 A.1 TeX909: d'の上界と下界では役割が異なる。HOOのnear-optimality dimension、zooming dimensionと、全空間のpacking/covering dimensionを同じ記号でまとめる場合、下界のd'が一般に特定fのnear-optimality dimensionではないことを一文補う。誤った式とは判定していない。
+Bubeck et al.(2011), Theorem6・13: https://www.jmlr.org/papers/volume12/bubeck11a/bubeck11a.pdf
+Kleinberg et al.(2019), Theorem1.3・1.5: https://arxiv.org/pdf/1312.1277
+N5 [Minor; 未確認懸念として明記] PDF p.2、TeX374の「Lが未知の場合の推定」にWang et al.(2020)を付けている。確認した同論文の主要な内容は領域分割とモデルにもとづくLipschitzバンディットであり、未知Lの推定を保証する具体的命題を確認できなかった。該当節・定理を示すか、AdaLIPO等のより直接的な文献を挙げてほしい。これはWang論文に関連内容が存在しないことを証明した指摘ではなく、帰属の未確認である。
+https://arxiv.org/pdf/1901.09277
+
+5. Questions（採否に影響するものを先に記す）
+Q1. 固定Gaussian/Lipschitz設定での離散化+MOSSのlog-free上界を加え、§6の「どちらか判断できない」をLiP-UCB自身の保証に限定できるか。仮に本稿が別のミニマックス級を意図するなら、関数級・ノイズ級・ホライズン依存方策の許容を具体的に示してほしい。
+Q2. Gökcesu2022の候補選択が観測関数値に依存する点を認めて、適応性に基づく貢献の対比を書き直せるか。
+Q3. 小さいL、σ=0を含む現在の定理10の一般形と、固定σ>0・固定ホライズンの系12を、本文の主張でも現在の量化に沿って保持できるか。証明はその区別を満たしている。
+Q4. 未確認のWang引用に正確な出典箇所を付けられるか。
+
+6. Recommendation
+TMLR 4択: Leaning accept（採択寄り、下記の修正を条件とする）。
+現状は修正を要する。主定理の正確性に関しては採択に傾くが、M1のミニマックス比較とM2の先行アルゴリズムの性格は、読者が貢献の意味を判断する中心部分なので、修正前に無条件採択とはしない。
+採否を変える具体的条件: (i) Gaussian/i.i.d.設定でlog-freeミニマックス上界が得られることを正しく位置づけ、LiP-UCBの対数因子と区別する、(ii) Gökcesu2022を非適応とする帰属を修正する、(iii) 未定義v_dと反復観測に関する文言を修正する。この条件を満たし、主定理の内容が現在の証明の範囲に保たれるなら、学習研究としての関心と主張の支持というTMLR基準を満たし、採択を推薦できる。大きな新奇性だけを採否条件にはしない。計算効率の改善は関心のある将来課題だが、現在の有限格子保証がある以上、追加の効率定理を採択条件とはしない。
+確信度: 主稿自身の理論は高い。先行研究全体にわたる唯一性・不存在の断定は中程度で、以下の未確認範囲を残す。
+
+7. 数式・命題・証明ステップの監査台帳
+判定 PASS=今回の仮定・量化で導出を確認、ISSUE=明示的修正点、UNRESOLVED=原典の該当詳細を確認しきれていない。PASSは形式検証や新規性の確証ではない。
+
+A01 PASS 設定・仮定1–2 / p.3–4 / TeX393–451: fの最大値の存在、Δ≤min{1,L√d}、予測可能なx_t、内部乱択を含むfiltrationを確認。σ=0では条件付きmgfと平均零よりノイズ零。L=0は本稿の仮定L>0の外。
+A02 PASS 式(1) p.4 TeX458 / (2) TeX471 / 454–476: Lipschitz錐の有効性、有限minによる連続性、コンパクト領域でargmax存在。方策の可測性は設定の規約に依拠。
+A03 PASS 定理3・式(3)(4) p.4 TeX490,500 / 補題14式(16) p.13 TeX1005 / 補題15 p.14 TeX1000–1039: i<jでは f*≤u_{j−1}(x*)≤u_{j−1}(x_j)≤f_i+Ldist。Δ_i≤Ldist、Lipschitz性からΔ_j≤2Ldist、和≤3Ldist。反復点なら両ギャップ零。
+A04 PASS 補題16・式(17) p.14 TeX1053 / 1043–1114: ρ_i=a_i/(KL√d)≤1、ρ_i+ρ_j≤||xi−xj||∞により開軸平行立方体が互いに交わらない。境界で切った体積≥ρ_i^d、総和≤1。Hölderでn^((d−1)/d)。n=0,d=1も別処理。
+A05 PASS 定理3の証明 p.15 TeX1117–1157: d≥2で3√d。d=1は観測点とx*を重複を保って整列し、隣接ギャップ和と両端ギャップを足してR≤2L。T=1でも有効。
+A06 PASS 命題4・式(5)(6)(7) p.5 TeX514,520,527 / proof p.16–17 TeX1205–1273: 中心一様の隠れ山、ρ=(2TV_d)^−1/d、高さmin{1,Lρ}。零観測履歴との結合を内部乱択込みで帰納。境界を含め球の体積の和≤1/2、sup≥平均、infとの順序正しい。Γ(d/2+1)の下界から√d/17、飽和minT、d=1のL/8の範囲、第一観測の2つのランプ関数を確認。
+A07 PASS 式(18)(19)(20) p.16 TeX1167,1174,1183 / 1162–1203: R_T≥T times best observed simple regret は各fで成立し、inf/sup後も保存。MalherbeICML Prop6 / arXiv v3 Prop5 のrad/(8√d)を適用。k=min{L,1}の再スケールと値域制約を確認。
+A08 PASS Algorithm1・式(8) p.5–6 TeX553 / 548–618: 固定被覆・重なるセルすべてへの更新、γのδ_{t,z}=6δ/(π²t²S)配分、propagated上下限、全セルの集約、過去min/maxと[0,1]クリップ。良い事象の外で非負幅を仮定しない。下側包絡線は選択則には使わないが定義は矛盾しない。
+A09 PASS 仮定5・定義6・仮定7・注意8 p.5–7 TeX624–711: a=min{1,ε*}, ε*=max{LT^-1/d,(L^dσ²/T)^(1/(d+2))}; M=ceil log2(2/a)≥1、ε_M∈(a/4,a/2]、r_m=ε_m/(8L)。最大充填から被覆が存在しc=1,CZ=1の選択が可能。固定有限セルが必要なことは明示。
+A10 PASS 定義9・Λ p.7 TeX723–729: T≥2でΛ>1、各t≤Tのlog項を上から抑える。σ=0ではγ=0として整合。
+A11 PASS 補題17・式(21)(22)(23) p.18–19 TeX1307,1311,1374 / 1317–1395: Itは予測可能、指数過程は非負supermartingale。n回目訪問τ_nのτ_n∧Tを使うbounded stopping、訪問しない事象に推定値を課さない。±tailとn^-2配分、n≤tより実際のγが安全、セル間の独立性は不要。σ=0の分岐も有効。
+A12 PASS 補題18・式(24) p.19 TeX1403 / 1397–1441: セル中心でのバイアス≤Lr、点xへ±Ldist伝播、上下集約とクリップでfを挟む。履歴min/maxから単調性、有限集合による連続性・L-Lipschitz性。
+A13 PASS 補題19・式(25)(26) p.20 TeX1469,1482 / 1445–1504: i<jでΔ_j≤ω_i+Ldist、G={Δ_i>2ω_i}とBへ分離。Bの総ギャップ≤2Σω、G上のΔ_i≤2Ldist、Δ_j≤3Ldist、pair≤5Ldist。充填から幾何項5L√d T^((d−1)/d)。G空の場合も正しい。
+A14 PASS 補題20・式(27) p.20–21 TeX1521 / 1506–1527: pair≤3Ldist+2ω_earlier。整列列の隣接対で各ωは高々2回現れ、誤差係数4、両端ギャップ≤Lspan、R≤2L+2Σω。x*にω=0を割当てる扱いを確認。
+A15 PASS 補題21 p.21 TeX1541–1571: 観測後N≥1、同セル点間距離≤2r。mean偏差≤2Lr、upper≤mean+2γ+2Lr≤f+4Lr+2γ。観測前Nと取り違えない。
+A16 PASS 補題22 p.21–22 TeX1573–1607: 各xを1セルへ割当てても統計は全セルを更新する。k回目割当て時N≥k、Σk^-1/2≤2√a_z、Cauchy–SchwarzでΣ√a_z≤√ZT。a_z=0を含む。
+A17 ISSUE 補題23 p.22 TeX1611–1633: r/2開球充填、拡大立方体体積(1+r)^d、r≤√d時の定数2^d(1+√d)^d/v_d、r>√dで中心1点という幾何はPASS。ただしv_d未定義をN1として記録。
+A18 PASS（N1の記号同定後）注意24・式(28)(29) p.22–23 TeX1640,1663 / 1635–1668: 大きいrに備えて1+を残す。Kcovはd,c,CZのみ。cr_M>ca/(32L)、S≤CZ(M+1)[1+Cpack(32L/(ca))^d]。固定パラメータでlogS=O(logT)。
+A19 PASS 命題25 p.23 TeX1673–1700: 2Σωと補題21–22からbias8LrT=ε_mT、noise8σ√(2ΛZT)、同じ事象で全スケールに適用。
+A20 PASS 定理10・式(9) p.7 TeX742 / 式(30)(31) p.23 TeX1717,1729: 幾何+scale bias+σ√ΛT+σ√(ΛL^dT)ε^-d/2への分解、√(1+a)≤1+√aの適用。
+A21 PASS 式(32)(33) p.24 TeX1738,1749 / 1703–1755: A=LT^-1/dまたはB=(L^dσ²Λ/T)^(1/(d+2))が≥1の粗い領域はR≤Tで処理。A,B<1ではε≥max{A,B}の最大該当dyadic scaleを選びε<2max、m<Mを保証。
+A22 PASS 式(34)(35)(36) p.24 TeX1762,1772,1783: bias≤2(G+S)、統計主項≤Sの指数計算、σ=0を独立に処理。σ√ΛT≤LTならその(d+2)乗からσ√ΛT≤S、逆ならS>LTでR≤√d LTを使用。
+A23 PASS 式(37) p.24 TeX1800: C=max{1,√d,b_d+2,2+16√2Kcov}はL,σ,T,δに依存しない。min{T,幾何+統計}との両方の上界を保つ。
+A24 PASS 系12・式(12)(13) p.8 TeX786,792 / 式(38) p.25 TeX1836 / 1807–1845: 固定σ>0で幾何/統計比は定数×Λ^-1/(d+2)T^-2/[d(d+2)]→0。δ=T^-2の固定ホライズン方策に対しbad event寄与≤Tδ=1/T。Sの粗い定数を残したまま十分大TでlogS≤2logT、Λ≤7logT。閾値はL,σ等に依存し得るが隠れた定数はd,c,CZのみ。同じ単一方策の全T同時保証とは主張しない。
+A25 PASS 補題26・式(39)(40) p.25 TeX1861,1886 / 1848–1903: 近似最大化のslack ζからq_i=(Δ_i−ζ)+、q_i≤ω_i+Ldist。正部分はL-Lipschitz、同じ幾何証明、Δ≤q+ζよりTζを加算。初期点自由と最大化はt≥2という区別も保持。
+A26 PASS 系11・式(10)(11) p.8 TeX760,768 / 1905–1944: 有限格子の被覆半径ρとuのL-Lipschitz性よりζ=Lρ。Lρ≤ε_M/4→Tζ≤Ta/8≤Tε*/8≤(G+S)/8、2Cで吸収。端点を含む規則格子はρ≤h√d/2なので式(11)は十分条件。
+A27 PASS 命題13・式(14)(15) p.8–9 TeX825,830 / 1953–2041: k^d小立方体、κ=min{1,L/(2k)}、linfty山がEuclidean L-Lipschitz、正領域は互いに交わらない。R≥κ(T−ν_j)、Σν_j≤T、境界点はνに含めずf=0。
+A28 PASS 式(41) p.26 TeX1980: 同じ乱択方策の行動kernelが環境間で共通なのでKL連鎖律で相殺。KL(P0||Pj)=E0Σf_j(x_t)^2/(2σ²)≤κ²E0ν_j/(2σ²)。連続腕拡張はLattimoreLemma15.1とExercise15.8に沿う。
+A29 PASS 式(42) p.27 TeX2011: bounded ν_j≤TとTV、Pinsker、Jensenから平均Ejν_j≤T/J+(Tκ/(2σ))√(T/J)、従って平均regret≥Tκ(1−1/J−κ/(2σ)√(T/J))。逆向きKLでPinskerを使うのは正当。
+A30 PASS 命題13終盤 p.27 TeX2013–2041: θ=(L²T/σ²)^(1/(d+2)), k=max{2,ceilθ}、J=k^d≥2、κ noise term≤(1/4)(θ/k)^((d+2)/2)≤1/4。k≤2max{1,θ}からκ≥1/4 min{1,L,L/θ}、係数1/16。T≥σ²max{L^-2,L^d}でθ≥max{1,L}、統計項が最小。全てT≥1,L>0,σ>0で正しい。
+A31 PASS A.3のKL原典比較 p.12–13 TeX936–971: TsybakovTheorem2.5は平均KL(Pj||P0)、SinghLemma8は平均KL(P0||Pj)。mutual-information恒等式は前者とmixture KLを結ぶ。TsybakovEq2.69のM+1正規化への「同じ形」という説明は正当な適応として読める。
+A32 PASS A.3反例 p.13 TeX972–996: M=16^16,β=1/16、Pj≥βP0なので全reverseKL≤log16=logM/16。観測symbolを返す推定でP0の誤りβ、Pjの誤りβ(1−β/M)<β<1/8、discrete metricならthreshold1/2の事象が誤りと一致。原典がQ≠Rを抜かす形式的問題も本文が認識し、反例は意図された非自明版への反例と明記。
+A33 PASS A.3 adaptiveGaussian説明 p.13 TeX978前後: reverseKLはE0訪問、forwardKLはEj訪問で一般に一致しない。これはSinghの定理全体の全設定への反証ではなく、証明ステップの不備を示す。
+A34 ISSUE/UNRESOLVED 抄録・序論・結論・表1・A.1: 数学定理との照合は上記M1,M2,N2,N3,N4。唯一の解析・存在しないという包括的な歴史的断定（TeX362,365）は今回の文献探索で反例を見つけなかったが、全関連文献の不存在を確証したわけではない。
+
+8. 引用監査台帳（原典の主張と本稿への適用を分ける）
+C01 PASS abbasi2011improved: Theorem1のpredictable covariatesと条件付きsub-Gaussian仮定を直接確認。本稿補題17は当該定理の直接引用でなく独立のscalar stopping証明。
+https://proceedings.neurips.cc/paper/2011/file/e1d5be1c7f2f456670de3d53c7b54f4a-Paper.pdf
+C02 PASS auer2007continuous: 原著者公開PDF、§3–5、Corollary1、Theorem1を確認。序論の被覆/分割と信頼幅という一般的帰属を支持。先行論文全証明の再監査はしていない。
+https://sites.ualberta.ca/~szepesva/papers/ContinuousBandits.pdf
+C03 PASS bouttier2020ps: 原著abstractと主結果はcertified accuracy / query complexity、bounded perturbations。本文TeX354の単純リグレット等の文脈と整合。累積regretの既存保証を直接借用するものではない。全原証明は未監査。
+https://arxiv.org/pdf/2002.02390
+C04 PASS bubeck2011xarmed: X-Armed Bandits原著Theorem6・12・13。bounded rewardsに対する期待regret、near-optimalityとglobal packingの役割を確認。Gaussian下界へ直接流用せず本稿が独立証明を置くのは適切。N4を除き表のT指数に矛盾を見つけない。
+https://www.jmlr.org/papers/volume12/bubeck11a/bubeck11a.pdf
+C05 PASS（間接的provenance）bull2011ego: Malherbe原著が構成の出典としてBullを明記することを確認。Bullの全定理から本稿へ直接保証を運ぶ箇所はない。Bull自身の全証明の再監査はしていない。
+https://www.jmlr.org/papers/volume12/bull11a/bull11a.pdf
+C06 ISSUE gokcesu2022minimax: Theorems1–2の平均regretをT倍したオーダーは整合。SectionIII・Lemma1Eq14により非適応との記述は不正確（M2）。乱択方策期待値とbounded range saturationが原定理に明示されないという区別は支持される。
+https://arxiv.org/pdf/2206.02383
+C07 PASS gokcesu2024ps_aaai: 正式AAAI版Theorem6のnoiseless α/d、Theorem7の反復平均Kと期待regret、一次元Corollary1のL(2logT+3)を確認。多次元noisy率はTheorem6をTheorem7に入れた導出だとA.1が明記している。iidGaussian・期待値と条件付きsubG・高確率という比較を保持する。
+https://ojs.aaai.org/index.php/AAAI/article/view/30057/31860
+C08 PASS iwazaki2025noisefree_gpucb: 正式NeurIPS2025原著Theorem1。SEおよびMatérn ν>d、RKHS norm bound等の条件で定数regret。本稿の「十分滑らかな」表現は条件付きで適切。本稿のLip級全体へ適用するものではない。
+https://papers.neurips.cc/paper_files/paper/2025/file/5f1eee2509599faeeb3570a887016a64-Paper-Conference.pdf
+C09 PASS kleinberg2004continuum: 正式NIPS原著、1次元のcontinuum discretizationと上界、Theorem4.2のrandomized lower bound等を確認。序論の一般的文脈を支持。本稿独自のノイズなしlowerへの直接借用はない。
+https://papers.neurips.cc/paper_files/paper/2004/file/b75bd27b5a48a1b48987a18d831f6336-Paper.pdf
+C10 PASS kleinberg2008metric: 原著者Cornell PDF、Algorithm2.3 / Theorem2.4のzoomingと期待regretを確認。本文の幾何と信頼幅の結合という帰属を支持。
+https://www.cs.cornell.edu/~rdk/papers/bandits-lip.pdf
+C11 PASS kleinberg2019metric: 原著拡張版Theorem1.3・1.5を確認。zooming upper とmetric max-min covering lower。表のd'役割はN4で明確化を勧める。定理全証明は再監査していない。
+https://arxiv.org/pdf/1312.1277
+https://par.nsf.gov/servlets/purl/10183271
+C12 PASS lattimore2020bandit: Lemma15.1、Exercise15.8、Pinsker Eq14.12の用法を確認。行動は適応的・乱択でも同じpolicy kernelなのでKL連鎖律が有効。追加でTheorem9.1を確認しM1の導出に使用した。
+https://tor-lattimore.com/downloads/book/book.pdf
+C13 PASS malherbe2017: 正式ICML版Proposition6のnoiseless simple lowerと適応的randomized optimization設定を確認。累積化は本稿自身のR≥T simpleによる。
+https://proceedings.mlr.press/v70/malherbe17a/malherbe17a.pdf
+C14 PASS malherbe2017appendix: arXiv1703.02628v3の実PDFでProposition5(p.5)とその証明(p.26)を確認。版による番号差は本稿が正しく区別している。HTML表示の番号では判定しない。
+https://arxiv.org/pdf/1703.02628v3
+C15 UNRESOLVED（全原著）piyavskii1972absolute_extremum: 原出版社のタイトル・abstractとLipschitz大域最適化への歴史的帰属を確認。原著の全本文・選択則の各式は取得できず、全文比較は未了。本稿の上界は自身の定義から独立に証明される。
+https://www.sciencedirect.com/science/article/abs/pii/0041555372901152
+https://doi.org/10.1016/0041-5553(72)90115-2
+C16 PASS/ISSUE pmlr-v130-singh21a: 正式AISTATS原著Definition1・§2.2・Lemma8・Theorem9・proofを直接確認。本稿A.3のKLの向きと反例はPASS。原著Theorem9の主張としてlogを記すのは正しいが、同じGaussianLip累積問題でそのlog下界が未解決との扱いはM1、iidと条件付きモデルの同一視はN3。全Besov設定の可否を本査読だけで断定しない。
+https://proceedings.mlr.press/v130/singh21a/singh21a.pdf
+C17 PASS scarlett2019fano: 原著Lemma4（PDF p.13）のforwardKLに関するmutual information upper boundを確認。本稿が示すmixture恒等式と整合。
+https://arxiv.org/pdf/1901.00555
+C18 UNRESOLVED（全原著）shubert1972sequential: SIAM原出版社ページと歴史的PS帰属を確認。原著全文の各式の読取まで到達していない。PS選択則を本稿が明示しているため独立した定理検証には影響しない。
+https://epubs.siam.org/doi/10.1137/0709036
+C19 PASS srinivas2010gpucb: 原著Theorems2–3、GP priorとRKHS仮定の違い、UCB選択を確認。TeX359はGP-UCB名称の文脈であり、2010原著にnoiseless constant rateを帰属させていない。
+https://arxiv.org/pdf/0912.3995
+C20 PASS tsybakov2009: 正規書籍の手元PDFでprinted p.99 Theorem2.5（物理p.109）、printed p.114 Eq2.69（物理p.124）を直接確認。平均KL(Pj||P0)、Pj≪P0、separation、α<1/8。本稿反例は全分布正なのでdominationを欠く反例ではない。原典のMとM+1正規化は区別。
+https://doi.org/10.1007/b13794
+C21 UNRESOLVED wang2020practical_lipschitz: 原著PDFの主要設定・分割法を確認したが、TeX374のunknown-L estimationを直接支持する定理・節を特定できずN5。数学主定理への借用はない。
+https://arxiv.org/pdf/1901.09277
+
+9. 未監査・限定
+本稿の理論証明はすべて一通り読んで台帳化したが、外部論文の全証明をそれぞれ再証明したわけではない。歴史的PS原著全文2件、Wangのunknown-L引用の正確な支援箇所、関連文献全体にわたる唯一性・不存在の主張は未確認を残す。体裁QAはテキスト抽出全頁とPDFp.22のレンダリング確認に限定し、27頁すべての組版の目視QAをしたとは主張しない。数式の正確性はテキスト/TeXから検証した。採否条件にはこれらの形式的な未確認だけを機械的に積み上げず、M1/M2の実質的な関連研究記述に重点を置いた。
+
+10. 終了時の版確認
+査読中に本文の1文が更新されたため、終了時に最新PDFを再抽出し開始時の全文抽出とdiffを取った。差分はPDF p.3 貢献箇条書き、TeX384の「対数因子を統計項にだけ含む項の和」を「幾何項と統計項の和で抑えられ、対数因子は統計項にだけ現れる」へ言い換えた部分と折返しのみで、全式・他の本文は同じだった。最終報告対象はこの終了時版である。上記の行番号・所見・台帳はそのまま有効。
+終了時SHA-256:
+PDF 6bb423a86a14df3912fd1e7a8ab18a1ed66222495f460fc32810e0fcf9285ce3
+TeX 0a5a22277b2ea4f60ad9d0e882fa86e2de965cd117022f65360602b10e370224
+Bib 8f101c8daaf3cb68ab24563f71f087955659401b0e956b93d40974bb74cdaef5
+差分根拠: /private/tmp/ozaki-v4-review-bandit-scratch/version-diff.txt
+開始時のPDF全抽出: /private/tmp/ozaki-v4-review-bandit-scratch/pdf.txt
+終了時のPDF全抽出: /private/tmp/ozaki-v4-review-bandit-scratch/pdf-current.txt
+開始時PDF・TeX自体のコピーは保存していない。

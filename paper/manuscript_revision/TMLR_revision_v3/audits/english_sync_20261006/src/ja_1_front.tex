@@ -1,0 +1,197 @@
+\begin{abstract}
+Piyavskii--Shubert（PS）法は、Lipschitz定数 $L$ の制約下の最適化問題に対する古典的な手法であるが、入力次元 $d$ のLipschitzバンディットにおいて、ホライズン $T$ にわたる累積リグレットのどの程度のオーダーを達成するかは十分に明らかにされていない。
+本研究では、PS法およびその変種がLipschitzバンディットにおいてミニマックス最適な累積リグレットのオーダーを達成することを示す。
+まず、PS法が生成する評価点と損失の関係を解析し、累積リグレットの上界と下界を導く。
+観測にノイズがある場合には、近傍の観測から局所的な統計的不確実性を推定し、それをLipschitz連続性によって空間へ伝播するようにPS法を拡張したLipschitz伝播上側信頼限界（LiP-UCB）を提案する。
+さらに、理論解析と数値実験により、これらの方法の累積リグレットを評価する。
+ノイズなしでは、PS法の累積リグレットの上界と下界が同じ次数で一致し、値域 $[0,1]$ のLipschitzクラスにおけるミニマックス累積リグレットが $d$ に依存しない定数の範囲で $\Theta(\min\{T,\sqrt d\,LT^{(d-1)/d}\})$ であることを示す。
+特に一次元では、累積リグレットが $T$ によらず $2L$ 以下となる。
+ノイズがある場合にも、LiP-UCBは固定した問題パラメータの下で、任意の $\delta\in(0,1)$ に対して少なくとも $1-\delta$ の確率で成り立つ累積リグレットの上界を与え、$\delta=T^{-2}$ として期待値をとると、期待累積リグレットは $O(T^{(d+1)/(d+2)}(\log T)^{1/(d+2)})$ となり、$T$ および $\log T$ への依存性が既知のミニマックス下界と一致する。
+これらの結果は、PS法の上側包絡線を最大化するという基本原理が、ノイズの有無をまたいでLipschitzバンディットの最適な累積リグレットを実現できることを示す。
+\footnote{原稿の作成・推敲、コード開発、および数学的記述と実験報告の点検に、OpenAI CodexとAnthropic Claudeを補助的に用いた。科学的主張、結果、および最終的な内容に対する責任は著者が負う。}
+\end{abstract}
+
+
+\long\def\RegretComparisonTable{%
+\begin{table*}[t]
+\centering
+\caption{
+各問題設定におけるリグレット上界と下界の比較。
+$d$ は入力次元、$d'$ は引用した距離空間上の結果で用いられる内在次元パラメータ、$\alpha$ は\citet{gokcesu2024ps_aaai}のH\"older正則性指数（$0<\alpha\le1$）である。
+各欄の前提（期待値保証と高確率保証の違い、ノイズなしの比較範囲 $0<L\le T^{1/d}/\sqrt d$、\citet{gokcesu2022minimax}の平均リグレット上界・下界の累積形への換算、\citet{gokcesu2024ps_aaai}の多次元ノイズあり率の導出）は付録~\ref{app:table_assumptions}に述べる。
+}
+\label{tab:regret_comparison_combined}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{5pt}
+\small
+
+\newcommand{\RegCellUpper}[1]{%
+  \parbox[c][24mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\RegCellLower}[1]{%
+  \parbox[c][14mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\RegCellLowerTall}[1]{%
+  \parbox[c][18mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\OneLineAuthor}[1]{%
+  \mbox{\scriptsize ##1}%
+}
+
+\begin{tabularx}{\textwidth}{
+>{\centering\arraybackslash}m{1.6cm}
+>{\centering\arraybackslash}m{2.2cm}
+>{\centering\arraybackslash}X
+>{\centering\arraybackslash}X
+>{\centering\arraybackslash}X
+}
+\toprule
+\textbf{境界} & \textbf{ノイズ設定} & \boldmath\(d=1\) & \boldmath\(d>1\) & \boldmath\(d'\) \\
+\midrule
+
+\multirow{2}{*}{上界}
+& ノイズなし
+&
+\RegCellUpper{
+\(O(L\log T)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(O(L)\)\\
+{\footnotesize （本研究）}
+}
+&
+\RegCellUpper{
+\(O\!\left(T^{1-\alpha/d}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(O\!\left(\sqrt d\,L\,T^{(d-1)/d}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2022minimax}~(\citeyear{gokcesu2022minimax})}\\[0.4mm]
+{\footnotesize （本研究）}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+& ノイズあり
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{1+\alpha}{1+2\alpha}}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(\tilde O\!\left(T^{2/3}\right)\)\\
+{\footnotesize （本研究）}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d+\alpha}{d+2\alpha}}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(\tilde O\!\left(T^{\frac{d+1}{d+2}}\right)\)\\
+{\footnotesize （本研究）}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+\addlinespace[1.5mm]
+\midrule
+\addlinespace[1.0mm]
+
+\multirow{2}{*}{下界}
+& ノイズなし
+&
+\RegCellLower{
+\(\Omega(L)\)\\
+{\footnotesize 本稿の命題~\ref{v3:cor-minimax}}
+}
+&
+\RegCellLower{
+\(\Omega\!\left(\sqrt d\,LT^{(d-1)/d}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2022minimax}~(\citeyear{gokcesu2022minimax})}\\[0.4mm]
+{\footnotesize 本稿の命題~\ref{v3:cor-minimax}}
+}
+&
+\RegCellLower{
+---
+}
+\\
+
+& ノイズあり
+&
+\RegCellLower{
+\(\Omega\!\left((\sigma^2\log T)^{1/3}T^{2/3}\right)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
+}
+&
+\RegCellLower{
+\(\Omega\!\left((\sigma^2\log T)^{\frac1{d+2}}T^{\frac{d+1}{d+2}}\right)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
+}
+&
+\RegCellLowerTall{
+\(\Omega\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+}
+
+\RegretComparisonTable
+
+\section{序論}
+\label{sec:intro}
+
+Lipschitzバンディットは、行動空間 $[0,1]^d$ 上で、Lipschitz定数 $L$ をもつ未知の平均報酬関数 $f$ をノイズを含む逐次観測から最適化する問題であり、$T$ ラウンドにわたる最適値と選んだ行動の平均報酬との差の和である累積リグレット $R_T$ で性能を測る。
+連続腕バンディットと距離バンディットの研究\citep{kleinberg2004continuum,auer2007continuous,kleinberg2008metric,bubeck2011xarmed,kleinberg2019metric}は、この設定で被覆や階層的分割のセルの中から行動を選ぶ方策を解析し、信頼幅と距離空間の幾何を結合することでミニマックス率を達成してきた。
+同じLipschitz条件は、決定論的な大域的最適化でも古くから用いられており、その古典的手法がPiyavskii--Shubert（PS）法である\citep{piyavskii1972absolute_extremum,shubert1972sequential}。
+PS法は、評価点 $x_i$ での関数値 $f(x_i)$ から得られるLipschitz錐 $f(x)\le f(x_i)+L\|x-x_i\|$（$\|\cdot\|$ はユークリッドノルム）の上側包絡線を最大化する点を順に評価し、評価回数や単純リグレットによって解析されてきた\citep{malherbe2017,bouttier2020ps}。
+すなわち、LipschitzバンディットとPS型大域的最適化は同じ関数クラスを対象としながら、評価基準と行動選択の構造を異にして発展してきた。
+
+本研究が取り組む課題は、PS法をLipschitzバンディットの方策として用いたとき、ミニマックス最適な累積リグレットを達成できるか、である。
+PS法の累積リグレットに対する既存の上界は、一次元のLipschitz連続関数に対して $O(L\log T)$ である\citep{gokcesu2024ps_aaai}。
+一方、Gaussian過程バンディットでは、ノイズなし観測の下でGaussian過程上側信頼限界（GP-UCB）\citep{srinivas2010gpucb}が二乗指数カーネルと十分滑らかなMat\'ernカーネルに対して $T$ に依存しない定数の累積リグレットを達成することが\citet{iwazaki2025noisefree_gpucb}によって示された。
+上側信頼限界の最大化という同じ楽観性の原理を、カーネルの滑らかさの代わりにLipschitz条件によって実現するPS法についても、ノイズなしの累積リグレットが対数因子なしに $L$ の定数倍で抑えられるか、そして多次元でもミニマックス最適な率に達するかは明らかでない。
+この問いは二つの理由で未解決である。
+第一に、PS法の累積リグレットを扱う唯一の解析\citep{gokcesu2024ps_aaai}は、多次元問題を超立方体の中心を結ぶ一次元経路へ帰着しており、元の $d$ 次元入力空間で包絡線最大化の累積リグレットを直接数えてはいない。
+固定したクエリ規則に対する平均リグレットのミニマックスオーダーは知られているが\citep{gokcesu2022minimax}、適応的な乱択方策の累積リグレットに対する下界は与えられていない。
+第二に、観測にノイズが含まれると単一の観測値は平均報酬の有効な上界にならず、同論文はノイズ下で同一点の反復観測を平均してノイズなし評価の代わりに用いる。
+この点ごとの処理はLipschitz連続性がもたらす空間情報を使わないため、近傍の観測を共有するPS型のノイズあり解析は存在しない。
+したがって問いは次の形になる。
+PS型の手法は、その包絡線最大化を、連続腕バンディットで確立されている信頼幅と幾何を結合する原理によって拡張し、ノイズの有無をまたいでミニマックス最適な累積リグレットのオーダーを達成できるだろうか。
+
+この問いに答えるには、次の二つの要件を満たす必要がある。
+第一に、ノイズなしPS方策の累積リグレットが、一次元経路へ帰着せずに元の $d$ 次元空間の幾何だけで上から抑えられ、その上界が適応的乱択方策に対する下界と一致する率をもつことである。
+第二に、ノイズ下で近傍の観測から得た信頼区間をLipschitz条件によって空間へ伝播した上側包絡線が高確率で有効であり、包絡線を狭めたことによる損失を累積リグレットの中で幾何的な損失と分離して評価できることである。
+前者が成り立てばPS方策はノイズなしLipschitzバンディットのミニマックス率を達成し、後者が成り立てば同一点を反復評価せずに観測を空間的に共有するノイズあり方策が同じ幾何項を保つ。
+本稿を通じて、Lipschitz定数 $L$ は既知とし、ノイズあり設定ではsub-Gaussianパラメータ $\sigma$ も既知とする。
+$L$ が未知の場合の推定は別の研究課題であり\citep{wang2020practical_lipschitz}、本稿では扱わない。
+
+ノイズなし設定では、PSの選択則から任意の二つの評価点の最適性ギャップの和を二点間の距離で抑える不等式を導き、各評価点の周りにギャップに比例する半径の領域を置く充填の議論と組み合わせて上界を得る。
+下界は、値域 $[0,1]$ の関数クラスに対し、中心を一様に選んで隠した局所的なピークに評価点が当たる確率を体積で抑えることで、適応的乱択方策の期待累積リグレットについて導く。
+ノイズあり設定では、入力空間を複数の粗さ（スケール）で分割したセルごとに時間一様な信頼区間を計算し、それをLipschitz錐として入力空間全体へ伝播して、単調に狭まる包絡線の最大点を次のクエリとするLipschitz伝播上側信頼限界（LiP-UCB）を構成する。
+評価後に包絡線と真値の間に残る差（観測後誤差）を、再帰的な区間縮小によって将来の選択へ結び付けることで、累積リグレットをノイズなしと同じ $LT^{(d-1)/d}$ の次数の幾何項と、ノイズに由来する統計項に分けて評価する。
+
+本論文の貢献は、PS法の上側包絡線を最大化するという基本原理が、ノイズの有無をまたいでLipschitzバンディットの最適な累積リグレットを実現することを示した点にある。具体的には次のとおりである。
+\begin{itemize}
+\item ノイズなしでは、PS方策が任意の初期点と、包絡線の最大点が複数あるときの任意の選択規則（同点処理）について、$d=1$ で $R_T\le2L$、$d\ge2$ で $R_T\le3\sqrt d\,LT^{(d-1)/d}$ を満たすことを示す（定理~\ref{thm:regret_bound_d_geometric}）。$d=1$ の上界はホライズン $T$ に依存せず、\citet{gokcesu2024ps_aaai}の対数上界を改善する。適応的乱択方策の期待累積リグレットに対して、すべての $L>0$ と有限の $T$ について定数を明示した下界を与え（命題~\ref{v3:cor-minimax}）、値域 $[0,1]$ のLipschitzクラスにおけるミニマックス累積リグレットが $d$ に依存しない定数の範囲で $\Theta(\min\{T,\sqrt d\,LT^{(d-1)/d}\})$ であることを定める。$T$ の指数と次元因子 $\sqrt d$ は\citet[定理~2]{gokcesu2022minimax}の平均リグレット下界を $T$ 倍したものと一致する（節~\ref{sec:noiseless_ps_policy}）。
+\item ノイズありでは、信頼区間をLipschitz錐として伝播するLiP-UCBを導入し、任意の $\delta\in(0,1)$ に対して少なくとも $1-\delta$ の確率で
+$R_T=O_{d,c,C_{\mathcal Z}}\bigl(LT^{(d-1)/d}+(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\bigr)$
+が成り立つことを示す（定理~\ref{thm:regret_bound_local_threshold_maintext}）。ここで $O_{d,c,C_{\mathcal Z}}$ は添字の量のみに依存する定数を省いた記法、$\Lambda_T$ は $\delta$ と保持するセルの総数に依存する対数項、$c,C_{\mathcal Z}$ は被覆正則性定数であり、いずれも節~\ref{sec:noisy_ps_ucb_interval_tightening}で定義する。幾何項に対数因子は伴わない。$\delta=T^{-2}$ として期待値をとると、固定した $d,L,\sigma$ の下で $O\bigl(T^{(d+1)/(d+2)}(\log T)^{1/(d+2)}\bigr)$ となり、$T$ と $\log T$ への依存性が\citet[定理~9]{pmlr-v130-singh21a}の下界と一致する（系~\ref{cor:fixed_positive_noise_rate}）。解析は包絡線の厳密な大域最大化を仮定するが、十分細かい有限格子上で最大化する実装にも同じ次数の保証が成り立つ（系~\ref{cor:finite_grid_maximization}）。
+\item 七つの合成問題と五つの観測モデルを用いた数値実験で、LiP-UCBを格子上のUCB\citep{kleinberg2004continuum,auer2007continuous}、Zooming\citep{kleinberg2008metric}、階層的分割に基づくHOO\citep{bubeck2011xarmed}とStoSOO\citep{valko2013stoso}、反復平均に基づくPS型手法\citep{gokcesu2024ps_aaai}と比較する。$\sigma$ を全手法に与えた主比較でLiP-UCBはZoomingとStoSOOに全条件で優る一方、格子上のUCBとHOOには一様には優らず、多重スケール包絡線は不適切な固定スケールを選んだときの損失を避ける（節~\ref{sec:experiments}）。
+\end{itemize}
+次の節で問題設定を述べ、節~\ref{sec:noiseless_ps_policy}でノイズなしPS方策を定義して解析する。
+表~\ref{tab:regret_comparison_combined}に既存研究と本研究の上界・下界をまとめ、比較の前提と既存手法の詳細は付録~\ref{app:table_assumptions}以降に、すべての証明は付録に示す。
+
+技術的には、各設定で次の論法を用いる。
+ノイズなし上界の核は、PSの選択則から得られる二点不等式である。評価点 $x_j$ を選ぶ時点の包絡線は最適値以上であり、かつ先に評価した $x_i$ の錐以下なので、二点の最適性ギャップの和は $3L\|x_i-x_j\|$ で抑えられる。各評価点の周りにギャップに比例する一辺の立方体を置くとこれらは互いに交わらず、体積の比較からギャップの $d$ 乗和が $(3L\sqrt d)^d$ 以下となり、べき平均の不等式で累積リグレットの $T^{(d-1)/d}$ の次数が従う。$d=1$ では、評価点に最適点を解析上加えて座標順に並べ、隣接する対ごとに二点不等式を足し合わせることで、$T$ に依存しない定数を得る。
+下界は、方策の内部乱択を固定したうえで関数側を乱択する平均化の論法による。中心 $z$ を $[0,1]^d$ 上の一様分布から選んだ錐状のピーク $(a-L\|x-z\|)_+$ を考えると、評価点がピークの台に入るまで、観測の履歴は零関数に対するものと一致する。$T$ 個の評価点を中心とする半径 $\rho$ の球の総体積が $1/2$ 以下となるように $\rho$ を選ぶと、確率 $1/2$ 以上で全ラウンドのリグレットが $a$ となり、単位球の体積をガンマ関数の下界 $\Gamma(x+1)\ge(x/e)^x$ で評価することで次元因子 $\sqrt d$ が現れる。
+ノイズあり上界では、まずセル数と時刻にわたる和集合上界で、すべてのセルの信頼区間が同時に成り立つ良事象を構成する。良事象上では、伝播した包絡線の妥当性、時間についての単調性、空間についてのLipschitz性が成り立ち、これらと選択則から、累積リグレットは幾何項と観測後誤差の和に分解される。幾何項にはノイズなし解析の充填補題をそのまま再利用する。観測後誤差は任意の保持スケールにおいて、評価点を含むセルの半径と、そのセルの信頼半径で抑えられる。信頼半径の総和は訪問回数についての $\sum_n n^{-1/2}$ 型の評価からセル数と $T$ の積の平方根で抑え、セル数は充填数で抑えたうえで、空間近似誤差と統計誤差が釣り合うスケールを解析上選ぶ。この選択はアルゴリズムの深さや更新則を変更しない。有限格子上の最大化は、格子の被覆半径が与える一様な最大化誤差を許容する近似選択則の補題に帰着する。
+

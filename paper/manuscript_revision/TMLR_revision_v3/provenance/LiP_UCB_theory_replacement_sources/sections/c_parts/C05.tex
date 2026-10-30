@@ -1,0 +1,50 @@
+\subsection{遠方項の上界}
+\place{対応：原稿C.5。補助評価として維持する。以下の対数を定数へ書き換えるわけではない。}
+\begin{statement}{lem-far}{補題21}{充填による遠方項の上界}
+$E_T$ 上で厳密最大化を行い、$\eps\in(\eps_M,1)$ とする。このとき
+\begin{equation}
+ 2\sum_{m=0}^{M}\eps_m\left|\mathcal T^{\mathrm{far}}_{m,\ge\eps}\right|
+ \le C_d
+ \begin{cases}
+ L(1+\log(1/\eps)),&d=1,\\
+ L^d\eps^{-(d-1)},&d\ge2.
+ \end{cases}
+ \label{eq:far-bound}
+\end{equation}
+\end{statement}
+\begin{proof}
+$r_m>\sqrt d$ では、全ての最近傍距離が領域直径以下なので該当ラウンドはない。
+$r_m\le\sqrt d$ とし、$s<t$ が同じ遠方集合に属するとする。
+$x_{s+1}$ は時刻 $t$ までの評価点なので
+\begin{equation}
+ \norm{x_{t+1}-x_{s+1}}\ge d_t(x_{t+1})>r_m.
+\end{equation}
+補題20より
+\begin{align}
+ 2\eps_m|\mathcal T^{\mathrm{far}}_{m,\ge\eps}|
+ &\le2\eps_m\Pack(\X,r_m)\\
+ &\le2C_d^{\mathrm{pack}}\eps_m(8L/\eps_m)^d\\
+ &=2\cdot8^d C_d^{\mathrm{pack}}L^d\eps_m^{-(d-1)}.
+ \label{eq:far-level}
+\end{align}
+一方、$t\in\mathcal T_{m,\ge\eps}$ なら補題18から
+\begin{equation}
+ \eps\le\Delta_{t+1}\le2w_t(x_{t+1})\le2\eps_m.
+\end{equation}
+したがって、寄与するのは
+$m\le J_\eps=\lfloor\log_2(2/\eps)\rfloor\le M$ の尺度だけである。
+$a>0$ の場合、
+\begin{align}
+ \sum_{m=0}^{J_\eps}\eps_m^{-a}
+ &=\frac{2^{a(J_\eps+1)}-1}{2^a-1}\\
+ &\le\frac{2^a}{2^a-1}(2/\eps)^a.
+ \label{eq:dyadic-geometric}
+\end{align}
+$a=0$ の場合は
+\begin{equation}
+ \sum_{m=0}^{J_\eps}1=J_\eps+1
+ \le2+\frac{\log(1/\eps)}{\log2}.
+ \label{eq:dyadic-logarithmic}
+\end{equation}
+式\eqref{eq:far-level}を足し、$d\ge2$ では $a=d-1$、$d=1$ では後者を適用する。
+\end{proof}

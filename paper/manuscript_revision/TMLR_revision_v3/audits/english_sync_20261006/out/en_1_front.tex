@@ -1,0 +1,196 @@
+\begin{abstract}
+The Piyavskii--Shubert (PS) method is a classical method for optimization under a Lipschitz condition with constant $L$. In Lipschitz bandits with input dimension $d$, however, the order of the cumulative regret that it attains over a horizon $T$ is not well understood.
+We show that the PS method and its variant attain the minimax-optimal order of cumulative regret in Lipschitz bandits.
+We first analyze how the points that the PS method evaluates relate to their losses, and we derive upper and lower bounds on the cumulative regret.
+For noisy observations, we propose Lipschitz Propagation Upper Confidence Bound (LiP-UCB), which extends the PS method: it estimates local statistical uncertainty from nearby observations and propagates this uncertainty across the space through Lipschitz continuity.
+We then evaluate the cumulative regret of these methods by theoretical analysis and numerical experiments.
+In the noiseless setting, the upper and lower bounds on the cumulative regret of the PS method match in order, and we show that the minimax cumulative regret over the Lipschitz class with range $[0,1]$ is $\Theta(\min\{T,\sqrt d\,LT^{(d-1)/d}\})$ up to constants independent of $d$.
+In particular, for $d=1$ the cumulative regret is at most $2L$ for every $T$.
+In the noisy setting, for fixed problem parameters, LiP-UCB has an upper bound on the cumulative regret that holds with probability at least $1-\delta$ for every $\delta\in(0,1)$. Setting $\delta=T^{-2}$ and taking expectations gives an expected cumulative regret of $O(T^{(d+1)/(d+2)}(\log T)^{1/(d+2)})$, whose dependence on $T$ and $\log T$ matches the known minimax lower bound.
+These results show that the basic principle of the PS method, maximizing the upper envelope, achieves the optimal cumulative regret of Lipschitz bandits both with and without noise.
+\footnote{We used OpenAI Codex and Anthropic Claude to assist with drafting and revising the manuscript, developing code, and checking the mathematical exposition and experimental reporting. The authors take full responsibility for the scientific claims, results, and final content.}
+\end{abstract}
+
+
+\long\def\RegretComparisonTable{%
+\begin{table*}[t]
+\centering
+\caption{
+Comparison of regret upper and lower bounds across problem settings.
+Here $d$ denotes the input dimension, $d'$ the intrinsic-dimension parameter used in the cited metric-space results, and $\alpha$ the H\"older regularity exponent of \citet{gokcesu2024ps_aaai} ($0<\alpha\le1$).
+Appendix~\ref{app:table_assumptions} states the assumptions behind each entry: the difference between expected-regret and high-probability guarantees, the noiseless comparison range $0<L\le T^{1/d}/\sqrt d$, the conversion of the average-regret upper and lower bounds of \citet{gokcesu2022minimax} to cumulative form, and the derivation of the multidimensional noisy rate of \citet{gokcesu2024ps_aaai}.
+}
+\label{tab:regret_comparison_combined}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{5pt}
+\small
+
+\newcommand{\RegCellUpper}[1]{%
+  \parbox[c][24mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\RegCellLower}[1]{%
+  \parbox[c][14mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\RegCellLowerTall}[1]{%
+  \parbox[c][18mm][c]{\linewidth}{\centering ##1}%
+}
+\newcommand{\OneLineAuthor}[1]{%
+  \mbox{\scriptsize ##1}%
+}
+
+\begin{tabularx}{\textwidth}{
+>{\centering\arraybackslash}m{1.6cm}
+>{\centering\arraybackslash}m{2.2cm}
+>{\centering\arraybackslash}X
+>{\centering\arraybackslash}X
+>{\centering\arraybackslash}X
+}
+\toprule
+\textbf{Bound} & \textbf{Noise setting} & \boldmath\(d=1\) & \boldmath\(d>1\) & \boldmath\(d'\) \\
+\midrule
+
+\multirow{2}{*}{Upper}
+& Noiseless
+&
+\RegCellUpper{
+\(O(L\log T)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(O(L)\)\\
+{\footnotesize (this work)}
+}
+&
+\RegCellUpper{
+\(O\!\left(T^{1-\alpha/d}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(O\!\left(\sqrt d\,L\,T^{(d-1)/d}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2022minimax}~(\citeyear{gokcesu2022minimax})}\\[0.4mm]
+{\footnotesize (this work)}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+& Noisy
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{1+\alpha}{1+2\alpha}}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(\tilde O\!\left(T^{2/3}\right)\)\\
+{\footnotesize (this work)}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d+\alpha}{d+2\alpha}}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2024ps_aaai}~(\citeyear{gokcesu2024ps_aaai})}\\[0.8mm]
+\(\tilde O\!\left(T^{\frac{d+1}{d+2}}\right)\)\\
+{\footnotesize (this work)}
+}
+&
+\RegCellUpper{
+\(\tilde O\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+\addlinespace[1.5mm]
+\midrule
+\addlinespace[1.0mm]
+
+\multirow{2}{*}{Lower}
+& Noiseless
+&
+\RegCellLower{
+\(\Omega(L)\)\\
+{\footnotesize Proposition~\ref{v3:cor-minimax} (this work)}
+}
+&
+\RegCellLower{
+\(\Omega\!\left(\sqrt d\,LT^{(d-1)/d}\right)\)\\
+\OneLineAuthor{\citeauthor{gokcesu2022minimax}~(\citeyear{gokcesu2022minimax})}\\[0.4mm]
+{\footnotesize Proposition~\ref{v3:cor-minimax} (this work)}
+}
+&
+\RegCellLower{
+---
+}
+\\
+
+& Noisy
+&
+\RegCellLower{
+\(\Omega\!\left((\sigma^2\log T)^{1/3}T^{2/3}\right)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
+}
+&
+\RegCellLower{
+\(\Omega\!\left((\sigma^2\log T)^{\frac1{d+2}}T^{\frac{d+1}{d+2}}\right)\)\\
+{\footnotesize \citeauthor{pmlr-v130-singh21a}~(\citeyear{pmlr-v130-singh21a})}
+}
+&
+\RegCellLowerTall{
+\(\Omega\!\left(T^{\frac{d'+1}{d'+2}}\right)\)\\
+{\footnotesize \citeauthor{bubeck2011xarmed}~(\citeyear{bubeck2011xarmed})}\\[0.4mm]
+{\footnotesize \citeauthor{kleinberg2019metric}~(\citeyear{kleinberg2019metric})}
+}
+\\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+}
+
+\RegretComparisonTable
+
+\section{Introduction}
+\label{sec:intro}
+
+Lipschitz bandits optimize an unknown mean reward function $f$ with Lipschitz constant $L$ over the action space $[0,1]^d$ from sequential noisy observations. Performance is measured by the cumulative regret $R_T$, the sum over $T$ rounds of the differences between the optimal value and the mean reward of the selected action.
+Studies of continuum-armed and metric bandits\citep{kleinberg2004continuum,auer2007continuous,kleinberg2008metric,bubeck2011xarmed,kleinberg2019metric} analyze policies that select actions among the cells of a cover or a hierarchical partition, and these policies attain minimax rates by combining confidence widths with the geometry of the metric space.
+Deterministic global optimization has long used the same Lipschitz condition, and its classical method is the Piyavskii--Shubert (PS) method\citep{piyavskii1972absolute_extremum,shubert1972sequential}.
+The PS method sequentially evaluates a maximizer of the upper envelope of the Lipschitz cones $f(x)\le f(x_i)+L\|x-x_i\|$ obtained from the values $f(x_i)$ at the evaluated points $x_i$ (here $\|\cdot\|$ is the Euclidean norm), and it has been analyzed through the number of evaluations or the simple regret\citep{malherbe2017,bouttier2020ps}.
+Thus Lipschitz bandits and PS-type global optimization address the same function class, but they have developed with different performance criteria and different structures of action selection.
+
+We ask whether the PS method, used as a policy for Lipschitz bandits, can attain the minimax-optimal cumulative regret.
+The existing upper bound on the cumulative regret of the PS method is $O(L\log T)$ for one-dimensional Lipschitz continuous functions\citep{gokcesu2024ps_aaai}.
+In Gaussian process bandits, by contrast, \citet{iwazaki2025noisefree_gpucb} showed that, under noiseless observations, the Gaussian process upper confidence bound (GP-UCB)\citep{srinivas2010gpucb} attains a cumulative regret bounded by a constant independent of $T$ for the squared exponential kernel and for sufficiently smooth Mat\'ern kernels.
+The PS method realizes the same principle of optimism, maximization of an upper confidence bound, through the Lipschitz condition instead of kernel smoothness. For the PS method, it is unclear whether the noiseless cumulative regret is bounded by a constant multiple of $L$ without a logarithmic factor, and whether it reaches the minimax-optimal rate in multiple dimensions.
+This question remains open for two reasons.
+First, the only analysis of the cumulative regret of the PS method\citep{gokcesu2024ps_aaai} reduces the multidimensional problem to a one-dimensional path through the centers of hypercubes; it does not count the cumulative regret of envelope maximization directly in the original $d$-dimensional input space.
+The minimax order of the average regret of fixed query rules is known\citep{gokcesu2022minimax}, but no lower bound has been given for the cumulative regret of adaptive randomized policies.
+Second, under noise a single observation is not a valid upper bound on the mean reward, and the same paper averages repeated observations at one point in place of a noiseless evaluation.
+This pointwise treatment ignores the spatial information that Lipschitz continuity provides, so no noisy analysis of a PS-type method shares nearby observations.
+The question therefore takes the following form.
+Can a PS-type method extend its envelope maximization with the principle, established for continuum-armed bandits, of combining confidence widths with geometry, and thereby attain the minimax-optimal order of cumulative regret both with and without noise?
+
+Answering this question requires two properties.
+First, the cumulative regret of the noiseless PS policy must be bounded from above by the geometry of the original $d$-dimensional space alone, without a reduction to a one-dimensional path, and this upper bound must have a rate that matches a lower bound for adaptive randomized policies.
+Second, under noise, the upper envelope obtained by propagating confidence intervals from nearby observations through the Lipschitz condition must be valid with high probability, and the cumulative regret must separate the loss caused by tightening the envelope from the geometric loss.
+If the first property holds, the PS policy attains the minimax rate of noiseless Lipschitz bandits; if the second holds, a noisy policy that shares observations spatially, without evaluating the same point repeatedly, retains the same geometric term.
+Throughout this paper, the Lipschitz constant $L$ is known, and in the noisy setting the sub-Gaussian parameter $\sigma$ is also known.
+Estimating an unknown $L$ is a separate research problem\citep{wang2020practical_lipschitz}, and we do not address it.
+
+In the noiseless setting, we derive from the PS selection rule an inequality that bounds the sum of the optimality gaps of any two evaluated points by their distance. Combining this inequality with a packing argument, which places around each evaluated point a region whose radius is proportional to its gap, gives the upper bound.
+For the lower bound, we consider the class of functions with range $[0,1]$, hide a local peak whose center is chosen uniformly at random, and bound by volume the probability that an evaluated point hits the peak; this yields a lower bound on the expected cumulative regret of adaptive randomized policies.
+In the noisy setting, we construct Lipschitz Propagation Upper Confidence Bound (LiP-UCB). LiP-UCB partitions the input space into cells at several levels of coarseness (scales), computes a time-uniform confidence interval for each cell, propagates these intervals across the whole input space as Lipschitz cones, and selects a maximizer of the resulting monotonically tightening envelope as the next query.
+The gap that remains between the envelope and the true value after an evaluation is the post-observation error. Recursive interval tightening links this error to future selections, and we thereby split the cumulative regret into a geometric term of the same order $LT^{(d-1)/d}$ as in the noiseless setting and a statistical term caused by noise.
+
+The contribution of this paper is to show that the basic principle of the PS method, maximizing the upper envelope, achieves the optimal cumulative regret of Lipschitz bandits both with and without noise. Specifically:
+\begin{itemize}
+\item In the noiseless setting, we show that the PS policy satisfies $R_T\le2L$ for $d=1$ and $R_T\le3\sqrt d\,LT^{(d-1)/d}$ for $d\ge2$, for any initial point and any rule for choosing among several maximizers of the envelope (tie-breaking rule) (Theorem~\ref{thm:regret_bound_d_geometric}). The bound for $d=1$ does not depend on the horizon $T$ and improves the logarithmic upper bound of \citet{gokcesu2024ps_aaai}. For every $L>0$ and every finite $T$, we give a lower bound with explicit constants on the expected cumulative regret of adaptive randomized policies (Proposition~\ref{v3:cor-minimax}); it establishes that the minimax cumulative regret over the Lipschitz class with range $[0,1]$ is $\Theta(\min\{T,\sqrt d\,LT^{(d-1)/d}\})$ up to constants independent of $d$. The exponent of $T$ and the dimension factor $\sqrt d$ match those of $T$ times the average-regret lower bound of \citet[Theorem~2]{gokcesu2022minimax} (Section~\ref{sec:noiseless_ps_policy}).
+\item In the noisy setting, we introduce LiP-UCB, which propagates confidence intervals as Lipschitz cones, and we show that for every $\delta\in(0,1)$, with probability at least $1-\delta$,
+$R_T=O_{d,c,C_{\mathcal Z}}\bigl(LT^{(d-1)/d}+(L^d\sigma^2\Lambda_T)^{1/(d+2)}T^{(d+1)/(d+2)}\bigr)$
+(Theorem~\ref{thm:regret_bound_local_threshold_maintext}). Here $O_{d,c,C_{\mathcal Z}}$ hides constants that depend only on the subscripted quantities, $\Lambda_T$ is a logarithmic term that depends on $\delta$ and on the total number of retained cells, and $c,C_{\mathcal Z}$ are cover-regularity constants; Section~\ref{sec:noisy_ps_ucb_interval_tightening} defines all of them. The geometric term carries no logarithmic factor. In the expected-regret version with $\delta=T^{-2}$, for fixed $d,L,\sigma$, the bound becomes $O\bigl(T^{(d+1)/(d+2)}(\log T)^{1/(d+2)}\bigr)$, whose dependence on $T$ and $\log T$ matches the lower bound of \citet[Theorem~9]{pmlr-v130-singh21a} (Corollary~\ref{cor:fixed_positive_noise_rate}). The analysis assumes exact global maximization of the envelope, but an implementation that maximizes over a sufficiently fine finite grid has a guarantee of the same order (Corollary~\ref{cor:finite_grid_maximization}).
+\item In numerical experiments on seven synthetic problems and five observation models, we compare LiP-UCB with UCB on a grid\citep{kleinberg2004continuum,auer2007continuous}, Zooming\citep{kleinberg2008metric}, HOO\citep{bubeck2011xarmed} and StoSOO\citep{valko2013stoso}, which are based on hierarchical partitions, and the PS-type method based on repeated averaging\citep{gokcesu2024ps_aaai}. In the main comparison, with $\sigma$ given to every method, LiP-UCB outperforms Zooming and StoSOO under every condition but does not uniformly outperform UCB on a grid or HOO, and the multiscale envelope avoids the loss incurred by an unsuitable fixed scale (Section~\ref{sec:experiments}).
+\end{itemize}
+The next section states the problem setting, and Section~\ref{sec:noiseless_ps_policy} defines and analyzes the noiseless PS policy.
+Table~\ref{tab:regret_comparison_combined} summarizes the upper and lower bounds of related work and of this work. Appendix~\ref{app:table_assumptions} and the subsequent appendices give the assumptions behind the comparison and the details of existing methods, and the appendices contain all proofs.
+
+Technically, each setting relies on the following arguments.
+The core of the noiseless upper bound is a two-point inequality obtained from the PS selection rule. When $x_j$ is selected, the envelope is at least the optimal value and at most the cone of the earlier evaluated point $x_i$, so the sum of the optimality gaps of the two points is at most $3L\|x_i-x_j\|$. Cubes centered at the evaluated points with side lengths proportional to their gaps are therefore pairwise disjoint, and comparing volumes bounds the sum of the $d$th powers of the gaps by $(3L\sqrt d)^d$; the power-mean inequality then gives the order $T^{(d-1)/d}$ of the cumulative regret. For $d=1$, we add the maximizer to the evaluated points in the analysis, order the points by coordinate, and sum the two-point inequality over adjacent pairs, which gives a constant independent of $T$.
+The lower bound uses an averaging argument: we fix the internal randomization of the policy and randomize the function instead. Consider a conical peak $(a-L\|x-z\|)_+$ whose center $z$ is drawn from the uniform distribution on $[0,1]^d$. Until an evaluated point falls in the support of the peak, the observation history coincides with that for the zero function. We choose $\rho$ so that the balls of radius $\rho$ centered at the $T$ evaluated points have total volume at most $1/2$; then, with probability at least $1/2$, the regret equals $a$ in every round. Bounding the volume of the unit ball with the Gamma-function bound $\Gamma(x+1)\ge(x/e)^x$ produces the dimension factor $\sqrt d$.
+For the noisy upper bound, we first apply a union bound over cells and times to construct a good event on which the confidence intervals of all cells hold simultaneously. On the good event, the propagated envelope is valid, monotone in time, and Lipschitz in space; these properties and the selection rule decompose the cumulative regret into a geometric term and the post-observation errors. The geometric term reuses the packing lemma of the noiseless analysis without change. At any retained scale, the post-observation error is bounded by the radius of the cell that contains the evaluated point and by the confidence radius of that cell. A $\sum_n n^{-1/2}$-type estimate over visit counts bounds the sum of the confidence radii by the square root of the product of the number of cells and $T$; we bound the number of cells by a packing number and then choose, in the analysis, the scale at which the spatial approximation error balances the statistical error. This choice changes neither the depth nor the update rule of the algorithm. Maximization over a finite grid reduces to a lemma on an approximate selection rule that tolerates a uniform maximization error given by the covering radius of the grid.
